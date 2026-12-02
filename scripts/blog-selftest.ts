@@ -342,8 +342,14 @@ console.log("8. 題材の選び方");
     const fake = { slug: "dummy", intent: "まったく別の検索意図のダミーの記事", category: first.cluster, keywords: [first.keyword, "x"], publishedAt: TODAY } as const;
     const blocked = pickTopic([...existing, { ...fake, keywords: [...fake.keywords] }], TODAY);
     check("主キーワードが同じ記事があると、その題材は選ばない", blocked?.slug !== first.slug, blocked?.slug);
-    const next = rankTopics([...existing, { ...fake, slug: first.slug, keywords: [...fake.keywords] }], TODAY)[0];
-    check("前の記事と同じカテゴリは、同じ優先度の中で後に回す", !next || next.priority !== first.priority || next.cluster !== first.cluster || rankTopics([], TODAY).filter((t) => t.priority === first.priority).every((t) => t.cluster === first.cluster), next?.slug);
+    // 仮の記事を「前の記事」にするため、公開済みのどの記事よりも後の日付にする（TODAY は固定の日付で、実際の記事より古くなる）。
+    // 後に回せるのは、同じ優先度で別のカテゴリの題材がまだ残っているときだけ（残りが同じカテゴリだけなら、同じカテゴリが続いてよい）。
+    // 2026-11-24〜12-01 は、残りの P0 が「エラー表示」の2本だけになり、全題材で判定していたこの確認が毎回落ちて、記事が止まっていた
+    const latest = existing.reduce((d, e) => (e.publishedAt > d ? e.publishedAt : d), TODAY);
+    const after = new Date(Date.parse(`${latest}T00:00:00Z`) + 86_400_000).toISOString().slice(0, 10);
+    const next = rankTopics([...existing, { ...fake, slug: first.slug, keywords: [...fake.keywords], publishedAt: after }], TODAY)[0];
+    const otherCluster = open.some((t) => t.slug !== first.slug && t.priority === first.priority && t.cluster !== first.cluster);
+    check("前の記事と同じカテゴリは、同じ優先度の中で後に回す", !next || !otherCluster || next.priority !== first.priority || next.cluster !== first.cluster, next?.slug);
   }
   const winter = topics.find((t) => t.months && !t.months.includes(7))!;
   check("季節の題材は、決めた月の外では選ばない", topicBlocker(winter, [], "2026-07-15") !== null && topicBlocker(winter, [], `2026-${String(winter.months![0]).padStart(2, "0")}-10`) === null, winter.slug);
@@ -439,6 +445,9 @@ console.log("10. 見直し（リライト）");
   check("記事を見直した日の制度の状態（日付）は、次の日からの点検でも通す", phaseAudit.ok, phaseAudit.errors.join(" / "));
   check("制度の受付の状態が変わったら、見直す理由になる", refreshReasons(phasePost, loadFactSheet(FACTS_PATH, "2027-01-15")).some((r) => r.failing && r.instruction.includes("受付の状態が")));
   check("制度の受付の状態が同じなら、その理由は付けない", !refreshReasons(phasePost, loadFactSheet(FACTS_PATH, "2026-11-20")).some((r) => r.instruction.includes("受付の状態が")));
+  // 制度でない「受付」（メーカーの修理受付・電話の受付時間）は、直す所が無いので理由にしない（2026-11-22 に見直しが4回とも落ちた）
+  const deskPost = { ...phasePost, slug: "repair-desk-post", body: "修理はメーカーの修理受付を案内しています。\n\nお電話の受付は平日の8:00〜18:00です。" };
+  check("制度でない「受付」（修理受付・受付時間）だけの記事には、受付の状態の理由を付けない", !refreshReasons(deskPost, loadFactSheet(FACTS_PATH, "2027-01-15")).some((r) => r.instruction.includes("受付の状態が")));
   // 比べる相手は、点検には合格するが、見直す理由の多い記事（出典の節が確認し直された古い記事）。
   // 不合格の記事は、本文・主キーワード・検索意図の重ならない別の記事（悪い原稿）にする（重なると、両方が不合格になるため）
   const badFx = readFixture("blog-bad.json");

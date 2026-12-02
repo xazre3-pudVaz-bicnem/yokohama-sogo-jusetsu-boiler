@@ -196,6 +196,15 @@ export type RefreshReason = {
 const hasLink = (body: string, href: string) => internalLinkPaths(body).includes(href);
 
 /**
+ * 本文が、制度（給湯省エネ2026事業など）の受付の状態に触れているか。文（行）ごとに見る。
+ * 「メーカーの修理受付」「受付は平日の…」のような、制度でない「受付」は数えない
+ * （2026-11-22 は、修理受付だけを書いた記事 water-heater-white-smoke が見直しに選ばれ、直す所が無いまま4回とも「本文が変わっていません」で落ちた）
+ */
+export function mentionsProgramIntake(body: string): boolean {
+  return body.split(/[。\n]/).some((s) => s.includes("交付申請の予約") || (s.includes("受付") && /給湯省エネ|交付申請|補助/.test(s)));
+}
+
+/**
  * 公開済みの記事を見直す理由。1つも無ければ、その記事は見直さない（日付だけを新しくしない）。
  *   0. 公開済みの記事の点検（blog:audit と同じ検査）で不合格（事実シートを直したあとに古い数値が残った、など）
  *   1. 記事が出典にしている事実シートの節が、記事の更新日より後に確認し直された
@@ -220,7 +229,7 @@ export function refreshReasons(post: Post, sheet: FactSheet, posts?: Post[]): Re
   // 点検（audit.ts）は、記事を見直した日の「その日の制度の状態」の数値を通すため、状態の変化はここで見つける
   const phaseToday = sheet.sections.find((s) => s.id === "subsidy-phase" && !s.live)?.checkedAt;
   const phaseAt = (day: string) => kyutouPhase(new Date(`${day}T12:00:00+09:00`));
-  if (phaseToday && post.updatedAt && phaseAt(post.updatedAt) !== phaseAt(phaseToday) && /受付|交付申請の予約/.test(post.body)) {
+  if (phaseToday && post.updatedAt && phaseAt(post.updatedAt) !== phaseAt(phaseToday) && mentionsProgramIntake(post.body)) {
     const day = formatDateJa(phaseToday);
     out.push({
       instruction: `給湯省エネ2026事業の受付の状態が、記事を見直した日（${formatDateJa(post.updatedAt)}）から変わっています。受付の状態を書いた文を、事実シートの「その日の制度の状態」の節に合わせてください（「${day}の時点で」と日付も合わせる）。`,
