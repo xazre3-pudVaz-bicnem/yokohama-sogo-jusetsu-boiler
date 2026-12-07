@@ -88,7 +88,8 @@ function todayJst(): string {
 
 /** 事実シートを読む（ファイルの節に、その日の制度の状態と、機種ごとの仕様の節を足す） */
 export function loadFactSheet(file: string = FACTS_PATH, today: string = todayJst()): FactSheet {
-  const raw = fs.readFileSync(file, "utf8");
+  // 既定のファイルはパスを固定して読む（Vercel Cron の関数に、プロジェクト全体ではなくこのファイルだけが同梱されるように）。ほかのファイルは試験用
+  const raw = file === FACTS_PATH ? fs.readFileSync(FACTS_PATH, "utf8") : fs.readFileSync(/*turbopackIgnore: true*/ file, "utf8");
   const runtime = runtimeFacts(today);
   return build(raw, [...parseSections(raw), ...parseSections(runtime)]);
 }

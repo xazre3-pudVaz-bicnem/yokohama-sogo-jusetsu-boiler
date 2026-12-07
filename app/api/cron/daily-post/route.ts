@@ -48,7 +48,8 @@ function publicOrigin(url: URL): string {
 /**
  * サイトを描き直す（応答を返したあとに効く）。Blob の記事の一覧のキャッシュ（BLOB_TAG）と、全ページ。
  * 「/」の layout は全ページに付くので、トップ・一覧・記事・カテゴリ・共有画像がまとめて描き直される。
- * sitemap.xml と feed.xml（記事を並べるファイルの形の URL）は、それだけでは描き直されなかった例がある（2026-12-07 ほかのサイト）ので、名指しでも指示する
+ * sitemap.xml は Vercel のビルドで静的なファイルになり revalidatePath が効かないため、毎回の要求で作り BLOB_TAG で捨てる形にした（app/sitemap.ts）。
+ * feed.xml（1時間ごとの描き直し）とあわせて、名指しの指示も残す（効かない場合も害は無い）
  */
 function refreshSite() {
   revalidateTag(BLOB_TAG, { expire: 0 });

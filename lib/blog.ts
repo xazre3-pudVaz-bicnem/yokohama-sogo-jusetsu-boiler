@@ -122,26 +122,24 @@ let cache: Post[] | null = null;
 
 /**
  * content/blog（Git）の記事（新しい順。今日より先の日付の記事は含めない）。同期で読める（スクリプト・検査用）。
- * サイトの表示は、Vercel Blob の自動投稿も合わせた getAllPosts を使う。dir は試験用
+ * サイトの表示は、Vercel Blob の自動投稿も合わせた getAllPosts を使う。
+ * フォルダーは BLOG_DIR に固定して読む（引数で受け取ると、Turbopack がプロジェクト全体を各ページの関数に同梱してしまう）
  */
-export function getLocalPosts(dir: string = BLOG_DIR): Post[] {
-  const own = dir === BLOG_DIR;
-  if (own && cache && process.env.NODE_ENV === "production") return cache;
-  if (!fs.existsSync(dir)) {
+export function getLocalPosts(): Post[] {
+  if (cache && process.env.NODE_ENV === "production") return cache;
+  if (!fs.existsSync(BLOG_DIR)) {
     // 本番の描き直し（ISR）でフォルダーが見つからないのは、同梱の失敗。空の一覧で描き直すと、記事が黙って消えるので、
     // 例外にして、前のページを出しつづけてもらう（next.config.ts の outputFileTracingIncludes を確かめる）
-    if (own && process.env.NODE_ENV === "production" && process.env.NEXT_PHASE !== "phase-production-build") {
+    if (process.env.NODE_ENV === "production" && process.env.NEXT_PHASE !== "phase-production-build") {
       throw new Error("[blog] content/blog が見つかりません（記事のファイルが同梱されていない可能性）");
     }
-    return own ? (cache = []) : [];
+    return (cache = []);
   }
-  const files = fs.readdirSync(dir).filter((f) => f.endsWith(".md") && !f.startsWith("_"));
-  const posts = files.map((file) => parsePost(fs.readFileSync(path.join(dir, file), "utf8"), file));
+  const files = fs.readdirSync(BLOG_DIR).filter((f) => f.endsWith(".md") && !f.startsWith("_"));
+  const posts = files.map((file) => parsePost(fs.readFileSync(path.join(BLOG_DIR, file), "utf8"), file));
   posts.sort(byNewest);
   const today = todayJst();
-  const out = posts.filter((p) => p.publishedAt <= today);
-  if (own) cache = out;
-  return out;
+  return (cache = posts.filter((p) => p.publishedAt <= today));
 }
 
 /**

@@ -32,16 +32,16 @@ export type TodaysPost = { slug: string; title: string; updatedAt: string; sourc
 
 export class BlobPostStore {
   private readonly runId = randomUUID();
-  /** ops・localDir は試験用（既定は本物の Vercel Blob と content/blog） */
+  /** ops・gitPosts は試験用（既定は本物の Vercel Blob と content/blog） */
   constructor(
     private readonly ops: BlobOps = vercelBlobOps(),
-    private readonly localDir?: string,
+    private readonly gitPosts: () => Post[] = getLocalPosts,
   ) {}
 
   /** 公開中の記事（Git と Blob を合わせた一覧。サイトの getAllPosts と同じ合わせ方。Next.js のキャッシュは通さない） */
   async allPosts(today: string = todayJst()): Promise<Post[]> {
     const fromBlob = await readBlobPosts(await this.ops.list(POSTS_PREFIX), (e) => this.ops.read(e.pathname));
-    return mergePosts(getLocalPosts(this.localDir), fromBlob, today);
+    return mergePosts(this.gitPosts(), fromBlob, today);
   }
 
   /**

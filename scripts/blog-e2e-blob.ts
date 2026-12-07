@@ -12,7 +12,7 @@
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { getLocalPosts, mergePosts, parsePost, readBlobPosts, type Post } from "@/lib/blog";
+import { mergePosts, parsePost, readBlobPosts, type Post } from "@/lib/blog";
 import { lockPath, memoryBlobOps, parseRunPath, postPath, POSTS_PREFIX, runPath } from "@/lib/blog-blob";
 import { BlobPostStore, factsSheetProblem, LOCK_STALE_MS, prePublishCheck, runDailyPost } from "@/lib/blog-generator/daily";
 import type { ArticleDraft } from "@/lib/blog-generator/validate";
@@ -40,8 +40,15 @@ for (const f of fs.readdirSync(path.join(process.cwd(), "content", "blog"))) {
   if (f.endsWith(".md") && !f.startsWith("_") && f !== `${TOPIC}.md`) fs.copyFileSync(path.join(process.cwd(), "content", "blog", f), path.join(tmp, f));
 }
 
+/** 写しのフォルダーの記事（lib/blog.ts の getLocalPosts と同じ読み方。getLocalPosts は content/blog に固定されている） */
+const tmpPosts = (): Post[] =>
+  fs
+    .readdirSync(tmp)
+    .filter((f) => f.endsWith(".md") && !f.startsWith("_"))
+    .map((f) => parsePost(fs.readFileSync(path.join(tmp, f), "utf8"), f));
+
 const run = (ops: ReturnType<typeof memoryBlobOps>, extra: Parameters<typeof runDailyPost>[0] = {}) =>
-  runDailyPost({ store: new BlobPostStore(ops, tmp), allowFixtureSave: true, today: TODAY, ...extra });
+  runDailyPost({ store: new BlobPostStore(ops, tmpPosts), allowFixtureSave: true, today: TODAY, ...extra });
 
 async function main() {
   process.env.DRY_RUN_FIXTURE = GOOD;
@@ -62,7 +69,7 @@ async function main() {
   }
   if (post) {
     check("置いた Markdown を、サイトと同じ読み方で読める", post.slug === TOPIC && post.publishedAt === TODAY && post.updatedAt === TODAY, `${post.slug} ${post.publishedAt} ${post.updatedAt}`);
-    const listed = await new BlobPostStore(ops, tmp).allPosts(TODAY);
+    const listed = await new BlobPostStore(ops, tmpPosts).allPosts(TODAY);
     check("公開した記事が、合わせた一覧に入る", listed.some((p) => p.slug === TOPIC), listed.map((p) => p.slug).join(" / "));
   }
 
@@ -99,7 +106,7 @@ async function main() {
 
   console.log("4. 合わせ方");
   // 記事のデータの見本は、1. で置いた記事（content/blog の記事の有無・日付に左右されない）
-  const base = post ?? getLocalPosts(tmp)[0];
+  const base = post ?? tmpPosts()[0];
   if (!base) throw new Error("合わせ方の試験に使う記事がありません（1. の公開に失敗しています）");
   const at = (p: Post, title: string, publishedAt: string, updatedAt: string): Post => ({ ...p, title, publishedAt, updatedAt });
   const git = at(base, "git", "2026-10-01", "2026-10-05");
@@ -124,7 +131,7 @@ async function main() {
   check("記録の名前が往復する", parsed?.date === TODAY && parsed.time === "091700" && parsed.slot === "main" && parsed.status === "draft" && parsed.topicId === TOPIC, `${name} → ${JSON.stringify(parsed)}`);
   check("題材に使えない文字は、名前に入れない", parseRunPath(runPath(TODAY, "091700", "main", "failed", "../x y"))?.topicId === undefined);
   const ops5 = memoryBlobOps();
-  const store5 = new BlobPostStore(ops5, tmp);
+  const store5 = new BlobPostStore(ops5, tmpPosts);
   await store5.record(TODAY, "091700", "main", "draft", TOPIC, { status: "draft" });
   await store5.record(TODAY, "091800", "main", "published", "other-topic", { status: "published" });
   const rejected = await store5.rejectedToday(TODAY);
