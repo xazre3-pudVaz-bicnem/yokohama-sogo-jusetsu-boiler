@@ -8,11 +8,21 @@ import { FieldNote } from "@/components/ui/FieldNote";
 import { Icon } from "@/components/ui/Icon";
 import { PageHero } from "@/components/ui/PageHero";
 import { SectionHeading, SectionSplit } from "@/components/ui/SectionHeading";
+import { WorkScenes } from "@/components/works/WorkPhotos";
+import { works } from "@/data/works";
+import type { ImageKey } from "@/lib/images";
 import { reveal } from "@/lib/reveal";
 import { faqSchema } from "@/lib/schema";
 import { buildMetadata } from "@/lib/seo";
 
 const PATH = "/flow";
+
+/** 工事の日の場面（施工事例の写真から。写真の説明は data/works.ts のもの） */
+const SCENES: { slug: string; image: ImageKey; title: string }[] = [
+  { slug: "ecocute-panasonic-he-c30nq", image: "works/ecocute-panasonic-he-c30nq/process-removed", title: "古い機器を外す" },
+  { slug: "ecocute-daikin-txn377afv", image: "works/ecocute-daikin-txn377afv/process-piping", title: "配管をつなぐ" },
+  { slug: "ecocute-daikin-txn377afv", image: "works/ecocute-daikin-txn377afv/after-testrun", title: "試運転を確かめる" },
+];
 
 export const metadata: Metadata = buildMetadata({
   title: "給湯器交換の流れ｜ご相談から工事・お引き渡しまで",
@@ -130,6 +140,19 @@ export default function FlowPage() {
                 </li>
               ))}
             </ol>
+            {works.length > 0 && (
+              <div className="mt-12 border-t-2 border-dotted border-silver-300 pt-8">
+                <h3 className="font-heading text-[1.0313rem] font-black text-navy-900">工事の日の写真（当社が施工した現場から）</h3>
+                <p className="mt-2 mb-5 text-[0.9063rem] leading-[1.9]">古い機器を外し、新しい機器に配管をつなぎ、試運転の完了を確かめるまでの場面です。</p>
+                <WorkScenes scenes={SCENES} />
+                <p className="mt-6 text-right">
+                  <Link href="/works" className="link-arrow">
+                    給湯器の施工事例の一覧
+                    <Icon name="arrowRight" className="size-4" />
+                  </Link>
+                </p>
+              </div>
+            )}
           </SectionSplit>
         </div>
       </section>

@@ -8,7 +8,9 @@ import { JsonLd } from "@/components/seo/JsonLd";
 import { Icon } from "@/components/ui/Icon";
 import { PageHero } from "@/components/ui/PageHero";
 import { SectionHeading } from "@/components/ui/SectionHeading";
+import { WorksSection } from "@/components/works/WorkCard";
 import { brands } from "@/data/brands";
+import { worksOfBrand } from "@/data/works";
 import { categories, getCategory } from "@/data/categories";
 import type { BrandId } from "@/data/products/types";
 import { productPath, productsByBrand, toCard } from "@/lib/products";
@@ -129,6 +131,15 @@ export default async function BrandPage({ params }: Params) {
           </div>
         </section>
       ))}
+
+      {/* 当社が、このメーカーの機器を取り付けた施工事例（data/works.ts の after.brand） */}
+      <WorksSection
+        id="works"
+        title={`${b.name}の${b.categories.every((c) => c === "ecocute") ? "エコキュート" : "給湯器"}の施工事例`}
+        lead={`当社が${b.name}の機器を取り付けた現場の写真です。銘板で確かめた型番と、工事の前と後を載せています。`}
+        works={worksOfBrand(b.id as BrandId)}
+        className={groups.length % 2 ? "band band-paper" : "bg-white"}
+      />
 
       <section aria-labelledby="other-brands" className="cv bg-white">
         <div className="container-x section-tight">

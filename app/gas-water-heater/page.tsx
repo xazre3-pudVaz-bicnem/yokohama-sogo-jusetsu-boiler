@@ -7,6 +7,8 @@ import { JsonLd } from "@/components/seo/JsonLd";
 import { Icon } from "@/components/ui/Icon";
 import { PageHero } from "@/components/ui/PageHero";
 import { SectionHeading, SectionSplit } from "@/components/ui/SectionHeading";
+import { WorksSection } from "@/components/works/WorkCard";
+import { worksOfGroup } from "@/data/works";
 import { productsByCategory } from "@/lib/products";
 import { reveal } from "@/lib/reveal";
 import { serviceSchema } from "@/lib/schema";
@@ -156,6 +158,14 @@ export default function GasWaterHeaterPage() {
           </div>
         </div>
       </section>
+
+      <WorksSection
+        id="works"
+        title="ガス給湯器の施工事例"
+        lead="ガスふろ給湯器の交換、ガス給湯器の新規の取り付け、TES の熱源機の交換を、当社の現場の写真で載せています。銘板で確かめた型番と、工事の前と後をご覧いただけます。"
+        works={worksOfGroup("gas")}
+        className="band band-paper"
+      />
 
       <PageFooterBlocks
         id="gas"

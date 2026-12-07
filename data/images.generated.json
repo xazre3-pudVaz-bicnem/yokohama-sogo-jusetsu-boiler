@@ -168,5 +168,200 @@
     "src": "/images/photos/hero-wide.webp",
     "width": 2400,
     "height": 1350
+  },
+  "works/ecocute-daikin-txn377afv/after-heatpump": {
+    "src": "/images/works/ecocute-daikin-txn377afv/after-heatpump.webp",
+    "width": 1037,
+    "height": 1010
+  },
+  "works/ecocute-daikin-txn377afv/after-label": {
+    "src": "/images/works/ecocute-daikin-txn377afv/after-label.webp",
+    "width": 665,
+    "height": 300
+  },
+  "works/ecocute-daikin-txn377afv/after-tank": {
+    "src": "/images/works/ecocute-daikin-txn377afv/after-tank.webp",
+    "width": 598,
+    "height": 965
+  },
+  "works/ecocute-daikin-txn377afv/after-testrun": {
+    "src": "/images/works/ecocute-daikin-txn377afv/after-testrun.webp",
+    "width": 840,
+    "height": 620
+  },
+  "works/ecocute-daikin-txn377afv/before-piping": {
+    "src": "/images/works/ecocute-daikin-txn377afv/before-piping.webp",
+    "width": 1200,
+    "height": 812
+  },
+  "works/ecocute-daikin-txn377afv/before-tank": {
+    "src": "/images/works/ecocute-daikin-txn377afv/before-tank.webp",
+    "width": 527,
+    "height": 850
+  },
+  "works/ecocute-daikin-txn377afv/cover": {
+    "src": "/images/works/ecocute-daikin-txn377afv/cover.webp",
+    "width": 1027,
+    "height": 770
+  },
+  "works/ecocute-daikin-txn377afv/process-piping": {
+    "src": "/images/works/ecocute-daikin-txn377afv/process-piping.webp",
+    "width": 1200,
+    "height": 900
+  },
+  "works/ecocute-daikin-txn377afv/process-removed": {
+    "src": "/images/works/ecocute-daikin-txn377afv/process-removed.webp",
+    "width": 720,
+    "height": 640
+  },
+  "works/ecocute-daikin-txn377afv/process-wiring": {
+    "src": "/images/works/ecocute-daikin-txn377afv/process-wiring.webp",
+    "width": 1200,
+    "height": 900
+  },
+  "works/ecocute-panasonic-he-c30nq/after-label": {
+    "src": "/images/works/ecocute-panasonic-he-c30nq/after-label.webp",
+    "width": 571,
+    "height": 428
+  },
+  "works/ecocute-panasonic-he-c30nq/after-remote": {
+    "src": "/images/works/ecocute-panasonic-he-c30nq/after-remote.webp",
+    "width": 700,
+    "height": 525
+  },
+  "works/ecocute-panasonic-he-c30nq/after-units": {
+    "src": "/images/works/ecocute-panasonic-he-c30nq/after-units.webp",
+    "width": 892,
+    "height": 980
+  },
+  "works/ecocute-panasonic-he-c30nq/before-heatpump": {
+    "src": "/images/works/ecocute-panasonic-he-c30nq/before-heatpump.webp",
+    "width": 1200,
+    "height": 900
+  },
+  "works/ecocute-panasonic-he-c30nq/before-remote": {
+    "src": "/images/works/ecocute-panasonic-he-c30nq/before-remote.webp",
+    "width": 850,
+    "height": 638
+  },
+  "works/ecocute-panasonic-he-c30nq/before-units": {
+    "src": "/images/works/ecocute-panasonic-he-c30nq/before-units.webp",
+    "width": 675,
+    "height": 1200
+  },
+  "works/ecocute-panasonic-he-c30nq/cover": {
+    "src": "/images/works/ecocute-panasonic-he-c30nq/cover.webp",
+    "width": 892,
+    "height": 669
+  },
+  "works/ecocute-panasonic-he-c30nq/process-removed": {
+    "src": "/images/works/ecocute-panasonic-he-c30nq/process-removed.webp",
+    "width": 968,
+    "height": 726
+  },
+  "works/gas-water-heater-rinnai-ruf-245saw/after-label": {
+    "src": "/images/works/gas-water-heater-rinnai-ruf-245saw/after-label.webp",
+    "width": 270,
+    "height": 335
+  },
+  "works/gas-water-heater-rinnai-ruf-245saw/after-piping": {
+    "src": "/images/works/gas-water-heater-rinnai-ruf-245saw/after-piping.webp",
+    "width": 855,
+    "height": 1140
+  },
+  "works/gas-water-heater-rinnai-ruf-245saw/after-remote-bath": {
+    "src": "/images/works/gas-water-heater-rinnai-ruf-245saw/after-remote-bath.webp",
+    "width": 800,
+    "height": 600
+  },
+  "works/gas-water-heater-rinnai-ruf-245saw/after-remote-kitchen": {
+    "src": "/images/works/gas-water-heater-rinnai-ruf-245saw/after-remote-kitchen.webp",
+    "width": 680,
+    "height": 600
+  },
+  "works/gas-water-heater-rinnai-ruf-245saw/after-unit": {
+    "src": "/images/works/gas-water-heater-rinnai-ruf-245saw/after-unit.webp",
+    "width": 635,
+    "height": 1200
+  },
+  "works/gas-water-heater-rinnai-ruf-245saw/before-piping": {
+    "src": "/images/works/gas-water-heater-rinnai-ruf-245saw/before-piping.webp",
+    "width": 900,
+    "height": 1200
+  },
+  "works/gas-water-heater-rinnai-ruf-245saw/before-unit": {
+    "src": "/images/works/gas-water-heater-rinnai-ruf-245saw/before-unit.webp",
+    "width": 560,
+    "height": 1050
+  },
+  "works/gas-water-heater-rinnai-ruf-245saw/cover": {
+    "src": "/images/works/gas-water-heater-rinnai-ruf-245saw/cover.webp",
+    "width": 870,
+    "height": 652
+  },
+  "works/gas-water-heater-rinnai-ruf-245saw/process-removed": {
+    "src": "/images/works/gas-water-heater-rinnai-ruf-245saw/process-removed.webp",
+    "width": 420,
+    "height": 657
+  },
+  "works/gas-water-heater-rinnai-rux-a1015w/after-faucet": {
+    "src": "/images/works/gas-water-heater-rinnai-rux-a1015w/after-faucet.webp",
+    "width": 430,
+    "height": 700
+  },
+  "works/gas-water-heater-rinnai-rux-a1015w/after-label": {
+    "src": "/images/works/gas-water-heater-rinnai-rux-a1015w/after-label.webp",
+    "width": 300,
+    "height": 222
+  },
+  "works/gas-water-heater-rinnai-rux-a1015w/after-unit-close": {
+    "src": "/images/works/gas-water-heater-rinnai-rux-a1015w/after-unit-close.webp",
+    "width": 900,
+    "height": 1200
+  },
+  "works/gas-water-heater-rinnai-rux-a1015w/after-unit": {
+    "src": "/images/works/gas-water-heater-rinnai-rux-a1015w/after-unit.webp",
+    "width": 900,
+    "height": 1200
+  },
+  "works/gas-water-heater-rinnai-rux-a1015w/before-wall": {
+    "src": "/images/works/gas-water-heater-rinnai-rux-a1015w/before-wall.webp",
+    "width": 900,
+    "height": 1200
+  },
+  "works/gas-water-heater-rinnai-rux-a1015w/cover": {
+    "src": "/images/works/gas-water-heater-rinnai-rux-a1015w/cover.webp",
+    "width": 960,
+    "height": 720
+  },
+  "works/tes-heat-source-noritz/after-remote-bath": {
+    "src": "/images/works/tes-heat-source-noritz/after-remote-bath.webp",
+    "width": 800,
+    "height": 600
+  },
+  "works/tes-heat-source-noritz/after-remote-kitchen": {
+    "src": "/images/works/tes-heat-source-noritz/after-remote-kitchen.webp",
+    "width": 905,
+    "height": 905
+  },
+  "works/tes-heat-source-noritz/after-unit": {
+    "src": "/images/works/tes-heat-source-noritz/after-unit.webp",
+    "width": 829,
+    "height": 1200
+  },
+  "works/tes-heat-source-noritz/before-units": {
+    "src": "/images/works/tes-heat-source-noritz/before-units.webp",
+    "width": 670,
+    "height": 970
+  },
+  "works/tes-heat-source-noritz/cover": {
+    "src": "/images/works/tes-heat-source-noritz/cover.webp",
+    "width": 940,
+    "height": 705
+  },
+  "works/tes-heat-source-noritz/process-inside": {
+    "src": "/images/works/tes-heat-source-noritz/process-inside.webp",
+    "width": 1108,
+    "height": 831
   }
 }

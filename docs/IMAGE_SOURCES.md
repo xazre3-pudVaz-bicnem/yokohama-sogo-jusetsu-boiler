@@ -1,6 +1,6 @@
 # 画像の出典と、製品写真の利用条件
 
-最後に直した日：2026-10-15。メーカーの利用条件は変わることがあるので、写真を足す前に、もう一度確かめる。
+最後に直した日：2026-12-07（当社の施工写真を足した。「6.」）。メーカーの利用条件は変わることがあるので、写真を足す前に、もう一度確かめる。
 
 ## 1. いまサイトに載せている写真
 
@@ -11,6 +11,7 @@
 | area/yokohama-minatomirai | みなとみらいの街並み | data/credits.ts を参照 | コーポレートサイトと同じ写真 |
 | brand/*・illust/* | ロゴ・人物のイラスト・LINE の QR コード | 当社（コーポレートサイトの素材） | コーポレートサイトの public/ からコピー |
 | products/*・manufacturers/* | 製品写真・メーカーのロゴ | 各メーカーの公式サイト（下の「2.」） | 記録は data/products/images.json・data/brand-logos.json |
+| works/* | 当社が施工した給湯器の現場の写真（施工事例） | 当社（会社の LINE アルバム。2026-12-07 受け取り） | 下の「6.」。切り出しと縮小だけ（撮影データは書き出していない）。画面では「当社施工」と添える |
 
 出典の一覧は `data/credits.ts`。新しい写真を足したら、ここと `data/credits.ts` の両方に書く。
 
@@ -60,8 +61,11 @@
 
 ## 4. 当社の写真を足すとき
 
-- トップの写真は、当社が施工した給湯器の写真に差し替えるのがいちばんです。`public/images/photos/` に置き、`npm run images:prepare`。
-- 施工事例の写真は、お客様の了承を得たものだけ。表札・車のナンバー・近所の家が写らないように。手順は README の「施工事例を足す」。
+- 元の写真は `public/` に置かない（置いたものは、そのまま公開される。撮影データの位置情報も残る）。`assets/`（Git に入らない）に置き、`scripts/prepare-images.mjs` で切り出して WebP にする。
+- 施工事例の写真は、`assets/line/<受け取った日>/<アルバム>/` に置き、`scripts/prepare-images.mjs` の `WORK_PHOTOS` に、切り出す範囲を足して `npm run images:prepare`。
+  人・お客様の持ち物（ごみ箱・袋・靴・カーテンの奥の室内）・ご近所の家・表札・車のナンバー・カレンダー・書類・ガス工事の表示札（監督者の名前の手書き欄）・銘板の製造番号と二次元コードが写らない範囲にする。写真は1枚ずつ大きく開いて確かめ、切り出した結果も目で確かめる。
+- 施工事例に使った写真と、切り落としたものは「6.」に書く。手順は README の「施工事例を足す」。
+- 共有用の画像（og-image.jpg）の元の写真（Wikimedia Commons）を、当社の施工写真に差し替えることもできる（いまは差し替えていない。docs/TODO.md）。
 
 ## 5. AI で作った画像（製品以外）
 
@@ -82,3 +86,29 @@
 | `public/images/ai/banner-subsidy.webp` | トップのお知らせ（補助金）の背景 | 2026-10-15 | Codex（ChatGPT の画像生成） | Website banner background illustration, landscape 16:9: a fresh light mint-green and soft yellow pastel background with simple flat decorative motifs: a few gold coins with blank faces, small green leaves, a small house silhouette, soft round bokeh circles, generous empty space on the left half for overlaid text. Flat pop vector style. No text, no numbers, no logos, no people, no water heaters or appliances. |
 | `public/images/ai/banner-photo.webp` | トップのお知らせ（写真で見積もり）の背景 | 2026-10-15 | Codex（ChatGPT の画像生成） | Website banner background illustration, landscape 16:9: a bright sky-blue pastel background with a flat pop vector illustration on the right side of a hand holding a smartphone, the phone screen shows only a simple camera viewfinder frame with four corner brackets and a shutter button (the frame is empty, nothing inside), small sparkles and soft round bubbles around it, generous empty space on the left half for overlaid text. No text, no logos, no people's faces, no water heaters or appliances on the screen or anywhere. |
 | `public/images/ai/bath-scene.webp` | お湯のある暮らしの区画の絵 | 2026-10-15 | Codex（ChatGPT の画像生成） | Warm, inviting illustration of a clean modern Japanese bathroom with a white bathtub filled with steaming hot water, soft steam rising, a small yellow rubber duck on the tub edge, a folded towel, warm morning light. Style: soft pop flat illustration with gentle gradients, pastel pink, cream and sky blue palette, cozy and happy mood. No people, no text, no logos, no water heater, no control panels or appliances. Landscape 16:9. |
+
+## 6. 当社の施工写真（施工事例 /works）
+
+- 出どころ：2026-12-07 に、織田さん（制作の依頼者）経由で受け取った、会社（横浜総合住設）の LINE アルバムの写真。アルバムの名前（R8＝令和8年＝2026年の日付と、工事の種類）は会社の記録として、施工の時期と工事の種類に使った。
+- 元の写真：`assets/line/2026-12-07/<アルバム>/<番号>.jpg`（Git に入れない。撮影データつき）。コーポレートサイトのリポジトリの `assets/line/2026-12-07/` と同じファイルで、元のファイル名との対応は、そちらの `index.json`。
+- 書き出し：`scripts/prepare-images.mjs` の `WORK_PHOTOS`（sharp で向きを直し、切り出し、長い辺 1200px まで縮小して WebP。撮影データは書き出さない）→ `public/images/works/<事例>/<名前>.webp`。`cover` は一覧の札と共有用に 4:3 で切り出したもの。
+  機器の全体を写した写真で、銘板を切り落とすと機器が欠けるもの（ふろ給湯器の 05、新規の給湯器の 02・03、TES の 05）は、銘板の二次元コード・製造番号の行・下のバーコードを、切り出す前にぼかしている（`masks`。2026-12-07 に、拡大すると製造番号が読めたため足した）。
+- 写真は1枚ずつ大きく開いて、人・お客様の持ち物・ご近所の家・表札・車のナンバー・カレンダー・書類を確かめ、切り出した結果も目で確かめた（2026-12-07）。
+- 書いたこと：型番・容量・製造年は、銘板とリモコンで読める字だけ。施工地域・お客様の名前・金額・作業の時間・人数は書いていない。お客様の掲載の了承は得ている（2026-12-07、依頼者（織田さん）から「了承得てる」）。
+- 写真の使い分けの表（制作の担当が作ったもの）とちがっていた点：ふろ給湯器（11-23）の 01 は浴室のリモコン、02 は台所のリモコン（MC-155V(A)）。11 は汚れのある古い給湯器（新しい給湯器は 05）。
+
+| 事例（/works/…） | アルバム（会社の記録） | 使った写真（番号 → ファイル） | 切り落としたもの |
+| --- | --- | --- | --- |
+| ecocute-daikin-txn377afv | 2026-11-26-ecocute（R8.11.26エコキュート工事） | 20 → before-tank、10 → after-tank、17 → before-piping、15 → process-removed、14 → process-piping、13 → process-wiring（全体）、11 → after-heatpump・cover、03 → after-label、07 → after-testrun | 20・10：手前のごみ箱とサンダル、奥の家（壁の端だけ残る）、窓の格子。15：作業者の靴・道具・オレンジの袋・段ボール・フェンスの向こうの黄色いかご。14：下の取扱説明の紙。11：手前の黄色いかご・左上のフェンスの向こう。03：製造番号と二次元コード。07：下の冊子 |
+| ecocute-panasonic-he-c30nq | 2026-11-27-ecocute（R8.11.27エコキュート工事） | 13 → before-units、04 → after-units・cover、10 → before-remote、06 → after-remote、12 → before-heatpump、09 → process-removed、01 → after-label | 13：左の窓とカーテン、右下の青い工具の袋。04：左の窓の奥（カーテン・室内の床）、右の物干し金物と木。12：左上の窓とカーテン、左下の工具の袋。09：左の窓。01：製造番号と二次元コード |
+| gas-water-heater-rinnai-ruf-245saw | 2026-11-23-bath-water-heater-replacement（R8.11.23ふろ給湯器取替工事） | 11 → before-unit、05 → after-unit・cover、10 → before-piping、04 → after-piping、09 → process-removed、03 → after-label（銘板の下の、製造年月・型式の部分）、02 → after-remote-kitchen、01 → after-remote-bath | 11・05・10・09：右の隣の敷地（擁壁・フェンス・木）。09 は、通路の奥のフェンスと草、地面の段ボールの大部分も。04：上のガス工事の表示札（工事事業者・監督者の名前の手書き欄）。03：製造番号と二次元コードのある上の部分、下のバーコード。05（after-unit・cover）：銘板の二次元コード・製造番号の行・下のバーコードは、ぼかした |
+| tes-heat-source-noritz | 2026-11-14-tes（R8.11.14TES工事） | 01 → before-units、05 → after-unit・cover、06 → process-inside、10 → after-remote-kitchen、09 → after-remote-bath | 01：左のサンダル・ドア・エアコンの室外機。05：左のサンダルと窓（銘板の二次元コードと製造番号の行は、ぼかした）。06：上のガス工事の表示札（会社名・監督者の名前の手書き）。10：下のカレンダー、左の掲示、右の持ち物。09：上の使い方のシール |
+| gas-water-heater-rinnai-rux-a1015w | 2026-11-02-water-heater-faucet-new（R8.11.02 新規給湯器水栓取付工事） | 01 → before-wall、02 → after-unit・cover、03 → after-unit-close、05 → after-label（銘板の下の、製造年月・型式の部分）、06 → after-faucet | 01：右の手すりの外（下の地面）。02・03：銘板の二次元コード・製造番号の行・下のバーコードは、ぼかした。05：製造番号と二次元コードのある上の部分、下のバーコード。06：右の洗濯機とシャワーカーテンの大部分、左の扉 |
+
+使わなかった写真と、その理由
+
+- 11-26：01（料金表のスクリーンショット）、02（ヒートポンプユニットの銘板。型番 RQX457AV は本文に書いた）、04・05（リモコンの設定の画面。05 は電気の契約の名前が写る。設定したことは本文に書いた）、06（浴室のリモコン）、08（貯湯ユニットの裏。上にお客様の物）、09（10 と同じ貯湯ユニットを別の向きから撮ったもの。ごみ箱と奥の家を外すと幅が狭すぎる）、12・19（ご近所の家・鉢・フェンスの向こうのかご）、16（端子の箱。古い機器か新しい機器か写真で分からない）、18（古いヒートポンプユニット。すぐ後ろの植木鉢が、銘柄の表示と重なって切り落とせない）
+- 11-27：02（ヒートポンプユニットの銘板。型番 HE-PC45N は本文に書いた）、03・05（窓の奥のカーテンと室内の床が、機器と重なって切り落とせない。03 は 04 と同じ場面）、07（新しい台所のリモコン。暗い画面に撮影者が映り込んでいる）、08（排水の管の接写。何の管かを写真だけで言えない）、11（古い台所のリモコン。組にする 07 を使わないため）
+- 11-23：06・07（配管と線の接写。何の管・線かを写真だけで言えない）、08（オレンジのベルト。何かが分からない）
+- 11-14：02（通路にお客様の物）、03（奥の街並み・車のナンバー・サンダル）、04（ご近所の家と門柱）、07（赤い袋）、08（基板の表示。何の設定かを写真だけで言えない）
+- 11-02：04（室内の隅のホース。何かが分からない。洗濯機が写る）

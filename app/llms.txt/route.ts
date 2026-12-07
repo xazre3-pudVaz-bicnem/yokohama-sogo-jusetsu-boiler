@@ -2,6 +2,7 @@ import { publishedAreas } from "@/data/areas";
 import { brands } from "@/data/brands";
 import { categories } from "@/data/categories";
 import { kyutouShoene2026 as k } from "@/data/subsidy/programs";
+import { works } from "@/data/works";
 import { allContentPages, contentPagePath } from "@/lib/content";
 import { errorCodeBrands, errorCodesBrandPath } from "@/lib/error-codes";
 import { products } from "@/lib/products";
@@ -74,6 +75,14 @@ export function GET(): Response {
     link("対応エリア", "/area"),
     ...publishedAreas.map((a) => link(`${a.shortName}の給湯器交換`, `/area/${a.slug}`)),
     "",
+    ...(works.length
+      ? [
+          "## 施工事例（当社が工事をした現場の写真つき）",
+          link("給湯器の施工事例", "/works", `${works.length}件。型番は銘板・リモコンの表示で確かめたもの。施工地域・金額は載せていない`),
+          ...works.map((w) => link(w.title, `/works/${w.slug}`, `${w.kind}${w.period ? `（${w.period}）` : ""}`)),
+          "",
+        ]
+      : []),
     "## ご相談",
     link("写真でかんたん見積もり", "/contact/photo", "型番のシールと給湯器の全体の写真を送ると、合う機種の候補と費用の目安を伝える"),
     link("無料見積もり・お問い合わせ", "/contact"),

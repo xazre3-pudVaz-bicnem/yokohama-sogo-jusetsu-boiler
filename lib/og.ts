@@ -42,7 +42,7 @@ const FIXED: Record<string, OgCard> = {
   "/contact/thanks": { label: "無料見積もり", title: "お見積もりのご依頼を受け付けました", tone: "red" },
   "/privacy": { label: "給湯器専門サイト", title: "プライバシーポリシー", tone: "navy" },
   "/compare": { label: "機種の比較", title: "給湯器の機種を比較する", tone: "navy" },
-  "/works": { label: "施工事例", title: "給湯器の施工事例｜横浜市・戸塚区", tone: "red" },
+  "/works": { label: "施工事例", title: "給湯器の施工事例｜エコキュート・ガス給湯器の交換と取り付け", tone: "red" },
   "/blog": { label: BLOG_NAME, title: `${BLOG_NAME}｜交換時期・故障のサイン・選び方・補助金`, tone: "blue" },
 };
 

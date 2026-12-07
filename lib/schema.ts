@@ -281,8 +281,11 @@ export function blogPostingSchema(p: {
   });
 }
 
-/** 施工事例の詳細ページ（会社が書いた施工の記録として Article で表す） */
-export function workArticleSchema(w: { slug: string; title: string; summary: string; images: string[]; postedAt: string; updatedAt: string; areaLabel?: string }): Json {
+/**
+ * 施工事例の詳細ページ（会社が書いた施工の記録として Article で表す）。
+ * image は、ページに出している当社の現場の写真だけ。施工地域（contentLocation）は、確かめた地域があるときだけ出す。
+ */
+export function workArticleSchema(w: { slug: string; title: string; summary: string; images: string[]; postedAt: string; updatedAt: string; areaLabel?: string; keyword?: string }): Json {
   return clean({
     "@context": "https://schema.org",
     "@type": "Article",
@@ -290,14 +293,16 @@ export function workArticleSchema(w: { slug: string; title: string; summary: str
     mainEntityOfPage: url(`/works/${w.slug}`),
     headline: w.title,
     description: w.summary,
-    image: w.images.map((src) => url(src)),
+    image: [...new Set(w.images)].map((src) => url(src)),
     datePublished: w.postedAt,
     dateModified: w.updatedAt,
     inLanguage: "ja",
     articleSection: "施工事例",
+    keywords: w.keyword,
     contentLocation: w.areaLabel ? { "@type": "AdministrativeArea", name: w.areaLabel } : undefined,
-    author: { "@id": ORG_ID },
+    author: { "@type": "Organization", "@id": ORG_ID, name: siteConfig.name, url: CORP },
     publisher: { "@id": ORG_ID },
+    isPartOf: { "@id": WEBSITE_ID },
   });
 }
 

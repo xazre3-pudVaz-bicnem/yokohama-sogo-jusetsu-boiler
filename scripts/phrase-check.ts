@@ -11,6 +11,7 @@ import { phrases } from "@/components/ui/Phrase";
 import { publishedAreas } from "@/data/areas";
 import { categories } from "@/data/categories";
 import { allFaqs } from "@/data/faq";
+import { works } from "@/data/works";
 import { getAllPosts } from "@/lib/blog";
 import { blogClusters } from "@/lib/blog-clusters";
 import { allContentPages } from "@/lib/content";
@@ -21,6 +22,8 @@ for (const c of categories) [c.name, c.shortName].forEach((t) => texts.add(t));
 for (const p of allContentPages()) [p.h1, ...p.sections.map((s) => s.heading), ...(p.faqs ?? []).map((f) => f.q)].forEach((t) => texts.add(fillTokens(t)));
 for (const a of publishedAreas) [a.h1, ...a.sections.map((s) => s.heading), ...a.faqs.map((f) => f.q)].forEach((t) => texts.add(t));
 for (const f of allFaqs) texts.add(f.q);
+// 施工事例の題名・写真の説明・組の名前（components/works/ で文節に区切って出す）
+for (const w of works) [w.title, ...w.photos.flatMap((p) => [p.caption ?? "", p.pair ?? ""])].forEach((t) => texts.add(t));
 for (const c of blogClusters) [c.name, `「${c.name}」のコラム`, c.pillar.label].forEach((t) => texts.add(t));
 for (const p of getAllPosts()) [p.title, ...p.headings.map((h) => h.text), ...p.faq.map((f) => f.q)].forEach((t) => texts.add(t));
 

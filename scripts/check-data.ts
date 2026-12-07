@@ -10,6 +10,8 @@
  * 解説・補助金・地域のページ
  *   - {{名前}} がすべて置き換えられる／本文の中のサイト内リンクが実在する／よくある質問の答えにリンクの記号が無い
  *   - 地域の統計の割合が範囲内／近くの地域の slug が実在する
+ * 施工事例（data/works.ts）
+ *   - 写真のファイル・alt・施工前と施工後の組／検索語の重複／関連ページの実在／メモ書き・金額の残り
  * 1件でも誤りがあれば、終了コード 1 で終わる。
  */
 import { areas, getArea } from "@/data/areas";
@@ -170,10 +172,39 @@ for (const a of areas) {
 /* よくある質問・施工事例                                              */
 /* ------------------------------------------------------------------ */
 for (const f of allFaqs) if (/\[[^\]]+\]\(|\*\*|https?:\/\//.test(f.a)) err(`/faq … 答えにリンクや強調の記号は使えません：「${f.q}」`);
+const workSlugs = new Set<string>();
+const workKeywords = new Map<string, string>();
 for (const w of works) {
-  if (!w.photos.length) warn(`/works/${w.slug} … 写真がありません`);
-  for (const ph of w.photos) if (!hasImage(ph.image)) err(`/works/${w.slug} … 写真 ${ph.image} がありません`);
-  if (w.after?.productId && !ids.has(w.after.productId)) err(`/works/${w.slug} … 機種 ${w.after.productId} がありません`);
+  const where = `/works/${w.slug}`;
+  if (workSlugs.has(w.slug)) err(`${where} … slug が重複しています`);
+  workSlugs.add(w.slug);
+  if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(w.slug)) err(`${where} … slug は英小文字・数字・ハイフンだけにしてください`);
+  const kw = w.keyword.replace(/[\s　]+/g, " ").trim();
+  if (!kw) err(`${where} … 検索語（keyword）がありません`);
+  else if (workKeywords.has(kw)) err(`${where} … 検索語「${kw}」が ${workKeywords.get(kw)} と同じです`);
+  else workKeywords.set(kw, where);
+  if (w.summary.length > 120) warn(`${where} … 説明（summary）が120字を超えています（${w.summary.length}字）`);
+  if (!w.photos.length) warn(`${where} … 写真がありません`);
+  if (!hasImage(w.cover.image)) err(`${where} … 一覧の写真 ${w.cover.image} がありません`);
+  for (const ph of w.photos) {
+    if (!hasImage(ph.image)) err(`${where} … 写真 ${ph.image} がありません`);
+    if (!ph.alt.trim()) err(`${where} … 写真 ${ph.image} の alt がありません`);
+    if (!ph.caption) warn(`${where} … 写真 ${ph.image} に説明（caption）がありません`);
+    if (!ph.image.startsWith(`works/${w.slug}/`)) warn(`${where} … 写真 ${ph.image} が、この事例のフォルダー（works/${w.slug}/）にありません`);
+  }
+  for (const label of new Set(w.photos.flatMap((p) => (p.pair ? [p.pair] : [])))) {
+    const inPair = w.photos.filter((p) => p.pair === label);
+    if (!inPair.some((p) => p.phase === "before") || !inPair.some((p) => p.phase === "after")) err(`${where} … 組「${label}」に、施工前と施工後の両方がありません`);
+  }
+  if (w.after?.productId && !ids.has(w.after.productId)) err(`${where} … 機種 ${w.after.productId} がありません`);
+  if (w.after?.brand && !brands.some((b) => b.id === w.after!.brand)) err(`${where} … メーカー ${w.after.brand} が data/brands.ts にありません`);
+  if (!isDate(w.postedAt)) err(`${where} … 掲載日が不正です`);
+  if (w.updatedAt && !isDate(w.updatedAt)) err(`${where} … 更新日が不正です`);
+  for (const r of w.related ?? []) if (!known.has(r.href.split(/[?#]/)[0])) err(`${where} … 関連ページ ${r.href} がありません`);
+  for (const s of w.sources ?? []) if (!isUrl(s.url)) err(`${where} … 出典の URL が不正です：${s.url}`);
+  const texts = [w.title, w.summary, w.kind, ...w.description, ...(w.checkpoints ?? []), ...w.photos.flatMap((p) => [p.alt, p.caption ?? ""])];
+  checkTexts(where, texts);
+  for (const t of texts) if (NOTE_LEFTOVER.test(t)) err(`${where} … 調べたときのメモ書きか金額が残っています：「${t.slice(0, 40)}」`);
 }
 
 /* ------------------------------------------------------------------ */

@@ -9,6 +9,8 @@ import { FieldNote } from "@/components/ui/FieldNote";
 import { Icon } from "@/components/ui/Icon";
 import { PageHero } from "@/components/ui/PageHero";
 import { SectionHeading, SectionSplit } from "@/components/ui/SectionHeading";
+import { WorksSection } from "@/components/works/WorkCard";
+import { worksOfGroup } from "@/data/works";
 import { getBrand, productsByCategory } from "@/lib/products";
 import { reveal } from "@/lib/reveal";
 import { serviceSchema } from "@/lib/schema";
@@ -139,6 +141,14 @@ export default function EcocutePage() {
           <CategoryProducts categories={["ecocute"]} filterHref="/products?cat=ecocute" />
         </div>
       </section>
+
+      <WorksSection
+        id="works"
+        title="エコキュートの施工事例"
+        lead="当社が工事をした現場の写真で、交換の前と後、古い機器を外したあとの配管、銘板で確かめた型番を載せています。"
+        works={worksOfGroup("ecocute")}
+        className="band band-paper"
+      />
 
       <PageFooterBlocks
         id="ecocute"

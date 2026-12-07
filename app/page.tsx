@@ -18,6 +18,7 @@ import { FaqList } from "@/components/ui/FaqList";
 import { Icon } from "@/components/ui/Icon";
 import { LineIcon } from "@/components/ui/LineIcon";
 import { Phrase } from "@/components/ui/Phrase";
+import { WorkCard } from "@/components/works/WorkCard";
 import { neighborAreas, wardAreas } from "@/data/areas";
 import { brands } from "@/data/brands";
 import { categories, gouGuide, gouOptions } from "@/data/categories";
@@ -734,26 +735,24 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* 15. 施工事例（事例が届いてから出す。架空の事例は載せない） */}
+      {/* 15. 施工事例（当社の現場の写真。架空の事例は載せない）。写真の札が並ぶので、cv（描画の後回し）は付けない */}
       {works.length > 0 && (
-        <section aria-labelledby="works" className="cv bg-white">
+        <section aria-labelledby="works" className="bg-white">
           <div className="container-x section">
-            <Heading id="works" eyebrow="施工事例">
+            <Heading id="works" eyebrow="施工事例" lead="当社が工事をした現場の写真です。工事の前と後と、銘板で確かめた型番を載せています。">
               給湯器の施工事例
             </Heading>
-            <ul className="rows rows-2 mt-8">
-              {works.slice(0, 4).map((w) => (
+            <ul className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+              {works.slice(0, 3).map((w) => (
                 <li key={w.slug}>
-                  <Link href={`/works/${w.slug}`} className="text-link flex min-h-14 items-center py-3">
-                    {w.title}
-                  </Link>
+                  <WorkCard work={w} />
                 </li>
               ))}
             </ul>
             <p className="mt-6 text-right">
               <Link href="/works" className="link-arrow">
                 <Icon name="arrowRight" className="size-4" />
-                施工事例の一覧
+                施工事例の一覧（{works.length}件）
               </Link>
             </p>
           </div>

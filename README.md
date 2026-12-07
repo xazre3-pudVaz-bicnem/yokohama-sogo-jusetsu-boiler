@@ -50,7 +50,8 @@ app/                 ページ（App Router）
   compare/           機種の比較（noindex）
   contact/           お見積もりフォームと送信後のページ
   blog/              コラム（content/blog/*.md）
-components/          画面の部品（ui・layout・product・content・diagram・home・blog）
+  works/             施工事例（一覧と、事例ごとのページ。内容は data/works.ts）
+components/          画面の部品（ui・layout・product・content・diagram・home・blog・works）
 data/                商品・補助金・地域・解説・よくある質問・施工事例のデータ
 lib/                 サイトの設定（site.ts）・SEO・構造化データ・補助金の状態・URL の一覧（routes.ts）
 scripts/             検査・補助金の照合・画像・コラムの生成
@@ -143,7 +144,15 @@ content/blog/        コラムの記事（自動投稿で増える）
 
 ## 10. 施工事例を足す
 
-`data/works.ts` の説明のとおりです。載せるのは当社が施工した現場だけで、お客様の了承を得た写真だけを使います。分からない項目（金額・時期・型番）は書きません。1件目を足すと、/works が検索結果の対象（index）になり、sitemap と、ヘッダー・フッターのメニュー（「施工事例」）にも載ります。
+`data/works.ts` の説明のとおりです。載せるのは当社が施工した現場だけです。分からない項目（地域・金額・型番など）は書きません。2026-12-07 に、会社の LINE アルバムの写真から5件を載せました（/works は検索結果の対象・sitemap・メニューの「施工事例」に出ています）。
+
+1. 元の写真を `assets/line/<受け取った日>/<アルバム>/` に置く（Git に入らない）。**`public/` に元の写真を置かない**（撮影データの位置情報ごと公開される）。
+2. `scripts/prepare-images.mjs` の `WORK_PHOTOS` に、写真ごとの切り出す範囲を足して `npm run images:prepare`（`public/images/works/<事例>/` に WebP ができる。撮影データは書き出さない）。人・お客様の持ち物・ご近所の家・表札・車のナンバー・カレンダー・書類・ガス工事の表示札・銘板の製造番号を外し、切り出した結果を目で確かめる。
+3. `data/works.ts` に1件足す（`keyword` はほかのページと重ねない。`after.brand` でメーカーのページ、`group` で /ecocute か /gas-water-heater に出る。`pair` を付けた施工前と施工後は、横に並ぶ）。
+4. `docs/IMAGE_SOURCES.md` の「6.」に、使った写真と切り落としたものを書く。施工事例の件数は事実シートに入るので `npm run blog:facts`。
+5. `npm run check`（本番と同じ出力を見るときは、`NEXT_PUBLIC_SITE_URL=https://www.yokoju-boiler.com` を付けてビルドし、`site:check`・`seo:audit` も同じ値で）。
+
+載せるのは、お客様の掲載の了承を得た事例だけです（2026-12-07 の5件は、了承を得ている）。施工した地域は、会社に確かめてから直します（`docs/TODO.md`）。
 
 ## 11. 写真の差し替え
 

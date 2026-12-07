@@ -3,6 +3,7 @@ import path from "node:path";
 import { publishedAreas } from "@/data/areas";
 import { brands } from "@/data/brands";
 import { getCategory } from "@/data/categories";
+import { works } from "@/data/works";
 import { BLOG_HUB_KEYWORDS } from "@/lib/blog";
 import { diceBigram } from "@/lib/blog-generator/similarity";
 import { allContentPages, contentPagePath } from "@/lib/content";
@@ -19,6 +20,7 @@ import { getBrand, productPath, products } from "@/lib/products";
  *   - 地域のページ（data/areas.ts）の keyword と secondaryKeywords
  *   - メーカー別・機種のページ（app/products/ の generateMetadata と同じ作り方）
  *   - そのほかの固定ページ（app/ の page.tsx の metadata の keywords に、文字列で書かれたもの）… ファイルを読んで取り出す
+ *   - 施工事例のページ（data/works.ts の keyword）
  *   - コラムの一覧（/blog）の語
  * ページ側の keywords を書き換えると、ここにも自動で反映される（npm run blog:selftest が題材との重なりを確かめる）。
  */
@@ -85,6 +87,8 @@ export function fixedKeywordList(): KeywordOwner[] {
     for (const k of [p.modelNumber, `${p.modelNumber} 交換`, `${getBrand(p.brand).name} ${getCategory(p.category).shortName}`]) out.push({ keyword: k, path: productPath(p) });
   }
   out.push(...staticPageKeywords());
+  // 施工事例のページ（data/works.ts の keyword。一覧の /works は staticPageKeywords が読む）
+  for (const w of works) out.push({ keyword: w.keyword, path: `/works/${w.slug}` });
   for (const k of BLOG_HUB_KEYWORDS) out.push({ keyword: k, path: "/blog" });
   cache = out;
   return out;

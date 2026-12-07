@@ -1,8 +1,9 @@
 import { publishedAreas } from "@/data/areas";
 import { brands } from "@/data/brands";
 import { categories } from "@/data/categories";
-import { works, workUpdatedAt } from "@/data/works";
+import { works, worksOfBrand, worksOfGroup, workUpdatedAt } from "@/data/works";
 import { activeClusters, getAllPosts, MIN_POSTS_TO_INDEX, pageCount } from "@/lib/blog";
+import { img } from "@/lib/images";
 import { allContentPages, contentPagePath } from "@/lib/content";
 import { latestProductUpdate, productPath, products } from "@/lib/products";
 import { SUCCESSOR_PATH, successorBrandPath, successorBrands, successorsUpdatedAt } from "@/lib/successors";
@@ -14,7 +15,7 @@ import { errorCodeBrands, errorCodesBrandPath, errorCodesUpdatedAt } from "@/lib
  * サーバー側とスクリプト（tsx）からだけ読む。fs を使う lib/blog を読み込むので、クライアントコンポーネントから import しないこと。
  */
 
-/** images … そのページの主な画像（画像の sitemap に載せる。機種のページの製品写真） */
+/** images … そのページの主な画像（画像の sitemap に載せる。機種のページの製品写真と、施工事例の当社の現場の写真） */
 export type RouteEntry = { path: string; lastModified: string; priority?: number; images?: string[] };
 
 const SITE_UPDATED = "2026-10-14";
@@ -37,13 +38,28 @@ const STATIC_PAGES: { path: string; priority: number }[] = [
   { path: "/privacy", priority: 0.2 },
 ];
 
+/** 施工事例の区画を出しているページは、事例を足したときに中身が変わる（その日を lastModified に入れる） */
+const latestWork = (list: typeof works) => list.reduce((a, w) => max(a, workUpdatedAt(w)), "");
+const WORKS_ON_PAGE: Record<string, typeof works> = {
+  "/": works,
+  "/flow": works,
+  "/ecocute": worksOfGroup("ecocute"),
+  "/gas-water-heater": worksOfGroup("gas"),
+};
+
 /** sitemap.xml に載せる URL（検索結果に出してよいページだけ） */
 export function sitemapRoutes(): RouteEntry[] {
   const posts = getAllPosts();
   const latestPost = posts.reduce((a, p) => (p.updatedAt > a ? p.updatedAt : a), SITE_UPDATED);
   const entries: RouteEntry[] = [
-    ...STATIC_PAGES.map((p) => ({ path: p.path, priority: p.priority, lastModified: p.path === "/" ? max(SITE_UPDATED, latestPost) : SITE_UPDATED })),
-    ...brands.filter((b) => products.some((p) => p.brand === b.id)).map((b) => ({ path: `/products/${b.id}`, priority: 0.8, lastModified: latestProductUpdate(products.filter((p) => p.brand === b.id)) })),
+    ...STATIC_PAGES.map((p) => ({
+      path: p.path,
+      priority: p.priority,
+      lastModified: max(p.path === "/" ? max(SITE_UPDATED, latestPost) : SITE_UPDATED, latestWork(WORKS_ON_PAGE[p.path] ?? [])),
+    })),
+    ...brands
+      .filter((b) => products.some((p) => p.brand === b.id))
+      .map((b) => ({ path: `/products/${b.id}`, priority: 0.8, lastModified: max(latestProductUpdate(products.filter((p) => p.brand === b.id)), latestWork(worksOfBrand(b.id))) })),
     ...products.map((p) => ({ path: productPath(p), priority: 0.7, lastModified: p.lastUpdatedAt, images: p.images.map((i) => i.src) })),
     // 古い型番から後継の機種を探すページ（入口と、メーカーごとの一覧。メーカーの案内が1件以上あるときだけ）
     ...(successorBrands().length
@@ -58,8 +74,9 @@ export function sitemapRoutes(): RouteEntry[] {
     ...publishedAreas.map((a) => ({ path: `/area/${a.slug}`, priority: a.priority === "A" ? 0.8 : 0.6, lastModified: a.updatedAt })),
   ];
   if (works.length) {
-    entries.push({ path: "/works", priority: 0.6, lastModified: works.map(workUpdatedAt).sort().at(-1)! });
-    for (const w of works) entries.push({ path: `/works/${w.slug}`, priority: 0.5, lastModified: workUpdatedAt(w) });
+    entries.push({ path: "/works", priority: 0.6, lastModified: works.map(workUpdatedAt).sort().at(-1)!, images: works.map((w) => img(w.cover.image).src) });
+    // 施工事例のページは、当社の現場の写真も画像の sitemap に載せる
+    for (const w of works) entries.push({ path: `/works/${w.slug}`, priority: 0.6, lastModified: workUpdatedAt(w), images: [...new Set([w.cover.image, ...w.photos.map((p) => p.image)])].map((k) => img(k).src) });
   }
   // コラムは、一覧が index できる本数（MIN_POSTS_TO_INDEX）になってから載せる
   if (posts.length >= MIN_POSTS_TO_INDEX) {

@@ -889,6 +889,27 @@
   }
 
   /*
+   * 施工事例の写真の並び（components/works/WorkPhotos.tsx）。写真は切り抜かず、縦横比のまま見せる。
+   * スマホは縦に1枚ずつ。640px 以上は横に並べ、写真の縦横比（--r＝幅÷高さ）に比べて幅を分ける。
+   * こうすると、縦長と横長の写真を並べても、同じ行の写真の高さがそろう。
+   */
+  .photo-row {
+    display: grid;
+    gap: 1.75rem;
+  }
+  @media (min-width: 40rem) {
+    .photo-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 1rem;
+    }
+    .photo-row > * {
+      flex: var(--r, 1) 1 0%;
+      min-width: 0;
+    }
+  }
+
+  /*
    * トップの冒頭：文字の後ろだけ、写真を淡くぼかす膜（白いパネルは置かない）。
    * 文字の入る箱（position: relative）の中に置き、箱の外へ大きく広げる（はみ出した分は section の overflow で切れる）。
    * スマホ・タブレットは文字の上から下へ、PC は文字の左から右へ向けて、mask でなだらかに消す。
