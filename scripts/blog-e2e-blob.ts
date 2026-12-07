@@ -98,7 +98,9 @@ async function main() {
   process.env.DRY_RUN_FIXTURE = GOOD;
 
   console.log("4. 合わせ方");
-  const base = getLocalPosts(tmp)[0];
+  // 記事のデータの見本は、1. で置いた記事（content/blog の記事の有無・日付に左右されない）
+  const base = post ?? getLocalPosts(tmp)[0];
+  if (!base) throw new Error("合わせ方の試験に使う記事がありません（1. の公開に失敗しています）");
   const at = (p: Post, title: string, publishedAt: string, updatedAt: string): Post => ({ ...p, title, publishedAt, updatedAt });
   const git = at(base, "git", "2026-10-01", "2026-10-05");
   const newer = mergePosts([git], [at(base, "blob-old", "2026-10-01", "2026-10-03"), at(base, "blob-new", "2026-10-01", "2026-10-09")], TODAY);
