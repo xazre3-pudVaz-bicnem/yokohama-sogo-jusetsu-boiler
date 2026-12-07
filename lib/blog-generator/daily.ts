@@ -254,7 +254,8 @@ export async function runDailyPost(opts: DailyOptions = {}): Promise<DailyResult
       case "blocked":
         // 人の対応が要る（題材が尽きた など）。GitHub Actions では失敗として通知していた
         return done({ status: "failed", reason: result.reason, ...common });
-      case "rejected": {
+      default: {
+        // "rejected"（基準を満たさなかった。try の中の switch は、すべての場合を挙げても TypeScript が終わりに届くとみなすため default にしている）
         return done({
           status: "draft",
           mode: result.mode,

@@ -47,11 +47,16 @@ function publicOrigin(url: URL): string {
 
 /**
  * サイトを描き直す（応答を返したあとに効く）。Blob の記事の一覧のキャッシュ（BLOB_TAG）と、全ページ。
- * 「/」の layout は全ページに付くので、トップ・一覧・記事・カテゴリ・sitemap.xml・RSS・共有画像がまとめて描き直される
+ * 「/」の layout は全ページに付くので、トップ・一覧・記事・カテゴリ・共有画像がまとめて描き直される。
+ * sitemap.xml と feed.xml（記事を並べるファイルの形の URL）は、それだけでは描き直されなかった例がある（2026-12-07 ほかのサイト）ので、名指しでも指示する
  */
 function refreshSite() {
   revalidateTag(BLOB_TAG, { expire: 0 });
   revalidatePath("/", "layout");
+  for (const p of ["/sitemap.xml", "/feed.xml"]) {
+    revalidatePath(p, "layout");
+    revalidatePath(p);
+  }
 }
 
 const jstTime = (d: Date) => new Date(d.getTime() + 9 * 3600 * 1000).toISOString().slice(11, 19).replaceAll(":", "");
