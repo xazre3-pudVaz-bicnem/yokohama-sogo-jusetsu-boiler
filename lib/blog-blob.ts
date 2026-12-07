@@ -14,11 +14,25 @@ import { BlobError, BlobNotFoundError, BlobPreconditionFailedError, del, get, he
  *                                                 見直し（リライト）は、その日のフォルダに同じ slug で置く。同じ slug は updatedAt の新しい方を出す
  *   blog/locks/<YYYY-MM-DD>.json                 … その日の実行の鍵（同時に2つ動かさない。終われば消す。15分より古い鍵は止まった実行の残り）
  *   blog/runs/<YYYY-MM-DD>/<時刻>-<回>-<結果>[-<題材>].json … 毎回の実行の記録（公開・見送り・不合格・失敗の理由。不合格は原稿も）
+ *                                                 題材の補充は <時刻>-topics-<added|skipped|failed>.json、
+ *                                                 補助金の予算の割合は <時刻>-subsidy-<saved|unchanged|failed>.json
+ *   blog/state/topics-auto.json                  … 自動で足した題材（2026-12-07 から。lib/blog-generator/auto-topics.ts。足すだけで、消さない）
+ *   blog/locks/topics.json                       … 題材の補充の鍵（同時に2つ動かさない。終われば消す）
+ *   blog/state/subsidy/budget-<YYYY-MM-DD>.json  … 給湯省エネ2026事業の予算に対する申請額の割合（公式ページの「◯月◯日0時時点」ごと。
+ *                                                 data/subsidy/budget.generated.json と同じ形。lib/subsidy-budget.ts）
  */
 export const BLOB_TAG = "blob-posts";
 export const POSTS_PREFIX = "blog/posts/";
 export const LOCKS_PREFIX = "blog/locks/";
 export const RUNS_PREFIX = "blog/runs/";
+export const STATE_PREFIX = "blog/state/";
+/** 自動で足した題材（{ version: 1, topics: [...] }） */
+export const AUTO_TOPICS_PATH = `${STATE_PREFIX}topics-auto.json`;
+export const TOPICS_LOCK_PATH = `${LOCKS_PREFIX}topics.json`;
+/** 補助金の予算の割合（Cron が置く。画面は同梱の data/subsidy/budget.generated.json と新しい方を出す） */
+export const SUBSIDY_PREFIX = `${STATE_PREFIX}subsidy/`;
+export const SUBSIDY_TAG = "subsidy-budget";
+export const subsidyBudgetPath = (asOf: string) => `${SUBSIDY_PREFIX}budget-${asOf}.json`;
 
 export type BlobEntry = { pathname: string; etag: string; uploadedAt: string; size: number };
 
@@ -155,6 +169,34 @@ export function memoryBlobOps(): BlobOps & { files: Map<string, { body: string; 
       files.delete(pathname);
     },
   };
+}
+
+/** 鍵の結果（取れたら ref に消すときの pathname） */
+export type BlobLock = { ok: true; ref: string; reused: boolean } | { ok: false; reason: string };
+/** これより古い鍵は、止まった実行の残りとして引き継ぐ */
+export const BLOB_LOCK_STALE_MS = 15 * 60 * 1000;
+
+/**
+ * 鍵（pathname）を「無いときだけ作る」で取る（その日の自動投稿の鍵と、題材の補充の鍵で同じ取り方）。
+ * 15分より古い鍵は、止まった実行の残りとして、ETag が同じときだけ引き継ぐ。送り直しで「すでにある」と返った自分の鍵は、自分のものとして扱う。
+ * force は、新しい鍵でも引き継ぐ（題材・記事を指定した手動の実行）。
+ */
+export async function takeBlobLock(ops: BlobOps, p: string, runId: string, opts: { force?: boolean; busy?: string } = {}): Promise<BlobLock> {
+  const body = JSON.stringify({ runId, startedAt: new Date().toISOString() });
+  if ((await ops.create(p, body, "application/json")) === "created") return { ok: true, ref: p, reused: false };
+  const held = await ops.head(p);
+  if (!held) {
+    // ちょうど前の実行が終わって消した
+    if ((await ops.create(p, body, "application/json")) === "created") return { ok: true, ref: p, reused: false };
+    return { ok: false, reason: "同じ時刻に別の実行が始まったため、こちらは止めました" };
+  }
+  if (Date.now() - Date.parse(held.uploadedAt) < BLOB_LOCK_STALE_MS && !opts.force) {
+    const raw = await ops.read(p, { fresh: true }).catch(() => null);
+    if (raw?.includes(runId)) return { ok: true, ref: p, reused: false };
+    return { ok: false, reason: opts.busy ?? "ほかの実行が鍵を持っています" };
+  }
+  if ((await ops.replace(p, body, "application/json", held.etag)) === "replaced") return { ok: true, ref: p, reused: true };
+  return { ok: false, reason: "同じ時刻に別の実行が始まったため、こちらは止めました" };
 }
 
 /** 少しずつ並べて読む（記事が数百本になっても、一度に数百の要求を出さない） */

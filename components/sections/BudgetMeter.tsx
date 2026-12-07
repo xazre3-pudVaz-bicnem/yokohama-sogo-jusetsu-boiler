@@ -3,17 +3,21 @@ import { Icon } from "@/components/ui/Icon";
 import { kyutouShoene2026 as k } from "@/data/subsidy/programs";
 import { formatDateJa } from "@/lib/seo";
 import { BUDGET_STALE_DAYS, budgetStatus, kyutouPhase, phaseLabel } from "@/lib/subsidy";
+import { loadBudget } from "@/lib/subsidy-budget";
 
 /**
  * 給湯省エネ2026事業の、いまの受付の状態と、予算に対する申請額の割合。
  *
- * - 割合は、公式ページの値（毎日のデータ更新で取り直す。data/subsidy/budget.generated.json）。必ず「◯月◯日0時時点」を添える。
+ * - 割合は、公式ページの値（毎日取り直す。2026-12-05 までは data/subsidy/budget.generated.json、12-07 からは Vercel Cron が Vercel Blob に置く値。
+ *   lib/subsidy-budget.ts の loadBudget が新しい方を返す）。必ず「◯月◯日0時時点」を添える。
  * - 取り直せない日が続いて値が古くなったら、数値を出さず、公式ページへのリンクだけにする（古い値を、いまの値のように見せない）。
  * - 受付が終わったら（期限を過ぎた・status が closed）、割合の代わりに「受付終了」を出す。
  */
-export function BudgetMeter({ compact = false }: { compact?: boolean }) {
-  const phase = kyutouPhase();
-  const b = budgetStatus();
+export async function BudgetMeter({ compact = false }: { compact?: boolean }) {
+  const data = await loadBudget();
+  const now = new Date();
+  const phase = kyutouPhase(now, data);
+  const b = budgetStatus(now, data);
   const link = (
     <a href={k.urls.graph} target="_blank" rel="noopener noreferrer" className="text-link inline-flex items-center gap-1 text-[0.8125rem]">
       公式ページで最新の状況を見る

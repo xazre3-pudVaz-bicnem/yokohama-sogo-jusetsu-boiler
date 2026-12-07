@@ -5,8 +5,8 @@ import { siteConfig } from "@/lib/site";
 /**
  * 補助金の「いまの状態」を決める（受付中か、予約が締め切られたか、終わったか）。
  *
- * - 日付はビルドした日（日本時間）で判定する。毎日の自動実行（.github/workflows/daily-blog.yml）が予算の割合を取り直して
- *   push し、サイトが作り直されるので、期限をまたぐと、翌日のビルドから表示が切り替わる。
+ * - 日付は描いた日（日本時間）で判定する（全ページを1時間ごとに描き直す。app/layout.tsx の revalidate）。
+ *   予算の割合は、2026-12-07 から Vercel Cron が毎日取り直して Vercel Blob に置く（lib/subsidy-budget.ts）。
  * - 公式の予算の割合が 100％ に達したら（古くない値のとき）、期限の前でも「受付終了」にする（公式：上限に達し次第、受付を終了）。
  * - 後継の制度に替わった場合などは、data/subsidy/programs.ts の status を "closed" にする（`npm run subsidy:check` が、公式ページの変化を知らせる）。
  * - 終わったあとは、「使えます」という書き方をやめ、「2026年の内容の記録」として見せる（各ページが phase を見て出し分ける）。
@@ -30,9 +30,13 @@ export function programPhase(
   return "open";
 }
 
-export function kyutouPhase(now: Date = new Date()): ProgramPhase {
+/**
+ * b … 予算の割合（省略時は同梱の data/subsidy/budget.generated.json）。2026-12-07 からの毎日の値は Vercel Blob にあり、
+ * 画面の BudgetMeter は lib/subsidy-budget.ts の loadBudget の値を渡す（ほかの表示は同梱の値。予算が 100％ に達したら Cron の記録が知らせる）
+ */
+export function kyutouPhase(now: Date = new Date(), b: { percent: number; asOf: string } = budget): ProgramPhase {
   const phase = programPhase(kyutouShoene2026, now);
-  if (phase !== "ended" && budget.percent >= 100 && daysBetween(budget.asOf, todayJst(now)) <= BUDGET_STALE_DAYS) return "ended";
+  if (phase !== "ended" && b.percent >= 100 && daysBetween(b.asOf, todayJst(now)) <= BUDGET_STALE_DAYS) return "ended";
   return phase;
 }
 
@@ -72,15 +76,16 @@ export type BudgetStatus = {
 
 /**
  * 予算に対する申請額の割合（公式ページの値）。
- * 値は scripts/check-subsidy.ts が毎日取り直して data/subsidy/budget.generated.json に書く。
+ * 値は、2026-12-05 までは scripts/check-subsidy.ts が毎日取り直して data/subsidy/budget.generated.json（同梱の値）に書いていた。
+ * 2026-12-07 からは Vercel Cron が毎日取り直して Vercel Blob に置く（lib/subsidy-budget.ts。画面は loadBudget の値を b に渡す）。
  * 取り直せない日が続いて、時点が BUDGET_STALE_DAYS より古くなった値は、返さない（古い数値を、いまの値のように見せないため）。
  */
-export function budgetStatus(now: Date = new Date()): BudgetStatus {
-  const stale = daysBetween(budget.asOf, todayJst(now)) > BUDGET_STALE_DAYS;
+export function budgetStatus(now: Date = new Date(), b: { percent: number; removalBonusPercent: number; asOf: string } = budget): BudgetStatus {
+  const stale = daysBetween(b.asOf, todayJst(now)) > BUDGET_STALE_DAYS;
   return {
-    percent: stale ? null : budget.percent,
-    removalBonusPercent: stale ? null : budget.removalBonusPercent,
-    asOf: budget.asOf,
+    percent: stale ? null : b.percent,
+    removalBonusPercent: stale ? null : b.removalBonusPercent,
+    asOf: b.asOf,
     stale,
   };
 }

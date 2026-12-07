@@ -23,6 +23,7 @@
     "blog:selftest": "tsx scripts/blog-selftest.ts",
     "blog:facts": "tsx scripts/blog-facts.ts",
     "blog:e2e-blob": "tsx scripts/blog-e2e-blob.ts",
+    "blog:topics-test": "tsx scripts/blog-topics-test.ts",
     "indexnow": "tsx scripts/indexnow.ts"
   },
   "dependencies": {

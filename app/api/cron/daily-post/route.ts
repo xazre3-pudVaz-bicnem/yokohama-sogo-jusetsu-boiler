@@ -1,11 +1,14 @@
 import { timingSafeEqual } from "node:crypto";
 import { revalidatePath, revalidateTag } from "next/cache";
-import { BLOB_TAG, isBlobConfigured } from "@/lib/blog-blob";
+import { BLOB_TAG, SUBSIDY_TAG, isBlobConfigured } from "@/lib/blog-blob";
+import { replenishTopics } from "@/lib/blog-generator/auto-topics";
 import { BlobPostStore, runDailyPost, type DailyResult } from "@/lib/blog-generator/daily";
+import { loadFactSheet } from "@/lib/blog-generator/facts";
 import { todayJst } from "@/lib/blog-generator/generate";
 import { verifyPublishedPage, type PageCheck } from "@/lib/blog-generator/verify";
 import { pingIndexNow } from "@/lib/indexnow";
 import { SITE_URL } from "@/lib/seo";
+import { refreshSubsidyBudget } from "@/lib/subsidy-budget";
 
 /**
  * 毎日1本の給湯器コラム（Vercel Cron：vercel.json の crons）。**2026-12-07 から本番**
@@ -15,8 +18,14 @@ import { SITE_URL } from "@/lib/seo";
  *                                                               → 通れば Vercel Blob に保存 → サイトを描き直す（ISR）→ IndexNow
  *   予備 14:17           GET /api/cron/daily-post?slot=backup … その日の記事が無ければ書く（朝に基準を満たさなかった題材は選ばない）。
  *                                                               あれば本番のページで公開を確かめる（出ていなければ、描き直しをもう一度指示する）
+ *   題材の補充 5:47        GET /api/cron/daily-post?slot=topics  … 使える題材が30件未満なら、事実シートだけで書ける題材の候補を出させ、
+ *                                                               検査に通ったものを Blob（blog/state/topics-auto.json）に足す（lib/blog-generator/auto-topics.ts）。
+ *                                                               30件以上なら API を呼ばずに見送り。?force=1 で件数に関係なく1回補充する
+ *   補助金の予算 11:47      GET /api/cron/daily-post?slot=subsidy … 給湯省エネ2026事業の予算の割合を公式ページから取り直し、時点が新しければ
+ *                                                               Blob（blog/state/subsidy/）に置いて描き直す（lib/subsidy-budget.ts。GitHub Actions の subsidy-budget.yml の代わり）
  *   ?dry=1 … 書いて検査するだけ（保存しない）／?topic=<slug> … 題材を指定（今日の記事があっても書く）／
  *   ?mode=new|refresh … 新しい記事か見直しに固定／?refresh=<slug> … 見直す記事を指定／?force=1 … 今日の記事があっても、もう1本書く
+ * 基準を満たさなかった題材は、下書きにせず、同じ回の中で別の題材に替える（最大3題材。lib/blog-generator/daily.ts）。
  *
  * 認証：Authorization: Bearer CRON_SECRET（Vercel Cron が自動で付ける）。手で動かすとき：`vercel crons run /api/cron/daily-post`
  * Cron は転送を追わない・失敗しても再試行しない（→ 予備の回）。関数の上限 800 秒（Pro・Fluid）。新しい試行は 560 秒までに始める。
@@ -62,11 +71,38 @@ function refreshSite() {
 
 const jstTime = (d: Date) => new Date(d.getTime() + 9 * 3600 * 1000).toISOString().slice(11, 19).replaceAll(":", "");
 
+/** 題材の補充の回（?slot=topics）。使える題材が30件以上なら API を呼ばない */
+async function topicsSlot(force: boolean, started: Date): Promise<Response> {
+  const store = new BlobPostStore();
+  const today = todayJst(started);
+  const posts = await store.allPosts(today);
+  const avoid = await store.rejectedToday(today).catch(() => new Set<string>());
+  const run = await replenishTopics({ ops: store.blobOps(), posts, sheet: loadFactSheet(undefined, today), today, avoid, force, deadline: started.getTime() + 700_000 });
+  const { usage, ...summary } = run;
+  console[run.status === "failed" ? "error" : "log"](JSON.stringify({ evt: "blog.topics", ...summary, rejected: summary.rejected.length, calls: usage.length }));
+  await store.record(today, jstTime(started), "topics", run.status, undefined, { at: started.toISOString(), slot: "topics", ...run });
+  return Response.json({ ok: run.status !== "failed", slot: "topics", ...summary, rejected: run.rejected.length }, { status: run.status === "failed" ? 500 : 200 });
+}
+
+/** 補助金の予算の割合の回（?slot=subsidy）。時点が新しければ Blob に置いて、ページを描き直す */
+async function subsidySlot(started: Date): Promise<Response> {
+  const store = new BlobPostStore();
+  const r = await refreshSubsidyBudget(store.blobOps());
+  if (r.status === "saved") {
+    revalidateTag(SUBSIDY_TAG, { expire: 0 });
+    revalidatePath("/", "layout");
+  }
+  console[r.status === "failed" || r.warning ? "error" : "log"](JSON.stringify({ evt: "subsidy.budget", ...r }));
+  await store.record(todayJst(started), jstTime(started), "subsidy", r.status, undefined, { at: started.toISOString(), slot: "subsidy", ...r });
+  return Response.json({ ok: r.status !== "failed", slot: "subsidy", ...r }, { status: r.status === "failed" ? 500 : 200 });
+}
+
 export async function GET(req: Request) {
   if (!authorized(req)) return Response.json({ ok: false, error: "unauthorized" }, { status: 401 });
   const url = new URL(req.url);
   const q = url.searchParams;
-  const slot = q.get("slot") === "backup" ? "backup" : "main";
+  const slotParam = q.get("slot");
+  const slot = slotParam === "backup" ? "backup" : "main";
   const dryRun = q.get("dry") === "1";
   const started = new Date();
 
@@ -75,6 +111,9 @@ export async function GET(req: Request) {
     console.error(JSON.stringify({ evt: "blog.daily", ...result }));
     return Response.json(result, { status: 500 });
   }
+
+  if (slotParam === "topics") return topicsSlot(q.get("force") === "1", started);
+  if (slotParam === "subsidy") return subsidySlot(started);
 
   const store = new BlobPostStore();
   const result: DailyResult = await runDailyPost({
@@ -110,12 +149,19 @@ export async function GET(req: Request) {
     }
   }
 
-  const { log, article, ...rest } = result;
-  console.log(JSON.stringify({ evt: "blog.daily", slot, ...rest, problems: rest.problems?.slice(0, 10), check, indexNow }));
+  const { log, article, failedAttempts, topicsRun, ...rest } = result;
+  console.log(JSON.stringify({ evt: "blog.daily", slot, ...rest, problems: rest.problems?.slice(0, 10), check, indexNow, topicsRun: topicsRun ? { status: topicsRun.status, added: topicsRun.added } : undefined }));
   if (result.status !== "dry-run") {
+    const day = todayJst(started);
+    // 同じ回の中で替えた題材のうち、基準を満たさなかったもの（原稿と指摘。下書きには置かない。名前の draft で、その日はもう選ばない）
+    for (const f of failedAttempts ?? []) {
+      const { log: fLog, article: fArticle, ...fRest } = f;
+      await store.record(day, jstTime(started), slot, "draft", f.slug, { at: started.toISOString(), slot, ...fRest, log: fLog, ...(fArticle ? { article: fArticle } : {}) });
+    }
+    if (topicsRun) await store.record(day, jstTime(started), "topics", topicsRun.status, undefined, { at: started.toISOString(), slot: "topics", inline: true, ...topicsRun });
     // 実行の記録（試行の記録 log は全部。基準を満たさなかった日は原稿も）
     const status = result.status === "draft" ? "draft" : result.status;
-    await store.record(todayJst(started), jstTime(started), slot, status, result.slug, { at: started.toISOString(), slot, ...rest, check, indexNow, log, ...(article ? { article } : {}) });
+    await store.record(day, jstTime(started), slot, status, result.slug, { at: started.toISOString(), slot, ...rest, check, indexNow, log, ...(article ? { article } : {}) });
   }
   // 原稿と試行の記録は、書いて検査するだけの回（dry）だけ応答に出す（ほかの回は Blob の記録に残す）
   return Response.json(

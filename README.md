@@ -30,7 +30,7 @@ npm run dev                  # http://localhost:3000
 | `npm run site:check` | ビルドした HTML の検査（title・description・h1・alt・JSON-LD・リンク切れ・noindex）。先に `build` |
 | `npm run seo:audit` | 検索語の取り合い・sitemap との食い違い・本文の量。結果は `docs/seo-audit-report.md`。先に `build` |
 | `npm run check` | 上の検査をまとめて実行 |
-| `npm run subsidy:budget` | 補助金の予算の割合を公式ページから取り直す（毎日の自動実行で使う） |
+| `npm run subsidy:budget` | 補助金の予算の割合を公式ページから取り直し、同梱のファイルを書き換える（毎日の取り直しは、Vercel Cron の `?slot=subsidy` が同じ読み方で行い、Blob に置く） |
 | `npm run subsidy:check` | 補助額・期限・掲載機種の登録を、公式ページと照合する |
 | `npm run images:prepare` | `public/images/` の画像の一覧（`data/images.generated.json`）とヒーロー・OGP 画像を作り直す |
 | `npm run images:apply -- <フォルダ>` | 製品写真・ロゴの取得の記録（manifest-<メーカー>.json）を、`data/products/images.json`・`data/brand-logos.json` に取り込む（`docs/IMAGE_SOURCES.md`） |
@@ -67,8 +67,9 @@ content/blog/        コラムの記事（自動投稿で増える）
 ## 5. 補助金の情報
 
 - 金額・期限・条件は `data/subsidy/programs.ts` にだけ書きます。ページの文章では `{{名前}}` で参照します（`lib/tokens.ts`）。
-- 予算の割合は、毎日の自動実行（`.github/workflows/subsidy-budget.yml`。2026-12-07 にコラムの自動投稿から分けました）が `npm run subsidy:budget` で取り直し、`data/subsidy/budget.generated.json` を更新して push します。取り直せない日が7日続くと、古い割合は画面に出さず、公式ページへのリンクだけにします。**GitHub のアカウントの制限のあいだは、この実行も、push を受けた本番の更新も止まっています**（手元で `npm run subsidy:budget` → コミット → 本番へ公開すれば反映されます）。
-- 予算が 100％ に達したとき、期限を過ぎたときは、表示が自動で「受付終了」に切り替わります（`lib/subsidy.ts`）。制度が終わったら `status: "closed"` も書いてください。
+- 予算の割合は、2026-12-07 の夕方から、Vercel Cron が毎日 11:47（日本時間）に `/api/cron/daily-post?slot=subsidy` で公式ページから取り直します（`lib/subsidy-budget.ts`。`npm run subsidy:budget` と同じページ・同じ読み方・同じ確かめ。公式ページは毎朝 10 時ごろまでに更新されます）。公式の時点（「◯月◯日0時時点」）が新しければ、Vercel Blob の `blog/state/subsidy/budget-<時点>.json` に置いて、ページを描き直します（前の値は消しません。時点が同じ・古いときは置きません）。画面の予算のメーター（`components/sections/BudgetMeter.tsx`）は、同梱の `data/subsidy/budget.generated.json` と Blob の新しい方を出します。取り直せない日が7日続くと、古い割合は画面に出さず、公式ページへのリンクだけにします。結果は Blob の `blog/runs/<日付>/<時刻>-subsidy-<saved|unchanged|failed>.json` と、Vercel の Logs の `subsidy.budget` で見られます。
+- それまでの GitHub Actions（`.github/workflows/subsidy-budget.yml`。毎日 `npm run subsidy:budget` → 同梱のファイルを push）は、GitHub のアカウントの制限で止まったため、定時の実行を外しました。Vercel Cron を止めたときだけ、`legacy` に `yes` を入れて手で動かします（同梱のファイルは、手元で `npm run subsidy:budget` → コミット → 公開でも新しくできます）。
+- 期限を過ぎたときは、表示が自動で「受付終了」に切り替わります（`lib/subsidy.ts`）。予算が 100％ に達したときは、予算のメーター（Blob の値）がその日に「受付終了」に切り替わります。ほかの表示（機種の補助金の札・補助金のページの題名・コラムの事実シートの制度の状態）は同梱の値で決めているので、Cron の記録と Logs に知らせ（`warning`）が出たら、`programs.ts` に `status: "closed"` と `closed` を書き、`npm run blog:facts` のあと公開し直してください。制度が終わったときも `status: "closed"` を書いてください。
 - 全ページを1時間ごとに描き直す設定（ISR・`app/layout.tsx` の `revalidate`）にしてあるので、デプロイが止まった日も、日付による切り替えは遅くとも1時間で反映されます。記事を読むページのために、`content/blog` を同梱しています（`next.config.ts`）。`content/blog/_README.md` は、記事が0本のときもフォルダーを残すためのものなので、消さないでください。
 - 内容を直したら、確認日（`verifiedAt`）と `docs/VERIFIED_FACTS.md`（コラムの生成が読む事実シート）も直します。
 
@@ -113,16 +114,20 @@ content/blog/        コラムの記事（自動投稿で増える）
 
 - **いつ**：Vercel Cron（`vercel.json` の `crons`）が、毎日 9:17（日本時間）に `/api/cron/daily-post` を呼びます。14:17 に予備の回（`?slot=backup`）があり、朝の回が止まった日・基準を満たさなかった日は、朝と別の題材でもう一度書きます。記事がある日は、本番のページに出ているかを確かめます。今日の記事（Git でも Blob でも）がすでにあれば書かないので、1日に2本は書きません（同時に動いた回も、鍵 `blog/locks/<日付>.json` で1本に絞ります）。
 - **どこに置くか**：新しい記事・見直した記事は、Vercel Blob（非公開のストア）の `blog/posts/<日付>/<slug>.md` です（`content/blog` と同じ形の Markdown。上書きしません）。サイトは `content/blog`（手書きの記事と 2026-12-05 までの自動投稿）と Blob を合わせて表示します（`lib/blog.ts` の `getAllPosts`。同じ slug は更新日の新しい方、同じ日なら Git）。公開すると、その場でサイトを描き直す指示（ISR）を出すので、ビルドは要りません。Blob の記事は、そのまま `content/blog/<slug>.md` に移せます。
-- **何を**：`lib/blog-generator/topics.ts` の20のジャンル・75の題材から、優先度の順に1つ選びます。固定ページ（補助金・選び方・故障・地域）と同じ検索語は取りません。補助金の状況や新製品など、その日の公式情報が要る題材は、公式ページを取り直せた日だけ書き、取り直せなければ普遍的な題材に替えます。3割ほどの日は、新しい記事の代わりに、公開済みの記事を1本見直します。
+- **何を**：`lib/blog-generator/topics.ts` の20のジャンル・75の題材から、優先度の順に1つ選びます。人が決めた題材を使い切ったら、自動で足した題材（下の「題材の自動補充」）を古い順に使います。固定ページ（補助金・選び方・故障・地域）と同じ検索語は取りません。補助金の状況や新製品など、その日の公式情報が要る題材は、公式ページを取り直せた日だけ書き、取り直せなければ普遍的な題材に替えます。3割ほどの日は、新しい記事の代わりに、公開済みの記事を1本見直します。
 - **事実**：書き手には `docs/VERIFIED_FACTS.md`（事実シート・出典つき）のうち、いつも渡す節（会社・補助金の額と期限・禁止の表現）と、題材に必要な節だけを渡します。シートは `npm run blog:facts` でデータ（`data/subsidy/programs.ts`・`lib/site.ts`・`data/areas.ts`・商品データ）から作り直します。**これらのデータを直したら、`npm run blog:facts` を実行**してください（しないと、毎日の自己検査が止めます）。
-- **検査**：書く前に、事実シートの自動生成の部分がいまのデータと同じかを確かめます（違えば書きません）。書いたあとに機械の検査（長さ・見出し・です・ます・使えない表現・事実シートに無い数字・実在しない型番・地名の連呼・リンク・出典・重複）と、別の呼び出しでの読み直しを行い、通らなければ最大5回まで書き直します（関数の時間の上限 800 秒に収まらない回は、途中で打ち切ってその日は公開しません）。通った記事も、公開の前の点検（`blog:audit` と同じ検査・サイトと同じ読み方で読めること）に通ったときだけ Blob に置きます。ビルド・`site:check`・`seo:audit` は Cron の中では動かせないので、**仕組みのコードやデータを直したら、公開の前に手元で `npm run blog:selftest`・`npm run blog:e2e-blob`（Blob の流れを API なしで確かめる）と、いつもの確かめ方を行ってください**。
+- **検査**：書く前に、事実シートの自動生成の部分がいまのデータと同じかを確かめます（違えば書きません）。書いたあとに機械の検査（長さ・見出し・です・ます・使えない表現・事実シートに無い数字・実在しない型番・地名の連呼・リンク・出典・重複）と、別の呼び出しでの読み直しを行い、通らなければ最大5回まで書き直します（関数の時間の上限 800 秒に収まらない回は、途中で打ち切ります）。それでも通らなければ、**下書きにせず、同じ回の中で別の題材に替えて書きます**（2026-12-07 の夕方から。依頼者「下書きせずにそのまま反映させて」。1回の実行で最大3題材。次の題材は「経過時間＋1.3×いちばん長かった題材の時間＋60 秒」が 600 秒より短いときだけ始めます）。検査は1つも緩めていません。基準を満たさなかった原稿と指摘は、実行の記録（名前の結果が draft）にだけ残り、公開も、下書きの置き場への保存もしません。その日に基準を満たさなかった題材は、その日はもう選びません（予備の回も）。通った記事も、公開の前の点検（`blog:audit` と同じ検査・サイトと同じ読み方で読めること）に通ったときだけ Blob に置きます。ビルド・`site:check`・`seo:audit` は Cron の中では動かせないので、**仕組みのコードやデータを直したら、公開の前に手元で `npm run blog:selftest`・`npm run blog:e2e-blob`（Blob の流れを API なしで確かめる）と、いつもの確かめ方を行ってください**。
+- **題材の自動補充**（2026-12-07 の夕方から。依頼者「補充しなくても全てのページ完全自動で投稿されるようにして」。`lib/blog-generator/auto-topics.ts`）：毎日 5:47（日本時間）に `/api/cron/daily-post?slot=topics` が、今日使える題材の数を数えます。30 件以上なら API を呼ばずに見送り（記録は skipped）、30 件未満なら、記事を書くのと同じモデル（effort high）に、事実シートの事実だけで書ける題材の候補を 16 件ずつ（1回の実行で最大2回）出させ、機械の検査に通ったものだけを Blob の `blog/state/topics-auto.json` に足します（足すだけで消しません。書き換えは鍵 `blog/locks/topics.json` を持っているあいだだけ）。記事の回で使える題材が0件になったときは、その回の中で一度だけ補充してから書きます。足した題材も、人が決めた題材とまったく同じ書き方・検査・読み直しを通ります。
+  - 候補の検査：形・slug の重複・カテゴリ（補助金のカテゴリは除く。制度は人が題材を決める）・固定ページが担当している検索語（1検索意図＝1URL）・既存の題材と記事の主キーワードと検索意図（0.78）・題名の近さ・使えない表現・キャンペーンや発売などの語・主キーワードと題名の季節の語・事実シートの節の id と、その節から一字一句そのまま抜いた根拠の文（`factsUsed`）・数値と型番（題材の定義の検査と同じ）・リンク先・機種・地域ページ。
+  - 題名の近さ：2文字の組の近さ（Dice）が「既存の題名どうしの最大値＋0.05」と 0.5 の小さい方以上なら不合格（同じ slug の題材と記事は比べない）。2026-12-07 に測った最大値は 0.556（人が決めた題材どうし。記事どうしは 0.49）で、しきい値は 0.5。実行のたびに測り直して記録に残します。
+  - 記録は `blog/runs/<日付>/<時刻>-topics-<added|skipped|failed>.json`（合格した題材・不合格の候補と理由・モデル・使ったトークン・料金の目安・秒数）。
 - **モデル**：既定は書く・読み直すとも `claude-haiku-5-5`（どちらも effort は high）。Vercel の環境変数 `ANTHROPIC_MODEL`・`ANTHROPIC_REVIEW_MODEL` で替えられます（検査に通らない日が続くときは、読み直しを `claude-sonnet-5-5` にすると通りやすくなります）。
 - **キー・設定**：Vercel のプロジェクトの環境変数 `ANTHROPIC_API_KEY`（このサイト専用）・`CRON_SECRET`・`BLOB_READ_WRITE_TOKEN`（Blob のストアをつなぐと入る）。キーが無いあいだは、記事は書きません（失敗にはしません）。
-- **記録**：毎回の結果は Blob の `blog/runs/<日付>/<時刻>-<回>-<結果>[-<題材>].json` です（結果は published・skipped・draft・failed。基準を満たさなかった日は、原稿と指摘も入っています）。Vercel のダッシュボードの Storage → このストア → Browse で見られます。関数のログは Logs で `blog.daily` を検索します。
+- **記録**：毎回の結果は Blob の `blog/runs/<日付>/<時刻>-<回>-<結果>[-<題材>].json` です（結果は published・skipped・draft・failed。draft は「基準を満たさなかった題材の記録」で、原稿と指摘が入っています。同じ回で替えた題材ごとに1つずつ）。題材の補充は `<時刻>-topics-<結果>.json`、補助金の予算の割合は `<時刻>-subsidy-<結果>.json`。Vercel のダッシュボードの Storage → このストア → Browse で見られます。関数のログは Logs で `blog.daily` を検索します。
 - **公開したあと**：その場で IndexNow（Bing など）に記事と一覧を知らせます。記事の共有画像（`/og/blog/<slug>.png`）は、最初に開かれたときに作ります。
-- **手動の実行**：`vercel crons run "/api/cron/daily-post"`（予備の回は `"/api/cron/daily-post?slot=backup"`。Git Bash では先頭に `MSYS_NO_PATHCONV=1`）。今日の記事があれば何もしません。題材の指定（`?topic=`）・見直す記事の指定（`?refresh=`）・`?mode=new|refresh`・試し書き（`?dry=1`）は、`CRON_SECRET` を付けて URL を直接呼ぶときに使えます（`app/api/cron/daily-post/route.ts` の説明）。
+- **手動の実行**：`vercel crons run "/api/cron/daily-post"`（予備の回は `"/api/cron/daily-post?slot=backup"`、題材の補充は `?slot=topics`、補助金の予算の割合は `?slot=subsidy`。Git Bash では先頭に `MSYS_NO_PATHCONV=1`）。今日の記事があれば何もしません。題材の指定（`?topic=`）・見直す記事の指定（`?refresh=`）・`?mode=new|refresh`・試し書き（`?dry=1`）は、`CRON_SECRET` を付けて URL を直接呼ぶときに使えます（`app/api/cron/daily-post/route.ts` の説明）。
 - **止める**：`vercel.json` の `crons` を消して公開し直します（Vercel のダッシュボードの Settings → Cron Jobs でも止められます）。GitHub の方式に戻すときは、Cron を止めてから、`daily-blog.yml` を `legacy` に `yes` を入れて手で動かします（両方を動かすと、同じ日に2本になりえます）。
-- **手元で試す**：`npm run blog:e2e-blob`（メモリーの中の Blob で、公開・1日1本・鍵・不合格・合わせ方を確かめる。API を呼ばない）。`DRY_RUN_FIXTURE=scripts/fixtures/blog-good.json npm run blog:dry-run`（検査の流れ。`blog-bad.json` は不合格になる見本）。
+- **手元で試す**：`npm run blog:e2e-blob`（メモリーの中の Blob で、公開・1日1本・鍵・不合格・合わせ方を確かめる。API を呼ばない）。`npm run blog:topics-test`（題材の自動補充・候補の検査・題材を替える流れ・補助金の予算の割合の取り直しを、メモリーの中の Blob と偽物の Claude で確かめる）。`DRY_RUN_FIXTURE=scripts/fixtures/blog-good.json npm run blog:dry-run`（検査の流れ。`blog-bad.json` は不合格になる見本）。
 
 ## 9. GitHub と Vercel
 

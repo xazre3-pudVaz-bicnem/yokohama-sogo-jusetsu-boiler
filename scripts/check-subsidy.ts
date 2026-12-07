@@ -1,8 +1,9 @@
 /**
  * 補助金の公式ページを取り直して、サイトの数値と食い違いがないかを確かめる。
  *
- *   npm run subsidy:budget … 予算に対する申請額の割合だけを取り直し、data/subsidy/budget.generated.json を書き換える
- *                            （毎日の自動実行。取得や読み取りに失敗したら、書き換えずに失敗で終わる）
+ *   npm run subsidy:budget … 予算に対する申請額の割合だけを取り直し、data/subsidy/budget.generated.json（同梱の値）を書き換える
+ *                            （取得や読み取りに失敗したら、書き換えずに失敗で終わる）。2026-12-07 から、毎日の取り直しは
+ *                            Vercel Cron（/api/cron/daily-post?slot=subsidy → lib/subsidy-budget.ts → Vercel Blob）が同じ読み方で行う
  *   npm run subsidy:check  … 上に加えて、補助額・期限の記載と、掲載機種が国の対象製品リストに載っているかを確かめる
  *                            （data/subsidy/programs.ts と商品データは書き換えない。違いを一覧にして、失敗で終わる）
  *
@@ -13,6 +14,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { kyutouShoene2026 as k, yokohamaYgrep2026 as y } from "@/data/subsidy/programs";
 import { products } from "@/lib/products";
+import { parseBudgetGraph, stripTags } from "@/lib/subsidy-budget";
 
 const BUDGET_ONLY = process.argv.includes("--budget-only");
 const UA = "Mozilla/5.0 (compatible; yokoju-boiler-site-check/1.0; +https://www.yokohama-sogo-jusetsu.com/)";
@@ -35,24 +37,9 @@ async function fetchText(url: string): Promise<string> {
 }
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
-const stripTags = (html: string) =>
-  html
-    .replace(/<script[\s\S]*?<\/script>/gi, " ")
-    .replace(/<style[\s\S]*?<\/style>/gi, " ")
-    .replace(/<[^>]+>/g, " ")
-    .replace(/&nbsp;/g, " ")
-    .replace(/\s+/g, " ");
 
-/** 「予算に対する申請額の割合」のページから、割合（％）と「◯年◯月◯日0時時点」を読む */
-function parseGraph(html: string): { percent: number; asOf: string } {
-  const m = /<span class="number">\s*(\d{1,3}(?:\.\d+)?)\s*<\/span>\s*<span class="symbol">\s*[%％]/.exec(html);
-  const d = /(\d{4})年(\d{1,2})月(\d{1,2})日\s*0時時点/.exec(stripTags(html));
-  if (!m || !d) throw new Error("割合か時点の表記が見つかりません（ページの作りが変わった可能性）");
-  const percent = Number(m[1]);
-  if (!(percent >= 0 && percent <= 100)) throw new Error(`割合の値が範囲外です：${m[1]}`);
-  const asOf = `${d[1]}-${d[2].padStart(2, "0")}-${d[3].padStart(2, "0")}`;
-  return { percent, asOf };
-}
+/** 「予算に対する申請額の割合」のページの読み方は、Vercel Cron（lib/subsidy-budget.ts。2026-12-07 からの毎日の取り直し）と共通 */
+const parseGraph = parseBudgetGraph;
 
 async function updateBudget(): Promise<boolean> {
   try {

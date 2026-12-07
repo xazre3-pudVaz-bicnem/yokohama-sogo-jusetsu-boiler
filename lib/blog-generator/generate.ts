@@ -17,7 +17,7 @@ import { fetchLive, type Fetcher } from "@/lib/blog-generator/live";
 import { unknownModelTokens } from "@/lib/blog-generator/model-numbers";
 import { scopeForPost, scopeForTopic } from "@/lib/blog-generator/scope";
 import { diceBigram, shingleOverlap } from "@/lib/blog-generator/similarity";
-import { getTopic, topics, type Topic } from "@/lib/blog-generator/topics";
+import { getTopic, registeredAutoTopics, topics, type Topic } from "@/lib/blog-generator/topics";
 import { BODY_MAX, BODY_MIN, validateArticle, type ArticleDraft, type ValidationContext } from "@/lib/blog-generator/validate";
 import { allContentPages } from "@/lib/content";
 import { getBrand, productPath, products } from "@/lib/products";
@@ -137,13 +137,14 @@ export function topicBlocker(t: Topic, existing: ExistingLite[], today: string):
 
 /**
  * 今日書ける題材を、書く順に並べる。
- * 優先度 → 前の記事と同じカテゴリを後に → 記事の少ないカテゴリを先に → 配列の順。
+ * 人が決めた題材（topics.ts）：優先度 → 前の記事と同じカテゴリを後に → 記事の少ないカテゴリを先に → 配列の順（これまでと同じ）。
+ * そのあとに、自動で足した題材（auto-topics.ts。Blob から登録したもの）を古い順に（2026-12-07 から）。
  */
 export function rankTopics(existing: ExistingLite[], today: string): Topic[] {
   const count = new Map<string, number>();
   for (const p of existing) count.set(p.category, (count.get(p.category) ?? 0) + 1);
   const last = [...existing].sort((a, b) => b.publishedAt.localeCompare(a.publishedAt))[0]?.category;
-  return topics
+  const curated = topics
     .map((t, index) => ({ t, index }))
     .filter(({ t }) => topicBlocker(t, existing, today) === null)
     .sort(
@@ -154,6 +155,10 @@ export function rankTopics(existing: ExistingLite[], today: string): Topic[] {
         a.index - b.index,
     )
     .map(({ t }) => t);
+  const auto = registeredAutoTopics()
+    .filter((t) => topicBlocker(t, existing, today) === null)
+    .sort((a, b) => (a.createdAt ?? "").localeCompare(b.createdAt ?? "") || a.slug.localeCompare(b.slug));
+  return [...curated, ...auto];
 }
 
 /** 次に書く題材（override は TOPIC で指定した slug） */

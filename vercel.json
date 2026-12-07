@@ -2,6 +2,8 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "crons": [
     { "path": "/api/cron/daily-post", "schedule": "17 0 * * *" },
-    { "path": "/api/cron/daily-post?slot=backup", "schedule": "17 5 * * *" }
+    { "path": "/api/cron/daily-post?slot=backup", "schedule": "17 5 * * *" },
+    { "path": "/api/cron/daily-post?slot=topics", "schedule": "47 20 * * *" },
+    { "path": "/api/cron/daily-post?slot=subsidy", "schedule": "47 2 * * *" }
   ]
 }

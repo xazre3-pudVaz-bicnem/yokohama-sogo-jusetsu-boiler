@@ -57,6 +57,11 @@ export type Topic = {
   figure?: FigureKind;
   /** 本文の長さ（空白・記号を除く字数）。省略時は 1800〜3800 字（目安は 2000〜3500 字） */
   length?: { min: number; max: number };
+  /** 自動で足した題材（lib/blog-generator/auto-topics.ts。Vercel Blob の blog/state/topics-auto.json）だけにある項目 */
+  source?: "auto";
+  createdAt?: string;
+  factsUsed?: string[];
+  searchIntent?: string;
 };
 
 /* ------------------------------------------------------------------ */
@@ -1123,6 +1128,21 @@ export const topics: Topic[] = [
   },
 ];
 
+/**
+ * 自動で足した題材（2026-12-07 から。Vercel Blob の blog/state/topics-auto.json を lib/blog-generator/auto-topics.ts が読み、ここに登録する）。
+ * 題材の選び方（generate.ts の rankTopics）は、上の題材を使い切ったあとに、これを古い順に使う。見直し・点検（getTopic）も同じ題材として扱う。
+ * 上の一覧と同じ slug のものは登録しない（人が決めた題材が優先）。
+ */
+let autoTopics: Topic[] = [];
+
+export function registerAutoTopics(list: Topic[]): void {
+  autoTopics = list.filter((t) => !topics.some((s) => s.slug === t.slug));
+}
+
+export function registeredAutoTopics(): Topic[] {
+  return autoTopics;
+}
+
 export function getTopic(slug: string): Topic | undefined {
-  return topics.find((t) => t.slug === slug);
+  return topics.find((t) => t.slug === slug) ?? autoTopics.find((t) => t.slug === slug);
 }

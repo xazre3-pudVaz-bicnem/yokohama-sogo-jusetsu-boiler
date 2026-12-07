@@ -1,16 +1,22 @@
 name: 補助金の予算の割合の取り直し
 
-# 2026-12-07 に daily-blog.yml から分けた（毎日のコラムは Vercel Cron に移したため。README.md の「8. コラムの自動投稿」）。
-# 補助金の予算の割合（data/subsidy/budget.generated.json）を公式ページから取り直し、変わっていれば main へ push する
+# 【2026-12-07 夕から使っていない】毎日の取り直しは Vercel Cron（vercel.json の crons → /api/cron/daily-post?slot=subsidy
+#   → lib/subsidy-budget.ts）に移した。同じ公式ページを同じ読み方で取り直し、時点が新しければ Vercel Blob の
+#   blog/state/subsidy/budget-<時点>.json に置いて、ページを描き直す（画面は同梱のファイルと Blob の新しい方を出す）。
+#   GitHub のアカウントの制限で、この定時の実行も、push を受けた本番の更新も止まっていたため（依頼者の方針：Vercel の中で完結させる）。
+#   二重にしないため、定時の実行（schedule）は外した（もとは "17 0 * * *"＝毎日 9:17）。手で動かすと同梱のファイルを書き換えて
+#   main へ push する → 動かすのは Vercel Cron を止めたときだけ（入力の legacy に yes と入れないと何もしない）。
+#
+# 以下はもとの説明：補助金の予算の割合（data/subsidy/budget.generated.json）を公式ページから取り直し、変わっていれば main へ push する
 # （push を受けて Vercel が本番を作り直し、補助金の期限による表示の切り替えもその日に効く）。
-# 割合はビルドのときにページへ入る値なので、Vercel の中（Blob）には移していない。
-# 注意：GitHub のアカウントの制限のあいだは、この定時の実行も、push を受けた本番の更新も止まる。
 #   取り直しが 7 日より古くなると、画面にも記事にも「いまの値」として出ない（lib/subsidy.ts の budgetStatus）。
 on:
-  schedule:
-    # 毎日 9:17（日本時間）。GitHub の cron は UTC。混み合う毎時0分を避けている
-    - cron: "17 0 * * *"
   workflow_dispatch:
+    inputs:
+      legacy:
+        description: "Vercel Cron を止めたときだけ yes（GitHub の方式で同梱のファイルを書き換えて push する）"
+        required: true
+        default: "no"
 
 permissions:
   contents: write
@@ -21,6 +27,7 @@ concurrency:
 
 jobs:
   budget:
+    if: ${{ inputs.legacy == 'yes' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:

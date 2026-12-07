@@ -482,6 +482,9 @@ console.log("11. API の呼び出しの設定と、毎日の実行の設定");
   const vj = JSON.parse(fs.readFileSync(path.join(process.cwd(), "vercel.json"), "utf8")) as { crons?: { path: string; schedule: string }[] };
   const crons = (vj.crons ?? []).filter((c) => c.path.startsWith("/api/cron/daily-post"));
   check("毎日の実行（Vercel Cron）は、本番の回と予備の回の2つ", crons.some((c) => c.path === "/api/cron/daily-post") && crons.some((c) => c.path === "/api/cron/daily-post?slot=backup"), JSON.stringify(crons));
+  // 2026-12-07 夕から：題材の補充と、補助金の予算の割合の取り直しも、同じ入口の別の回（Vercel Cron は path と query の組ごとに1つ）
+  check("題材の補充の回（?slot=topics）と、補助金の予算の割合の回（?slot=subsidy）がある", crons.some((c) => c.path === "/api/cron/daily-post?slot=topics") && crons.some((c) => c.path === "/api/cron/daily-post?slot=subsidy"), JSON.stringify(crons));
+  check("Cron の path に重なりが無い", new Set(crons.map((c) => c.path)).size === crons.length, JSON.stringify(crons));
   check("毎日の実行は、毎時0分を避けた時刻", crons.length > 0 && crons.every((c) => c.schedule.split(/\s+/)[0] !== "0"), JSON.stringify(crons));
   const route = fs.readFileSync(path.join(process.cwd(), "app", "api", "cron", "daily-post", "route.ts"), "utf8");
   const daily = fs.readFileSync(path.join(process.cwd(), "lib", "blog-generator", "daily.ts"), "utf8");
@@ -490,7 +493,9 @@ console.log("11. API の呼び出しの設定と、毎日の実行の設定");
   check("手動の実行で、試し書き・題材・見直しを指定できる", ["dry", "topic", "mode", "refresh"].every((k) => route.includes(`q.get("${k}")`)));
   check("その回に書いた記事は、点検（blog:audit と同じ auditPost）とサイトでの読み込みに通らないと保存しない", /auditPost\(/.test(daily) && /parsePost\(/.test(daily) && /gate:/.test(daily));
   const budget = fs.readFileSync(path.join(process.cwd(), ".github", "workflows", "subsidy-budget.yml"), "utf8");
-  check("補助金の予算の割合の取り直しは、別のワークフローで毎日（失敗しても止めない）", /cron:/.test(budget) && /npm run subsidy:budget/.test(budget) && /continue-on-error:\s*true/.test(budget));
+  // 2026-12-07 夕から、毎日の取り直しは Vercel Cron（?slot=subsidy → lib/subsidy-budget.ts → Blob）。GitHub のワークフローは手動の予備だけ
+  check("補助金の予算の割合の旧ワークフローは、定時に動かず、legacy=yes の手動の実行だけ（Vercel Cron と二重にしない）", !/^\s*schedule:/m.test(budget) && !/cron:/.test(budget) && /inputs\.legacy == 'yes'/.test(budget) && /npm run subsidy:budget/.test(budget));
+  check("Cron の入口に、題材の補充と補助金の予算の割合の回がある", /slotParam === "topics"/.test(route) && /slotParam === "subsidy"/.test(route) && /replenishTopics\(/.test(route) && /refreshSubsidyBudget\(/.test(route) && /revalidateTag\(SUBSIDY_TAG/.test(route));
   const wf = fs.readFileSync(path.join(process.cwd(), ".github", "workflows", "daily-blog.yml"), "utf8");
   check("GitHub Actions の旧方式は、定時に動かない（Vercel Cron と二重にしない）", !/^\s*schedule:/m.test(wf) && /inputs\.legacy == 'yes'/.test(wf));
 }

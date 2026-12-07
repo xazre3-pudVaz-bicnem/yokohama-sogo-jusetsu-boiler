@@ -42,5 +42,6 @@
 
 - 変更のあとは `npm run typecheck`・`npm run lint`・`npm run data:check`・`npm run images:check`、ページを変えたら `npm run build && npm run site:check && npm run seo:audit`。
 - 補助金にかかわる変更は `npm run subsidy:check` で公式ページと照合する。
-- コラムの自動投稿は、2026-12-07 から Vercel Cron＋Vercel Blob（README の「8. コラムの自動投稿」）。12/7 からの自動投稿の記事は `content/blog` に無く、Blob にある（サイトは両方を合わせて出す）。コラムの仕組みやデータを直したら、`npm run blog:selftest`・`npm run blog:e2e-blob` も行う（Cron の中では動かない）。
-- commit・push は、頼まれてから。bot（補助金の予算の割合の取り直し）が main に push するので、push の前に `git fetch`。
+- コラムの自動投稿は、2026-12-07 から Vercel Cron＋Vercel Blob（README の「8. コラムの自動投稿」）。12/7 からの自動投稿の記事は `content/blog` に無く、Blob にある（サイトは両方を合わせて出す）。コラムの仕組みやデータを直したら、`npm run blog:selftest`・`npm run blog:e2e-blob`・`npm run blog:topics-test` も行う（Cron の中では動かない）。2026-12-07 の夕方から、人が決めた題材（topics.ts）を使い切ると、自動で足した題材（Blob の `blog/state/topics-auto.json`。毎日 `?slot=topics` が30件未満のときだけ補充）を使う。基準を満たさなかった記事は下書きにせず、同じ回の中で別の題材に替える（最大3題材。検査は緩めない。不合格の原稿は実行の記録にだけ残る）。
+- 補助金の予算の割合の取り直しは、2026-12-07 の夕方から Vercel Cron（`?slot=subsidy` → Blob の `blog/state/subsidy/`。bot の push は無い）。GitHub の `subsidy-budget.yml` は `legacy=yes` の手動の実行だけ。
+- commit・push は、頼まれてから。ほかのセッションも同じリポジトリで作業するので、push の前に `git fetch`。本番を CLI で公開する前は `git pull`。
