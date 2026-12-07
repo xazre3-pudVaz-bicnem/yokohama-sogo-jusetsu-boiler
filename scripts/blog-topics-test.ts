@@ -108,12 +108,12 @@ const WORDS_D = { keyword: "ぁぃぅぇぉ ゃゅょ", intent: "ゎゐゑをん
 
 const usage = { input_tokens: 1000, output_tokens: 500 };
 const fakeLlm = (lists: unknown[][]): TopicLlm & { calls: number } => {
-  const fn = (async () => {
+  const call: TopicLlm = async () => {
     const list = lists[Math.min(fn.calls, lists.length - 1)];
     fn.calls += 1;
     return { output: { candidates: list }, usage, model: "claude-haiku-5-5", stopReason: "end_turn" };
-  }) as TopicLlm & { calls: number };
-  fn.calls = 0;
+  };
+  const fn = Object.assign(call, { calls: 0 });
   return fn;
 };
 const quiet = () => {};
