@@ -147,13 +147,13 @@ function Heading({ id, eyebrow, children, lead, onDark = false }: { id: string; 
   );
 }
 
-export default function HomePage() {
+export default async function HomePage() {
   const brandsWithProducts = activeBrands();
   const picks = starterPicks();
   const guides = contentPages("guide");
   const areas = wardAreas();
   const neighbors = neighborAreas();
-  const posts = getAllPosts().slice(0, 3);
+  const posts = (await getAllPosts()).slice(0, 3);
   const operator = operatorStatement();
   const phone = primaryPhone();
   const hours = receptionHours();

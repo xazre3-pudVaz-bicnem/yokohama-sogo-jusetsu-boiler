@@ -3,19 +3,21 @@ import { SITE_URL } from "@/lib/seo";
 import { siteConfig } from "@/lib/site";
 
 /**
- * 給湯器コラムの RSS（/feed.xml）。新しい順に30本。
+ * 給湯器コラムの RSS（/feed.xml）。新しい順に30本（content/blog と Vercel Blob の自動投稿の両方）。
+ * 自動投稿の Cron が公開すると描き直される。念のため1時間ごとにも作り直す（revalidate）。
  * - 記事が0本のときも、記事の無いチャンネルとして正しい RSS を返す。
  * - 本番 URL が決まっていないあいだは 404 を返す（記事の URL を絶対 URL で組み立てられないため。全ページ noindex の期間と同じ）。
  */
 export const dynamic = "force-static";
+export const revalidate = 3600;
 
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&apos;");
 /** 日本時間の朝9時として扱う（記事の日付は日本時間の日付） */
 const rfc822 = (iso: string) => new Date(`${iso}T09:00:00+09:00`).toUTCString();
 
-export function GET() {
+export async function GET() {
   if (!SITE_URL) return new Response("Not Found", { status: 404 });
-  const posts = getAllPosts().slice(0, 30);
+  const posts = (await getAllPosts()).slice(0, 30);
   const items = posts.map(
     (p) => `    <item>
       <title>${esc(p.title)}</title>

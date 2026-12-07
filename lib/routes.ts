@@ -2,7 +2,7 @@ import { publishedAreas } from "@/data/areas";
 import { brands } from "@/data/brands";
 import { categories } from "@/data/categories";
 import { works, worksOfBrand, worksOfGroup, workUpdatedAt } from "@/data/works";
-import { activeClusters, getAllPosts, MIN_POSTS_TO_INDEX, pageCount } from "@/lib/blog";
+import { activeClusters, getLocalPosts, MIN_POSTS_TO_INDEX, pageCount, type Post } from "@/lib/blog";
 import { img } from "@/lib/images";
 import { allContentPages, contentPagePath } from "@/lib/content";
 import { latestProductUpdate, productPath, products } from "@/lib/products";
@@ -13,6 +13,8 @@ import { errorCodeBrands, errorCodesBrandPath, errorCodesUpdatedAt } from "@/lib
  * サイトの URL の一覧（sitemap.xml・内部リンクの検査・コラムの自動生成のリンクの検査が使う）。
  * ページを足したら、ここにも足す。検索結果に出さないページ（/compare・/contact/thanks・準備中の /works）は sitemap に入れない。
  * サーバー側とスクリプト（tsx）からだけ読む。fs を使う lib/blog を読み込むので、クライアントコンポーネントから import しないこと。
+ * コラムの記事の一覧は引数で受け取る（ページ・sitemap.xml・自動投稿は getAllPosts＝Git と Vercel Blob の両方。
+ * 省略したとき〔スクリプトの検査〕は getLocalPosts＝content/blog だけ）。
  */
 
 /** images … そのページの主な画像（画像の sitemap に載せる。機種のページの製品写真と、施工事例の当社の現場の写真） */
@@ -48,8 +50,7 @@ const WORKS_ON_PAGE: Record<string, typeof works> = {
 };
 
 /** sitemap.xml に載せる URL（検索結果に出してよいページだけ） */
-export function sitemapRoutes(): RouteEntry[] {
-  const posts = getAllPosts();
+export function sitemapRoutes(posts: Pick<Post, "slug" | "category" | "updatedAt">[] = getLocalPosts()): RouteEntry[] {
   const latestPost = posts.reduce((a, p) => (p.updatedAt > a ? p.updatedAt : a), SITE_UPDATED);
   const entries: RouteEntry[] = [
     ...STATIC_PAGES.map((p) => ({
@@ -83,18 +84,18 @@ export function sitemapRoutes(): RouteEntry[] {
     entries.push({ path: "/blog", priority: 0.6, lastModified: latestPost });
     for (let page = 2; page <= pageCount(posts.length); page++) entries.push({ path: `/blog/page/${page}`, priority: 0.3, lastModified: latestPost });
     // 記事が MIN_POSTS_TO_INDEX 本に満たないカテゴリは noindex（app/blog/category/[slug]）なので、sitemap に入れない
-    for (const { cluster, count } of activeClusters()) if (count >= MIN_POSTS_TO_INDEX) entries.push({ path: `/blog/category/${cluster.id}`, priority: 0.4, lastModified: latestPost });
+    for (const { cluster, count } of activeClusters(posts)) if (count >= MIN_POSTS_TO_INDEX) entries.push({ path: `/blog/category/${cluster.id}`, priority: 0.4, lastModified: latestPost });
   }
   for (const p of posts) entries.push({ path: `/blog/${p.slug}`, priority: 0.5, lastModified: p.updatedAt });
   return entries;
 }
 
 /** サイトに実在するパス（内部リンクの検査用。検索結果に出さないページも含む） */
-export function knownPaths(): Set<string> {
-  const set = new Set(sitemapRoutes().map((r) => r.path));
+export function knownPaths(posts: Pick<Post, "slug" | "category" | "updatedAt">[] = getLocalPosts()): Set<string> {
+  const set = new Set(sitemapRoutes(posts).map((r) => r.path));
   for (const p of ["/compare", "/works", "/blog", "/contact/thanks", "/feed.xml", "/products/successor"]) set.add(p);
   // 記事の少ないカテゴリ（noindex で sitemap に入れない）も、ページはある
-  for (const { cluster } of activeClusters()) set.add(`/blog/category/${cluster.id}`);
+  for (const { cluster } of activeClusters(posts)) set.add(`/blog/category/${cluster.id}`);
   return set;
 }
 

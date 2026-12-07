@@ -54,8 +54,13 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   // 親ディレクトリに別の lockfile があるため、ワークスペースのルートを明示する
   turbopack: { root: process.cwd() },
-  // 記事（content/blog）を読むページを、本番で描き直す（ISR）ときに読めるよう、記事のファイルを同梱する（lib/blog.ts）
+  // 記事（content/blog）を読むページを、本番で描き直す（ISR）ときに読めるよう、記事のファイルを同梱する（lib/blog.ts）。
+  // キーはルートの名前に「含まれる」かで照らし合わされる（Next.js の collect-build-traces の picomatch の contains）ので、"/" は全ルートに効く
   outputFileTracingIncludes: {
+    // 毎日の自動投稿（Vercel Cron）が実行時に読むファイル：事実シートと、固定ページの検索語（lib/blog-generator/keywords.ts が page.tsx を読む）
+    "/api/cron/daily-post": ["./docs/VERIFIED_FACTS.md", "./app/**/page.tsx"],
+    // ビルドの後に増えたコラムの共有画像を、実行時に作るときに読む画像（app/og/[...path]/route.tsx）
+    "/og/": ["./public/og-image.jpg", "./public/images/ai/hero-bubbles.webp", "./public/images/brand/logo-mark.png", "./public/images/ai/mascot-point.webp"],
     "/": ["./content/blog/**/*"],
     "/blog": ["./content/blog/**/*"],
     "/blog/[slug]": ["./content/blog/**/*"],

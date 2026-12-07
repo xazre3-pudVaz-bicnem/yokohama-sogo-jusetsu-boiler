@@ -9,13 +9,12 @@
  *                                    （自動投稿で、push のあとの本番の更新を待つ。15分たっても出なければ、送らずに終わる）
  *
  * - 本番のデプロイが終わってから実行する（まだ無いページを知らせないため）。
- * - 鍵は public/<鍵>.txt に置いてある（公開してよい値。秘密の情報ではない）。鍵を変えるときは、ファイル名と中身と下の KEY をそろえる。
+ * - 鍵は public/<鍵>.txt に置いてある（公開してよい値。秘密の情報ではない）。鍵を変えるときは、ファイル名と中身と lib/indexnow.ts の値をそろえる。
  * - 本番 URL（NEXT_PUBLIC_SITE_URL か lib/site.ts の productionUrl）が無いときは、何もしない。
  */
+import { INDEXNOW_KEY as KEY } from "@/lib/indexnow";
 import { sitemapRoutes } from "@/lib/routes";
 import { siteConfig } from "@/lib/site";
-
-const KEY = "c7773c9e68af99c2e47800eba13038a9";
 
 /** ページが本番に出て、text を含むようになるまで待つ（20秒おき・最大15分） */
 async function waitUntilLive(url: string, text: string): Promise<boolean> {

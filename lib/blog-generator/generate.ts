@@ -7,7 +7,7 @@ import matter from "gray-matter";
 import { z } from "zod";
 import { AREA_STAT_SOURCES, publishedAreas } from "@/data/areas";
 import { subsidySources } from "@/data/subsidy/programs";
-import { BLOG_DIR, getAllPosts, internalLinkPaths, type Post } from "@/lib/blog";
+import { BLOG_DIR, getLocalPosts, internalLinkPaths, type Post } from "@/lib/blog";
 import { getCluster } from "@/lib/blog-clusters";
 import { linkCatalog, pageLabel } from "@/lib/blog-links";
 import { auditPost } from "@/lib/blog-generator/audit";
@@ -36,8 +36,9 @@ import { kyutouPhase } from "@/lib/subsidy";
  *      題材の節（topics.ts の facts の id ＋ 題材の機種の詳細 ＋ その日に確かめた節）だけを渡して書かせる（全体は渡さない）
  *   3. 機械の検査 … lib/blog-generator/validate.ts（決まり文句・数値・型番・リンク・地名・重複）
  *   4. 読み直し … 別の呼び出しで、原稿の主張を事実シートと1文ずつ照らし合わせる
- *   5. 3 と 4 の両方に通ったときだけ、content/blog/<slug>.md に保存する
- *      通らなければ、指摘を渡して書き直させる（最大 MAX_ATTEMPTS 回）。それでも通らなければ、その日は公開しない（失敗として終わる）
+ *   5. 3 と 4 の両方に通ったときだけ保存する（保存先は opts.save。既定は content/blog/<slug>.md。
+ *      2026-12-07 からの本番は Vercel Cron が Vercel Blob に保存する：lib/blog-generator/daily.ts・app/api/cron/daily-post）
+ *      通らなければ、指摘を渡して書き直させる（書いたあと、最大 MAX_ATTEMPTS - 1 回直す）。それでも通らなければ、その日は公開しない（失敗として終わる）
  *
  * 見直し（リライト）
  *   公開済みの記事に「見直す理由」（点検〔blog:audit と同じ検査〕で不合格・出典の節が確認し直された・親ページへのリンクが無い・
@@ -67,7 +68,8 @@ export const REVIEW_MODEL = process.env.ANTHROPIC_REVIEW_MODEL || DEFAULT_MODEL;
 /** サーバー側の代替モデル（fallbacks）が使えるモデル。ほかのモデルでは、ベータの指定を付けずに呼ぶ */
 export const FALLBACK_MODELS = new Set(["claude-opus-5-5", "claude-sonnet-5-5", "claude-fable-5-1"]);
 const FALLBACK_BETA = "server-side-fallback-2026-07-01";
-const MAX_ATTEMPTS = 4;
+/** 書く1回＋直す回数の上限（2026-12-07 に、直す回数を 3 → 4 に。依頼者「Haiku のまま、直す回数を増やす」。読み直しの基準は変えていない） */
+export const MAX_ATTEMPTS = 5;
 const MAX_TOKENS = 64000;
 
 /** モデルに返させる原稿の形（slug・カテゴリ・日付などは、こちらで決めて足す） */
@@ -173,8 +175,7 @@ export function dayFraction(iso: string): number {
 }
 
 /** 今日は、新しい記事を書く日か、見直しの日か */
-export function decideMode(today: string, hasRefreshTarget: boolean, hasTopic: boolean): GenerateMode {
-  const forced = process.env.BLOG_MODE;
+export function decideMode(today: string, hasRefreshTarget: boolean, hasTopic: boolean, forced: string | undefined = process.env.BLOG_MODE): GenerateMode {
   if (forced === "new" || forced === "refresh") return forced;
   if (!hasRefreshTarget) return "new";
   if (!hasTopic) return "refresh";
@@ -255,7 +256,7 @@ export function refreshReasons(post: Post, sheet: FactSheet, posts?: Post[]): Re
       resolved: (d) => hasLink(d.body, cluster.pillar.href),
     });
   }
-  const paths = knownPaths();
+  const paths = knownPaths(posts);
   const broken = [...new Set(internalLinkPaths(post.body))].filter((p) => !paths.has(p));
   if (broken.length) {
     out.push({
@@ -277,7 +278,7 @@ export function refreshReasons(post: Post, sheet: FactSheet, posts?: Post[]): Re
  * 見直す記事を選ぶ。点検で不合格の記事を先に、次に理由の多い記事、同じなら更新日の古い記事を先に。
  * 直近7日以内に更新した記事（点検で不合格の記事は除く）と、その日に確かめた情報を載せた記事は選ばない。
  */
-export function pickRefreshTarget(posts: Post[], sheet: FactSheet, today: string, override?: string): { post: Post; reasons: RefreshReason[] } | null {
+export function pickRefreshTarget(posts: Post[], sheet: FactSheet, today: string, override?: string, skip?: ReadonlySet<string>): { post: Post; reasons: RefreshReason[] } | null {
   if (override) {
     const post = posts.find((p) => p.slug === override);
     return post ? { post, reasons: refreshReasons(post, sheet, posts) } : null;
@@ -285,7 +286,7 @@ export function pickRefreshTarget(posts: Post[], sheet: FactSheet, today: string
   const cooldown = new Date(Date.parse(`${today}T00:00:00Z`) - 7 * 86_400_000).toISOString().slice(0, 10);
   const failing = (c: { reasons: RefreshReason[] }) => Number(c.reasons.some((r) => r.failing));
   const candidates = posts
-    .filter((p) => !p.liveCheckedAt)
+    .filter((p) => !p.liveCheckedAt && !skip?.has(p.slug))
     .map((post) => ({ post, reasons: refreshReasons(post, sheet, posts) }))
     .filter((c) => c.reasons.length > 0 && (c.post.updatedAt <= cooldown || failing(c)));
   candidates.sort(
@@ -452,6 +453,8 @@ class StopError extends Error {}
 class Session {
   private client: Anthropic | null = null;
   useFallbacks = process.env.ANTHROPIC_FALLBACKS !== "off";
+  /** 呼び出しを打ち切る時刻（Date.now() の値。Vercel の関数の上限より前。無ければ SDK の既定の待ち時間） */
+  hardDeadline?: number;
   cost = 0;
   unknownPrice = new Set<string>();
   log: string[] = [];
@@ -484,13 +487,15 @@ class Session {
       system: args.system,
       messages: [{ role: "user" as const, content: args.user }],
     };
-    const plain = () => this.api().messages.stream({ ...base, output_config: { effort: args.effort, format: zodOutputFormat(args.schema) } }).finalMessage();
+    // Vercel の関数の中では、上限（maxDuration）より前に打ち切る（少なくとも 100 秒は待つ）
+    const req = this.hardDeadline ? { timeout: Math.max(100_000, this.hardDeadline - Date.now()) } : undefined;
+    const plain = () => this.api().messages.stream({ ...base, output_config: { effort: args.effort, format: zodOutputFormat(args.schema) } }, req).finalMessage();
 
     let message: { stop_reason: string | null; usage: UsageLike; parsed_output: T | null; model: string };
     if (this.useFallbacks && FALLBACK_MODELS.has(args.model)) {
       try {
         message = await this.api()
-          .beta.messages.stream({ ...base, betas: [FALLBACK_BETA], fallbacks: "default", output_config: { effort: args.effort, format: betaZodOutputFormat(args.schema) } })
+          .beta.messages.stream({ ...base, betas: [FALLBACK_BETA], fallbacks: "default", output_config: { effort: args.effort, format: betaZodOutputFormat(args.schema) } }, req)
           .finalMessage();
       } catch (e) {
         if (!(e instanceof Anthropic.BadRequestError)) throw e;
@@ -730,31 +735,64 @@ function readFixture(file: string): { outputs: unknown[]; topic?: string } {
   return { outputs: list, topic: typeof first?.$topic === "string" ? first.$topic : undefined };
 }
 
-export async function generatePost(opts: { fetcher?: Fetcher } = {}): Promise<GenerateResult> {
-  const today = todayJst();
-  const existing = getAllPosts();
+/**
+ * 生成の設定。省略した項目は、これまでどおり環境変数から読む（npm run blog:generate・GitHub Actions の旧方式）。
+ * Vercel Cron（lib/blog-generator/daily.ts）は、記事の一覧（content/blog と Vercel Blob の両方）・保存先・公開の前の点検・時間の上限を渡す。
+ */
+export type GenerateOptions = {
+  fetcher?: Fetcher;
+  /** 公開済みの記事（既定は content/blog だけ） */
+  existing?: Post[];
+  /** 保存する（既定は content/blog/<slug>.md に書く）。戻り値は記録に出す保存先 */
+  save?: (draft: ArticleDraft, markdown: string, mode: GenerateMode) => Promise<string>;
+  /** 保存の直前の点検（公開の前の検査。問題の一覧を返す。1つでもあれば保存しない） */
+  gate?: (draft: ArticleDraft, markdown: string) => Promise<string[]>;
+  dryRun?: boolean;
+  topic?: string;
+  refresh?: string;
+  mode?: string;
+  force?: boolean;
+  /** 新しい試行（書く・読み直す）を始めてよい最後の時刻（Date.now() の値）。過ぎたら、その日は公開しない */
+  deadline?: number;
+  /** API の呼び出しを打ち切る時刻 */
+  hardDeadline?: number;
+  /** その日に一度、基準を満たさなかった題材・見直しの記事（同じ日の予備の回では選ばない。題材の選び方は日付で決まり、同じ題材で同じ所に落ちやすいため） */
+  avoid?: ReadonlySet<string>;
+  /** 試験用：確認用の原稿（DRY_RUN_FIXTURE）でも保存する（既定では保存しない。メモリーの中の Blob の試験だけが使う） */
+  allowFixtureSave?: boolean;
+  /** 試験用：今日の日付（YYYY-MM-DD。既定は日本時間の今日） */
+  today?: string;
+};
+
+export async function generatePost(opts: GenerateOptions = {}): Promise<GenerateResult> {
+  const today = opts.today ?? todayJst();
+  const existing = opts.existing ?? getLocalPosts();
   const fixture = process.env.DRY_RUN_FIXTURE;
   // 確認用の原稿（fixture）は、公開する記事ではない。DRY_RUN を付け忘れても保存しない
-  const dryRun = process.env.DRY_RUN === "1" || !!fixture;
+  const dryRun = (opts.dryRun ?? process.env.DRY_RUN === "1") || (!!fixture && !opts.allowFixtureSave);
   const session = new Session();
+  session.hardDeadline = opts.hardDeadline;
   const skipped = (reason: string): GenerateResult => ({ status: "skipped", reason, log: session.log });
   const blocked = (reason: string): GenerateResult => ({ status: "blocked", reason, log: session.log });
 
   const fx = fixture ? readFixture(fixture) : null;
-  const topicOverride = process.env.TOPIC || fx?.topic;
-  const forced = process.env.FORCE || topicOverride || process.env.REFRESH;
+  const topicOverride = opts.topic || process.env.TOPIC || fx?.topic;
+  const refreshSlug = opts.refresh || process.env.REFRESH;
+  const forced = opts.force || process.env.FORCE || topicOverride || refreshSlug;
   if (!forced && existing.some((p) => p.publishedAt === today || p.updatedAt === today)) {
     return skipped(`今日（${today}）は、すでに記事を公開または更新しています（1日1本。予定の時刻より遅れて動いた回・2回目の実行でも、重ねて公開しない）`);
   }
 
-  const baseSheet = loadFactSheet();
-  const target = topicOverride ? null : pickRefreshTarget(existing, baseSheet, today, process.env.REFRESH);
-  const ranked = process.env.REFRESH ? [] : topicOverride ? [getTopic(topicOverride)].filter((t): t is Topic => !!t) : rankTopics(existing, today);
-  const mode: GenerateMode = topicOverride ? "new" : process.env.REFRESH ? "refresh" : decideMode(today, !!target, ranked.length > 0);
+  const baseSheet = loadFactSheet(undefined, today);
+  const avoid = opts.avoid ?? new Set<string>();
+  if (avoid.size) session.note(`今日すでに基準を満たさなかった題材・記事は選びません：${[...avoid].join("、")}`);
+  const target = topicOverride ? null : pickRefreshTarget(existing, baseSheet, today, refreshSlug, refreshSlug ? undefined : avoid);
+  const ranked = refreshSlug ? [] : topicOverride ? [getTopic(topicOverride)].filter((t): t is Topic => !!t) : rankTopics(existing, today).filter((t) => !avoid.has(t.slug));
+  const mode: GenerateMode = topicOverride ? "new" : refreshSlug ? "refresh" : decideMode(today, !!target, ranked.length > 0, opts.mode || process.env.BLOG_MODE);
 
   let job: Job;
   if (mode === "refresh") {
-    if (!target) return skipped(process.env.REFRESH ? `記事 ${process.env.REFRESH} がありません` : "見直す理由のある記事がありません（日付だけの更新はしません）");
+    if (!target) return skipped(refreshSlug ? `記事 ${refreshSlug} がありません` : "見直す理由のある記事がありません（日付だけの更新はしません）");
     if (!target.reasons.length) return skipped(`記事 ${target.post.slug} には、見直す理由がありません（日付だけの更新はしません）`);
     job = refreshJob(target.post, target.reasons, existing, baseSheet, today);
   } else {
@@ -790,7 +828,7 @@ export async function generatePost(opts: { fetcher?: Fetcher } = {}): Promise<Ge
     job = newJob(topic, existing, sheet, today, live);
   }
 
-  const ctx: ValidationContext = { sheet: job.sheet, existing: job.others, factSections: job.scope, ...job.validation };
+  const ctx: ValidationContext = { sheet: job.sheet, existing: job.others, allPosts: existing, factSections: job.scope, ...job.validation };
   session.note(job.headline);
   session.note(fixture ? `確認用の原稿を使います：${fixture}` : `書くモデル：${WRITER_MODEL}／読み直すモデル：${REVIEW_MODEL}`);
 
@@ -809,6 +847,13 @@ export async function generatePost(opts: { fetcher?: Fetcher } = {}): Promise<Ge
 
   try {
     for (attempts = 1; attempts <= MAX_ATTEMPTS; attempts++) {
+      // Vercel の関数の時間の上限：書き直しと読み直しが終わらない時刻なら、新しい試行を始めない（その日は公開しない）
+      if (opts.deadline && attempts > 1 && Date.now() > opts.deadline - 150_000) {
+        attempts -= 1;
+        problems = [...problems, `時間の上限のため、${attempts}回で打ち切りました（残りの指摘は上のとおり）`];
+        session.note(`時間の上限のため、試行${attempts + 1}を始めずに打ち切ります`);
+        break;
+      }
       /* 書く／書き直す */
       let out: ArticleOutput;
       if (fx) {
@@ -843,6 +888,11 @@ export async function generatePost(opts: { fetcher?: Fetcher } = {}): Promise<Ge
       v.warnings.forEach((w) => session.note(`  注意：${w}`));
 
       /* 読み直し */
+      if (opts.deadline && !fx && Date.now() > opts.deadline - 30_000) {
+        problems = ["時間の上限のため、読み直しを行えませんでした（読み直していない原稿は公開しない）"];
+        session.note(`試行${attempts}：時間の上限のため、読み直しを行わずに打ち切ります`);
+        break;
+      }
       if (fx) {
         session.note(`試行${attempts}：機械の検査に合格（${v.length}字）。確認用の原稿のため、読み直し（API）は行いません`);
       } else {
@@ -874,10 +924,22 @@ export async function generatePost(opts: { fetcher?: Fetcher } = {}): Promise<Ge
         session.note(`（${fx ? "確認用の原稿" : "DRY_RUN"}のため保存しません）\n----- 原稿 -----\n${toMarkdown(draft)}`);
         return { status: "dry-run", ...base, draft, file, attempts, cost: session.cost, log: session.log, live: liveNote };
       }
-      fs.mkdirSync(BLOG_DIR, { recursive: true });
-      fs.writeFileSync(file, toMarkdown(draft), "utf8");
-      session.note(`保存しました：content/blog/${draft.slug}.md`);
-      return { status: "published", ...base, draft, file, attempts, cost: session.cost, log: session.log, live: liveNote };
+      const markdown = toMarkdown(draft);
+      if (opts.gate) {
+        const gateProblems = await opts.gate(draft, markdown);
+        if (gateProblems.length) {
+          session.note(`試行${attempts}：公開の前の点検で不合格（保存しません）\n${gateProblems.map((p) => `  - ${p}`).join("\n")}`);
+          return { status: "rejected", ...base, reason: "公開の前の点検（blog:audit と同じ検査・サイトでの読み込み）で不合格のため、保存しませんでした", problems: gateProblems, attempts, cost: session.cost, log: session.log, lastDraft: draft };
+        }
+      }
+      let saved = `content/blog/${draft.slug}.md`;
+      if (opts.save) saved = await opts.save(draft, markdown, job.mode);
+      else {
+        fs.mkdirSync(BLOG_DIR, { recursive: true });
+        fs.writeFileSync(file, markdown, "utf8");
+      }
+      session.note(`保存しました：${saved}`);
+      return { status: "published", ...base, draft, file: saved, attempts, cost: session.cost, log: session.log, live: liveNote };
     }
   } catch (e) {
     if (e instanceof StopError) {

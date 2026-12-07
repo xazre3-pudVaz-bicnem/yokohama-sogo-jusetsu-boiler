@@ -36,6 +36,11 @@ export type ValidationContext = {
   /** 公開済みの記事（重複の判定に使う）。点検のときは自分自身を除いて渡す */
   existing: Pick<Post, "slug" | "title" | "intent" | "body" | "keywords">[];
   /**
+   * サイトにある記事の一覧（実在するページ＝リンク先の確かめに使う。カテゴリのページも記事から決まる）。
+   * 省略したときは content/blog の記事（lib/routes.ts の knownPaths の既定）。Vercel Cron は Vercel Blob の記事も合わせて渡す
+   */
+  allPosts?: Pick<Post, "slug" | "category" | "updatedAt">[];
+  /**
    * この記事で数値・出典を使ってよい事実シートの節の id（題材の facts・機種の節・その日に確かめた節）。
    * 数値は、まず事実シート全体と突き合わせ、渡したときは、さらに、いつも渡す節（core）と、ここに挙げた節の数値だけを通す。
    * 渡さないとき（手書きの記事の点検）は、事実シート全体とだけ突き合わせる。
@@ -255,7 +260,7 @@ export function validateArticle(draft: ArticleDraft, ctx: ValidationContext): Va
 
   /* 7. リンク */
   const links = markdownLinks(body);
-  const paths = knownPaths();
+  const paths = knownPaths(ctx.allPosts);
   for (const e of ctx.existing) paths.add(`/blog/${e.slug}`);
   const internal = links.filter((l) => l.href.startsWith("/"));
   for (const l of internal) {

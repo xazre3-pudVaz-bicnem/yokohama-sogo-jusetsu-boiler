@@ -12,7 +12,7 @@ import { publishedAreas } from "@/data/areas";
 import { categories } from "@/data/categories";
 import { allFaqs } from "@/data/faq";
 import { works } from "@/data/works";
-import { getAllPosts } from "@/lib/blog";
+import { getLocalPosts } from "@/lib/blog";
 import { blogClusters } from "@/lib/blog-clusters";
 import { allContentPages } from "@/lib/content";
 import { fillTokens } from "@/lib/tokens";
@@ -25,7 +25,7 @@ for (const f of allFaqs) texts.add(f.q);
 // 施工事例の題名・写真の説明・組の名前（components/works/ で文節に区切って出す）
 for (const w of works) [w.title, ...w.photos.flatMap((p) => [p.caption ?? "", p.pair ?? ""])].forEach((t) => texts.add(t));
 for (const c of blogClusters) [c.name, `「${c.name}」のコラム`, c.pillar.label].forEach((t) => texts.add(t));
-for (const p of getAllPosts()) [p.title, ...p.headings.map((h) => h.text), ...p.faq.map((f) => f.q)].forEach((t) => texts.add(t));
+for (const p of getLocalPosts()) [p.title, ...p.headings.map((h) => h.text), ...p.faq.map((f) => f.q)].forEach((t) => texts.add(t));
 
 let bad = 0;
 for (const t of texts) {

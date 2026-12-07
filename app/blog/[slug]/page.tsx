@@ -23,21 +23,22 @@ import { officeAddress, siteConfig } from "@/lib/site";
 import { kyutouPhase } from "@/lib/subsidy";
 
 /**
- * 給湯器コラムの記事ページ（content/blog/<slug>.md の1ファイルが1ページ）。
+ * 給湯器コラムの記事ページ（content/blog/<slug>.md、または Vercel Blob の自動投稿の1本が1ページ。lib/blog.ts の getAllPosts）。
  * 役割：1つの検索意図に答える。答えたあと、固定ページ（選び方・故障・補助金・種類・地域）と機種のページへ送る。
  * 構造化データ：BlogPosting（画面に出している題名・説明・日付・執筆者・カテゴリだけ）、
  *               FAQPage（この記事に表示している質問だけ）、BreadcrumbList（パンくず）。
  * 冒頭と本文の途中に問い合わせのボタンは置かない（ページの最後にお見積もりの案内がある）。
  */
-export function generateStaticParams() {
-  return getAllPosts().map((p) => ({ slug: p.slug }));
+export async function generateStaticParams() {
+  return (await getAllPosts()).map((p) => ({ slug: p.slug }));
 }
 
-export const dynamicParams = false;
+// 2026-12-07 から、Vercel Blob の自動投稿（ビルドの後に増える記事）も、最初に開かれたときに作る（ISR）（無い記事は 404）
+export const dynamicParams = true;
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
-  const p = getPost(slug);
+  const p = await getPost(slug);
   if (!p) return {};
   return buildMetadata({
     title: p.title,
@@ -59,7 +60,7 @@ function aboutKyutou(p: { category: string; sources: { url: string }[] }): boole
 
 export default async function BlogPostPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const p = getPost(slug);
+  const p = await getPost(slug);
   if (!p) notFound();
 
   const relatedPages = [...new Set([p.cluster.pillar.href, ...p.relatedPages, ...p.relatedAreas.map((a) => `/area/${a}`)])]
@@ -68,7 +69,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
   const listed = p.relatedProducts.map((id) => products.find((x) => x.id === id)).filter((x) => x !== undefined);
   // 記事が機種を挙げていないときは、記事の分野（親ページ）に合う種類の機種を、メーカーごとに1つ出す
   const relatedProducts = listed.length ? listed : suggestProducts(p.cluster.pillar.href);
-  const relatedPosts = getRelatedPosts(p, 3);
+  const relatedPosts = await getRelatedPosts(p, 3);
   const toc = p.headings.filter((h) => h.level === 2);
   const updated = p.updatedAt !== p.publishedAt;
   const ended = aboutKyutou(p) && kyutouPhase() === "ended";

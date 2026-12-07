@@ -4,7 +4,7 @@ import { CtaBand } from "@/components/sections/CtaBand";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { Icon } from "@/components/ui/Icon";
 import { PageHero } from "@/components/ui/PageHero";
-import { activeClusters, BLOG_NAME, getAllPosts, getPostsByCluster, pageCount, paginate } from "@/lib/blog";
+import { activeClusters, BLOG_NAME, getAllPosts, pageCount, paginate } from "@/lib/blog";
 import type { BlogCluster } from "@/lib/blog-clusters";
 import { itemListSchema } from "@/lib/schema";
 
@@ -13,8 +13,9 @@ import { itemListSchema } from "@/lib/schema";
  * カテゴリ別の一覧では、そのカテゴリの親ページ（固定ページ）への入口を必ず置く。
  * 冒頭に問い合わせのボタンは置かない（ページの最後にお見積もりの案内がある）。
  */
-export function BlogIndexView({ page, cluster }: { page: number; cluster?: BlogCluster }) {
-  const all = cluster ? getPostsByCluster(cluster.id) : getAllPosts();
+export async function BlogIndexView({ page, cluster }: { page: number; cluster?: BlogCluster }) {
+  const everything = await getAllPosts();
+  const all = cluster ? everything.filter((p) => p.category === cluster.id) : everything;
   const total = pageCount(all.length);
   const posts = paginate(all, page);
   const basePath = cluster ? `/blog/category/${cluster.id}` : "/blog";
@@ -57,7 +58,7 @@ export function BlogIndexView({ page, cluster }: { page: number; cluster?: BlogC
 
       <section aria-label="コラムの一覧" className="section bg-white">
         <div className="container-x">
-          <CategoryNav clusters={activeClusters()} current={cluster?.id} />
+          <CategoryNav clusters={activeClusters(everything)} current={cluster?.id} />
           <div className="mt-10 lg:mt-12">
             <PostGrid posts={posts} cluster={cluster} />
           </div>

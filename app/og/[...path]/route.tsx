@@ -9,13 +9,15 @@ import { siteConfig } from "@/lib/site";
 /**
  * ページごとの共有画像（OGP・1200×630）。URL は /og/<ページのパス>.png（トップは /og/index.png）。lib/seo.ts の ogImagePath と対応する。
  * - ビルドのときに、lib/og.ts のページの一覧から作る（一覧に無いパスは 404）。
+ *   ビルドの後に Vercel Blob に増えたコラム（2026-12-07 からの自動投稿）は、最初に開かれたときに作って持ちつづける（dynamicParams）。
+ *   そのとき読む画像（背景・ロゴのマーク・ゆげまる・共通の画像）は、next.config.ts の outputFileTracingIncludes で関数に同梱する。
  * - 背景はトップの冒頭と同じ泡の絵、ロゴのマークは画像のまま、キャラクターはゆげまる（どちらも AI で作った製品以外の画像）。
  *   製品の写真・メーカーのロゴは使わない。
  * - 文字は Zen Kaku Gothic New（Google Fonts・OFL）。その画像に使う文字だけを、ビルドのときに読み込む。
  *   読み込めなかったときは、前からある共通の画像（/og-image.jpg）を返す（ビルドを止めない）。
  */
 export const dynamic = "force-static";
-export const dynamicParams = false;
+export const dynamicParams = true;
 
 const TONE: Record<OgTone, string> = { red: "#d40f29", green: "#0a7f37", blue: "#0570a8", purple: "#6d4ad8", orange: "#c25400", navy: "#2b2b2b" };
 
@@ -56,8 +58,8 @@ function pagePath(parts: string[]): string | null {
   return segs.length === 1 && segs[0] === "index" ? "/" : `/${segs.join("/")}`;
 }
 
-export function generateStaticParams() {
-  return [...ogCards().keys()].map((p) => {
+export async function generateStaticParams() {
+  return [...(await ogCards()).keys()].map((p) => {
     const segs = p === "/" ? ["index"] : p.slice(1).split("/");
     segs[segs.length - 1] += ".png";
     return { path: segs };
@@ -89,7 +91,7 @@ async function font(text: string, weight: 700 | 900): Promise<ArrayBuffer> {
 
 export async function GET(_req: Request, { params }: { params: Promise<{ path: string[] }> }) {
   const p = pagePath((await params).path);
-  const card = p ? ogCards().get(p) : undefined;
+  const card = p ? (await ogCards()).get(p) : undefined;
   if (!card) return new Response("Not Found", { status: 404 });
 
   // 「見出し｜小見出し」に分ける（末尾の社名は、画像の上部に出すので省く）

@@ -52,8 +52,8 @@ const CLUSTER: Record<string, { label: string; tone: OgTone }> = {
   trouble: { label: "故障・トラブル", tone: "orange" },
 };
 
-/** 共有画像を作るページの一覧（パス → 文字）。機種のページは含めない */
-export function ogCards(): Map<string, OgCard> {
+/** 共有画像を作るページの一覧（パス → 文字）。機種のページは含めない。コラムは content/blog と Vercel Blob の自動投稿の両方 */
+export async function ogCards(): Promise<Map<string, OgCard>> {
   const map = new Map<string, OgCard>(Object.entries(FIXED));
   const ended = kyutouPhase() === "ended";
   for (const p of allContentPages()) {
@@ -69,10 +69,10 @@ export function ogCards(): Map<string, OgCard> {
     const cats = b.categories.map((c) => getCategory(c).shortName).join("・");
     map.set(`/products/${b.id}`, { label: `${b.name}の給湯器`, title: `${b.name}の給湯器の交換｜${cats}の機種と型番`, tone: "navy" });
   }
-  const posts = getAllPosts();
+  const posts = await getAllPosts();
   for (const p of posts) map.set(`/blog/${p.slug}`, { label: BLOG_NAME, title: p.title, tone: "blue" });
   for (let page = 2; page <= pageCount(posts.length); page++) map.set(`/blog/page/${page}`, { label: BLOG_NAME, title: `${BLOG_NAME}（${page}ページ目）`, tone: "blue" });
-  for (const { cluster, count } of activeClusters()) {
+  for (const { cluster, count } of activeClusters(posts)) {
     map.set(`/blog/category/${cluster.id}`, { label: BLOG_NAME, title: `「${cluster.name}」のコラム一覧`, tone: "blue" });
     for (let page = 2; page <= pageCount(count); page++) map.set(`/blog/category/${cluster.id}/page/${page}`, { label: BLOG_NAME, title: `「${cluster.name}」のコラム一覧（${page}ページ目）`, tone: "blue" });
   }

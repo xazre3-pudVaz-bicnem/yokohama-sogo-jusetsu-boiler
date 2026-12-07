@@ -48,6 +48,7 @@ export function auditPost(post: Post, posts: Post[], baseSheet: FactSheet): Vali
   return validateArticle(draft, {
     sheet,
     existing: posts.filter((p) => p.slug !== post.slug),
+    allPosts: posts,
     factSections,
     ...(topic ? { topic: { pages: topic.pages, products: topic.products, length: topic.length } } : {}),
     ...(live ? { live } : {}),

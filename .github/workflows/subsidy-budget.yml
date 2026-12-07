@@ -1,0 +1,64 @@
+name: 補助金の予算の割合の取り直し
+
+# 2026-12-07 に daily-blog.yml から分けた（毎日のコラムは Vercel Cron に移したため。README.md の「8. コラムの自動投稿」）。
+# 補助金の予算の割合（data/subsidy/budget.generated.json）を公式ページから取り直し、変わっていれば main へ push する
+# （push を受けて Vercel が本番を作り直し、補助金の期限による表示の切り替えもその日に効く）。
+# 割合はビルドのときにページへ入る値なので、Vercel の中（Blob）には移していない。
+# 注意：GitHub のアカウントの制限のあいだは、この定時の実行も、push を受けた本番の更新も止まる。
+#   取り直しが 7 日より古くなると、画面にも記事にも「いまの値」として出ない（lib/subsidy.ts の budgetStatus）。
+on:
+  schedule:
+    # 毎日 9:17（日本時間）。GitHub の cron は UTC。混み合う毎時0分を避けている
+    - cron: "17 0 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: subsidy-budget
+  cancel-in-progress: false
+
+jobs:
+  budget:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      TZ: Asia/Tokyo
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: 依存パッケージの導入
+        run: npm ci
+
+      # 取得に失敗しても、失敗にしない（古い割合は、画面にも記事にも「いまの値」として出ない仕組み）
+      - name: 補助金の予算の割合を取り直す（失敗しても続ける）
+        continue-on-error: true
+        run: npm run subsidy:budget
+
+      - name: 予算の割合を反映する
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/subsidy/budget.generated.json 2>/dev/null || true
+          if git diff --cached --quiet -- data/subsidy/budget.generated.json; then
+            echo "予算の割合は変わっていません"
+            exit 0
+          fi
+          AS_OF=$(node -e 'console.log(require("./data/subsidy/budget.generated.json").asOf)')
+          git commit -m "補助金の予算の割合を更新（${AS_OF} 0時時点）" -- data/subsidy/budget.generated.json
+          if ! git pull --rebase --autostash origin "${GITHUB_REF_NAME}"; then
+            git rebase --abort || true
+            echo "ほかの更新と重なったため、今回は反映しません" >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          git push origin "HEAD:${GITHUB_REF_NAME}"
+          echo "- 補助金の予算の割合を更新しました（${AS_OF} 0時時点）" >> "$GITHUB_STEP_SUMMARY"

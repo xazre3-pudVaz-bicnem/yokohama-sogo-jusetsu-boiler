@@ -22,7 +22,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { publishedAreas } from "@/data/areas";
-import { getAllPosts, type Post } from "@/lib/blog";
+import { getLocalPosts, type Post } from "@/lib/blog";
 import { blogClusters, getCluster } from "@/lib/blog-clusters";
 import { linkCatalog } from "@/lib/blog-links";
 import { auditPost } from "@/lib/blog-generator/audit";
@@ -63,7 +63,8 @@ function check(name: string, ok: boolean, detail = "") {
 }
 
 const sheet = loadFactSheet();
-const existing = getAllPosts();
+// 公開済みの記事は content/blog の分（Vercel Blob の自動投稿は、Vercel Cron が実行のたびに合わせて確かめる）
+const existing = getLocalPosts();
 const paths = knownPaths();
 const TODAY = "2026-10-14";
 const readFixture = (name: string) => JSON.parse(fs.readFileSync(path.join(process.cwd(), "scripts", "fixtures", name), "utf8")) as Record<string, unknown>;
@@ -477,13 +478,21 @@ console.log("11. API の呼び出しの設定と、毎日の実行の設定");
   check("料金表に無いモデルは、目安を出さない", estimateCost("claude-unknown", { input_tokens: 1, output_tokens: 1 }) === null);
   const src = fs.readFileSync(path.join(process.cwd(), "lib", "blog-generator", "generate.ts"), "utf8");
   check("温度などのサンプリングの指定を使っていない", !/\b(temperature|top_p|top_k)\s*:/.test(src));
+  // 2026-12-07 から、毎日の実行は Vercel Cron（vercel.json → app/api/cron/daily-post → lib/blog-generator/daily.ts）。GitHub Actions は定時の実行を外した
+  const vj = JSON.parse(fs.readFileSync(path.join(process.cwd(), "vercel.json"), "utf8")) as { crons?: { path: string; schedule: string }[] };
+  const crons = (vj.crons ?? []).filter((c) => c.path.startsWith("/api/cron/daily-post"));
+  check("毎日の実行（Vercel Cron）は、本番の回と予備の回の2つ", crons.some((c) => c.path === "/api/cron/daily-post") && crons.some((c) => c.path === "/api/cron/daily-post?slot=backup"), JSON.stringify(crons));
+  check("毎日の実行は、毎時0分を避けた時刻", crons.length > 0 && crons.every((c) => c.schedule.split(/\s+/)[0] !== "0"), JSON.stringify(crons));
+  const route = fs.readFileSync(path.join(process.cwd(), "app", "api", "cron", "daily-post", "route.ts"), "utf8");
+  const daily = fs.readFileSync(path.join(process.cwd(), "lib", "blog-generator", "daily.ts"), "utf8");
+  check("Cron の入口は CRON_SECRET で認証し、関数の上限を 800 秒にしている", /CRON_SECRET/.test(route) && /timingSafeEqual/.test(route) && /maxDuration = 800/.test(route));
+  check("同時に2つ走らせない（その日の鍵を取ってから書き、どの結果でも鍵を消す）", /acquireLock\(/.test(daily) && /finally \{\s*if \(ref\) await store\.release\(ref\)/.test(daily));
+  check("手動の実行で、試し書き・題材・見直しを指定できる", ["dry", "topic", "mode", "refresh"].every((k) => route.includes(`q.get("${k}")`)));
+  check("その回に書いた記事は、点検（blog:audit と同じ auditPost）とサイトでの読み込みに通らないと保存しない", /auditPost\(/.test(daily) && /parsePost\(/.test(daily) && /gate:/.test(daily));
+  const budget = fs.readFileSync(path.join(process.cwd(), ".github", "workflows", "subsidy-budget.yml"), "utf8");
+  check("補助金の予算の割合の取り直しは、別のワークフローで毎日（失敗しても止めない）", /cron:/.test(budget) && /npm run subsidy:budget/.test(budget) && /continue-on-error:\s*true/.test(budget));
   const wf = fs.readFileSync(path.join(process.cwd(), ".github", "workflows", "daily-blog.yml"), "utf8");
-  const cron = /cron:\s*"(\d+)\s+(\d+)\s/.exec(wf);
-  check("毎日の実行は、毎時0分を避けた時刻", !!cron && cron[1] !== "0", cron?.[0]);
-  check("同時に2つ走らせない（concurrency）", /concurrency:/.test(wf) && /cancel-in-progress:\s*false/.test(wf));
-  check("手動の実行で、試し書き・題材・モデルを指定できる", /workflow_dispatch:/.test(wf) && /dry_run:/.test(wf) && /topic:/.test(wf) && /model:/.test(wf));
-  check("書く前に、予算の割合の取り直しを（失敗しても止めずに）行う", /npm run subsidy:budget/.test(wf) && /continue-on-error:\s*true/.test(wf));
-  check("その回に書いた記事は、点検（blog:audit --strict）に通らないと push しない", /npm run blog:audit -- --strict/.test(wf));
+  check("GitHub Actions の旧方式は、定時に動かない（Vercel Cron と二重にしない）", !/^\s*schedule:/m.test(wf) && /inputs\.legacy == 'yes'/.test(wf));
 }
 
 }

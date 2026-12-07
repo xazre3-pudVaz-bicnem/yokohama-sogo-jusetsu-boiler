@@ -6,11 +6,11 @@ import { buildMetadata } from "@/lib/seo";
 /**
  * 給湯器コラム（一覧の1ページ目）
  * 役割：検索ニーズへの回答（1記事1検索意図）。記事は、選び方・故障・補助金・種類・地域の固定ページと、機種のページへリンクする。
- * 記事は content/blog/*.md。毎日の自動投稿は scripts/generate-blog-post.ts が1本ずつ足す。
+ * 記事は content/blog/*.md と、Vercel Blob の自動投稿（2026-12-07 から。Vercel Cron が1本ずつ足す。lib/blog.ts の getAllPosts）。
  * 記事が MIN_POSTS_TO_INDEX 本に満たないあいだは、内容が薄いため検索結果に出さない（noindex。sitemap にも載せない）。
  */
-export function generateMetadata(): Metadata {
-  const count = getAllPosts().length;
+export async function generateMetadata(): Promise<Metadata> {
+  const count = (await getAllPosts()).length;
   return buildMetadata({
     title: `${BLOG_NAME}｜交換時期・故障のサイン・選び方・補助金`,
     description:

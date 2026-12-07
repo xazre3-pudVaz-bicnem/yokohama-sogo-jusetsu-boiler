@@ -67,7 +67,7 @@ content/blog/        コラムの記事（自動投稿で増える）
 ## 5. 補助金の情報
 
 - 金額・期限・条件は `data/subsidy/programs.ts` にだけ書きます。ページの文章では `{{名前}}` で参照します（`lib/tokens.ts`）。
-- 予算の割合は、毎日の自動実行（`.github/workflows/daily-blog.yml`）が `npm run subsidy:budget` で取り直し、`data/subsidy/budget.generated.json` を更新します。取り直せない日が7日続くと、古い割合は画面に出さず、公式ページへのリンクだけにします。
+- 予算の割合は、毎日の自動実行（`.github/workflows/subsidy-budget.yml`。2026-12-07 にコラムの自動投稿から分けました）が `npm run subsidy:budget` で取り直し、`data/subsidy/budget.generated.json` を更新して push します。取り直せない日が7日続くと、古い割合は画面に出さず、公式ページへのリンクだけにします。**GitHub のアカウントの制限のあいだは、この実行も、push を受けた本番の更新も止まっています**（手元で `npm run subsidy:budget` → コミット → 本番へ公開すれば反映されます）。
 - 予算が 100％ に達したとき、期限を過ぎたときは、表示が自動で「受付終了」に切り替わります（`lib/subsidy.ts`）。制度が終わったら `status: "closed"` も書いてください。
 - 全ページを1時間ごとに描き直す設定（ISR・`app/layout.tsx` の `revalidate`）にしてあるので、デプロイが止まった日も、日付による切り替えは遅くとも1時間で反映されます。記事を読むページのために、`content/blog` を同梱しています（`next.config.ts`）。`content/blog/_README.md` は、記事が0本のときもフォルダーを残すためのものなので、消さないでください。
 - 内容を直したら、確認日（`verifiedAt`）と `docs/VERIFIED_FACTS.md`（コラムの生成が読む事実シート）も直します。
@@ -109,17 +109,20 @@ content/blog/        コラムの記事（自動投稿で増える）
 
 ## 8. コラムの自動投稿
 
-- **いつ**：GitHub Actions（`.github/workflows/daily-blog.yml`）が毎日 9:17（日本時間）に1回動きます。今日の記事がすでにあれば何もしないので、遅れて動いた回や手動の2回目でも、1日に2本は書きません。
+2026-12-07 から、Vercel の中で動きます（GitHub のアカウントの制限で、GitHub Actions と、push を受けた Vercel の本番の更新が止まったためです）。それまでの GitHub Actions の方式（`.github/workflows/daily-blog.yml`）は、定時の実行を外して残しています。
+
+- **いつ**：Vercel Cron（`vercel.json` の `crons`）が、毎日 9:17（日本時間）に `/api/cron/daily-post` を呼びます。14:17 に予備の回（`?slot=backup`）があり、朝の回が止まった日・基準を満たさなかった日は、朝と別の題材でもう一度書きます。記事がある日は、本番のページに出ているかを確かめます。今日の記事（Git でも Blob でも）がすでにあれば書かないので、1日に2本は書きません（同時に動いた回も、鍵 `blog/locks/<日付>.json` で1本に絞ります）。
+- **どこに置くか**：新しい記事・見直した記事は、Vercel Blob（非公開のストア）の `blog/posts/<日付>/<slug>.md` です（`content/blog` と同じ形の Markdown。上書きしません）。サイトは `content/blog`（手書きの記事と 2026-12-05 までの自動投稿）と Blob を合わせて表示します（`lib/blog.ts` の `getAllPosts`。同じ slug は更新日の新しい方、同じ日なら Git）。公開すると、その場でサイトを描き直す指示（ISR）を出すので、ビルドは要りません。Blob の記事は、そのまま `content/blog/<slug>.md` に移せます。
 - **何を**：`lib/blog-generator/topics.ts` の20のジャンル・75の題材から、優先度の順に1つ選びます。固定ページ（補助金・選び方・故障・地域）と同じ検索語は取りません。補助金の状況や新製品など、その日の公式情報が要る題材は、公式ページを取り直せた日だけ書き、取り直せなければ普遍的な題材に替えます。3割ほどの日は、新しい記事の代わりに、公開済みの記事を1本見直します。
 - **事実**：書き手には `docs/VERIFIED_FACTS.md`（事実シート・出典つき）のうち、いつも渡す節（会社・補助金の額と期限・禁止の表現）と、題材に必要な節だけを渡します。シートは `npm run blog:facts` でデータ（`data/subsidy/programs.ts`・`lib/site.ts`・`data/areas.ts`・商品データ）から作り直します。**これらのデータを直したら、`npm run blog:facts` を実行**してください（しないと、毎日の自己検査が止めます）。
-- **検査**：書く前に `blog:selftest`、書いたあとに機械の検査（長さ・見出し・です・ます・使えない表現・事実シートに無い数字・実在しない型番・地名の連呼・リンク・出典・重複）と、別の呼び出しでの読み直しを行い、通らなければ最大4回まで書き直します。通った記事も `blog:audit --strict`、ビルド、`site:check`、`seo:audit` に通ったときだけ push します。
-- **モデル**：既定は書く・読み直すとも `claude-haiku-5-5`。リポジトリの変数 `ANTHROPIC_MODEL`・`ANTHROPIC_REVIEW_MODEL` か、手動の実行の入力で替えられます（検査に通らない日が続くときは、読み直しを `claude-sonnet-5-5` にすると通りやすくなります）。
-- **キー**：GitHub の「Settings → Secrets and variables → Actions」に `ANTHROPIC_API_KEY` を入れるまでは、記事は書きません（失敗にはしません）。
-- **予算の割合**：記事の有無に関係なく、毎日 `npm run subsidy:budget` で取り直し、変わっていれば push します（本番が毎日作り直され、補助金の期限による表示の切り替えもその日に効きます）。
-- **手動の実行**：Actions の画面の「Run workflow」。`dry_run`（試し書き）・`topic`（題材）・`model`・`review_model`・`mode`（new／refresh）・`refresh`（見直す記事）を選べます。
-- **止まったとき**：その実行の「Summary」に、理由と試行の記録が出ます。記事は push されず、本番は前の状態のままです。
-- **手元で試す**：`DRY_RUN_FIXTURE=scripts/fixtures/blog-good.json npm run blog:dry-run`（API を呼ばずに検査の流れを確かめる。`blog-bad.json` は不合格になる見本）。
-- bot が `main` に push するので、手元から push する前に `git fetch` / `git pull --rebase` してください。
+- **検査**：書く前に、事実シートの自動生成の部分がいまのデータと同じかを確かめます（違えば書きません）。書いたあとに機械の検査（長さ・見出し・です・ます・使えない表現・事実シートに無い数字・実在しない型番・地名の連呼・リンク・出典・重複）と、別の呼び出しでの読み直しを行い、通らなければ最大5回まで書き直します（関数の時間の上限 800 秒に収まらない回は、途中で打ち切ってその日は公開しません）。通った記事も、公開の前の点検（`blog:audit` と同じ検査・サイトと同じ読み方で読めること）に通ったときだけ Blob に置きます。ビルド・`site:check`・`seo:audit` は Cron の中では動かせないので、**仕組みのコードやデータを直したら、公開の前に手元で `npm run blog:selftest`・`npm run blog:e2e-blob`（Blob の流れを API なしで確かめる）と、いつもの確かめ方を行ってください**。
+- **モデル**：既定は書く・読み直すとも `claude-haiku-5-5`（どちらも effort は high）。Vercel の環境変数 `ANTHROPIC_MODEL`・`ANTHROPIC_REVIEW_MODEL` で替えられます（検査に通らない日が続くときは、読み直しを `claude-sonnet-5-5` にすると通りやすくなります）。
+- **キー・設定**：Vercel のプロジェクトの環境変数 `ANTHROPIC_API_KEY`（このサイト専用）・`CRON_SECRET`・`BLOB_READ_WRITE_TOKEN`（Blob のストアをつなぐと入る）。キーが無いあいだは、記事は書きません（失敗にはしません）。
+- **記録**：毎回の結果は Blob の `blog/runs/<日付>/<時刻>-<回>-<結果>[-<題材>].json` です（結果は published・skipped・draft・failed。基準を満たさなかった日は、原稿と指摘も入っています）。Vercel のダッシュボードの Storage → このストア → Browse で見られます。関数のログは Logs で `blog.daily` を検索します。
+- **公開したあと**：その場で IndexNow（Bing など）に記事と一覧を知らせます。記事の共有画像（`/og/blog/<slug>.png`）は、最初に開かれたときに作ります。
+- **手動の実行**：`vercel crons run "/api/cron/daily-post"`（予備の回は `"/api/cron/daily-post?slot=backup"`。Git Bash では先頭に `MSYS_NO_PATHCONV=1`）。今日の記事があれば何もしません。題材の指定（`?topic=`）・見直す記事の指定（`?refresh=`）・`?mode=new|refresh`・試し書き（`?dry=1`）は、`CRON_SECRET` を付けて URL を直接呼ぶときに使えます（`app/api/cron/daily-post/route.ts` の説明）。
+- **止める**：`vercel.json` の `crons` を消して公開し直します（Vercel のダッシュボードの Settings → Cron Jobs でも止められます）。GitHub の方式に戻すときは、Cron を止めてから、`daily-blog.yml` を `legacy` に `yes` を入れて手で動かします（両方を動かすと、同じ日に2本になりえます）。
+- **手元で試す**：`npm run blog:e2e-blob`（メモリーの中の Blob で、公開・1日1本・鍵・不合格・合わせ方を確かめる。API を呼ばない）。`DRY_RUN_FIXTURE=scripts/fixtures/blog-good.json npm run blog:dry-run`（検査の流れ。`blog-bad.json` は不合格になる見本）。
 
 ## 9. GitHub と Vercel
 
@@ -137,9 +140,9 @@ content/blog/        コラムの記事（自動投稿で増える）
 
 ## 9-2. 検索と AI への案内（本番ドメイン https://www.yokoju-boiler.com）
 
-- **共有画像（OGP）**：ページごとに、そのページの題名を入れた画像を、ビルドのときに作ります（`app/og/[...path]/route.tsx`・URL は `/og/<パス>.png`）。文字は各ページのタイトルのまま（`lib/og.ts`。固定のページのタイトルを直したら、ここも直す）。機種のページは、メーカーの製品写真のままです。
+- **共有画像（OGP）**：ページごとに、そのページの題名を入れた画像を、ビルドのときに作ります（`app/og/[...path]/route.tsx`・URL は `/og/<パス>.png`。ビルドの後に Vercel Blob に公開したコラムの分は、最初に開かれたときに作ります）。文字は各ページのタイトルのまま（`lib/og.ts`。固定のページのタイトルを直したら、ここも直す）。機種のページは、メーカーの製品写真のままです。
 - **llms.txt**：AI のサービス向けに、会社・扱う給湯器・補助金・主なページの案内を `/llms.txt` に出しています（`app/llms.txt/route.ts`。サイトのデータから作る）。
-- **IndexNow**：本番のデプロイのあとに `npm run indexnow` を実行すると、Bing などに全ページを知らせます（Google は対象外。Search Console で sitemap を送る）。鍵のファイルは `public/c7773c9e68af99c2e47800eba13038a9.txt`（公開してよい値）。
+- **IndexNow**：本番のデプロイのあとに `npm run indexnow` を実行すると、Bing などに全ページを知らせます（Google は対象外。Search Console で sitemap を送る）。毎日のコラムは、公開した回の Cron がその場で知らせます。鍵のファイルは `public/c7773c9e68af99c2e47800eba13038a9.txt`（公開してよい値）。
 - **Search Console と Bing**：サイトを登録し、`https://www.yokoju-boiler.com/sitemap.xml` を送る。確認のコードは `GOOGLE_SITE_VERIFICATION`・`BING_SITE_VERIFICATION`（Vercel の Production）。
 
 ## 10. 施工事例を足す

@@ -1,5 +1,7 @@
 /**
  * 公開済みのコラム（content/blog/*.md）を、自動生成のときと同じ検査（lib/blog-generator/validate.ts）にかける。
+ * 2026-12-07 からの自動投稿（Vercel Blob）は、Vercel Cron が保存の前に同じ点検をかけている（lib/blog-generator/daily.ts の prePublishCheck）。
+ * ここで見るのは content/blog だけ（Blob の記事は、手元に移したときに見る）。
  *   npm run blog:audit                    … 全記事。1本でも不合格なら終了コード 1
  *   npm run blog:audit -- --strict <slug> … その記事が不合格なら終了コード 1。ほかの記事の不合格は、一覧に出すだけ
  *
@@ -10,7 +12,7 @@
  * - 検査の規則を変えたら、まずこれを実行して、良い記事が誤って落ちないかを確かめること。
  */
 import fs from "node:fs";
-import { getAllPosts } from "@/lib/blog";
+import { getLocalPosts } from "@/lib/blog";
 import { auditPost } from "@/lib/blog-generator/audit";
 import { loadFactSheet } from "@/lib/blog-generator/facts";
 
@@ -22,7 +24,7 @@ if (strictAt >= 0 && !strict) {
 }
 
 const sheet = loadFactSheet();
-const posts = getAllPosts();
+const posts = getLocalPosts();
 const failedSlugs: string[] = [];
 
 console.log(`事実シート：${sheet.sections.length}節・数値 ${sheet.tokens.size}種・出典 ${sheet.sourceUrls.size}件`);

@@ -42,4 +42,5 @@
 
 - 変更のあとは `npm run typecheck`・`npm run lint`・`npm run data:check`・`npm run images:check`、ページを変えたら `npm run build && npm run site:check && npm run seo:audit`。
 - 補助金にかかわる変更は `npm run subsidy:check` で公式ページと照合する。
-- commit・push は、頼まれてから。bot が main に push するので、push の前に `git fetch`。
+- コラムの自動投稿は、2026-12-07 から Vercel Cron＋Vercel Blob（README の「8. コラムの自動投稿」）。12/7 からの自動投稿の記事は `content/blog` に無く、Blob にある（サイトは両方を合わせて出す）。コラムの仕組みやデータを直したら、`npm run blog:selftest`・`npm run blog:e2e-blob` も行う（Cron の中では動かない）。
+- commit・push は、頼まれてから。bot（補助金の予算の割合の取り直し）が main に push するので、push の前に `git fetch`。
