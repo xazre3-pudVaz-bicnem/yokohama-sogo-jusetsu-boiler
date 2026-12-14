@@ -7,6 +7,7 @@ import type { ImageKey } from "@/lib/images";
  *
  * 載せるのは、当社が実際に施工した現場だけ。架空の事例・ほかの会社の写真・イメージ写真は載せない。
  * 2026-12-07 に、会社の LINE アルバムの写真（織田さん経由）から5件を足した（写真の出どころと切り出した範囲は docs/IMAGE_SOURCES.md の「6.」）。
+ * 2026-12-14 に、同じく LINE アルバムの写真から3件（エコキュート2台の交換・電気温水器からエコキュート・新築のハイブリッド給湯器）を足した。
  *
  * 書いてよいこと
  *   - 工事の種類と時期（アルバムの名前にある、会社の記録）
@@ -38,8 +39,11 @@ export type WorkPhoto = {
   pair?: string;
 };
 
-/** 種類のページのどこに出すか。ecocute → /ecocute、gas → /gas-water-heater（従来型・エコジョーズ・ガスの熱源機をまとめたページ） */
-export type WorkGroup = "ecocute" | "gas";
+/**
+ * 種類のページのどこに出すか。ecocute → /ecocute、gas → /gas-water-heater（従来型・エコジョーズ・ガスの熱源機をまとめたページ）、
+ * hybrid → /hybrid（ガスとヒートポンプのハイブリッド給湯器）
+ */
+export type WorkGroup = "ecocute" | "gas" | "hybrid";
 
 export type Work = {
   /** URL の末尾（/works/<slug>）。公開後は変えない */
@@ -84,6 +88,252 @@ export type Work = {
 
 /** 並びは、施工の新しい順（一覧・トップ・種類のページは、この順に出る） */
 export const works: Work[] = [
+  {
+    // アルバム「R8.12.12エコキュート2台同時取替」。01（昼）が交換前のナショナルの貯湯ユニット2台、02〜08（夜）が交換後。
+    // 新しい機器は、本体の表示でパナソニックと分かるが、銘板の写真が無いので型番・容量は書かない。
+    // 03・04 に建物の外廊下が写るが、建物の種類は書かない（housing は空）
+    slug: "ecocute-two-units-panasonic",
+    title: "2台並んだエコキュートを、ナショナルからパナソニックに同時に交換",
+    keyword: "エコキュート 2台 交換 事例",
+    kind: "エコキュートの交換（2台）",
+    group: "ecocute",
+    summary:
+      "壁ぎわに並んで置かれていた、ナショナルのエコキュート2台を、同じ日にパナソニックのエコキュート2台に取り替えました。交換の前と後の貯湯ユニット、新しいヒートポンプユニット、貯湯ユニットの下の配管の写真です。",
+    period: "2026年12月",
+    postedAt: "2026-12-14",
+    description: [
+      "壁ぎわに2台並んで置かれていた、ナショナル（National）のエコキュートを、2台とも同じ日に取り替えました。新しい機器は、パナソニックのエコキュートです。",
+      "新しい貯湯ユニット2台は、壁ぎわに並べて置いています。ヒートポンプユニット2台は、通路に沿って前後に並べました。",
+      "貯湯ユニットの下では、保温材を巻いた配管を、それぞれの接続口につないでいます。",
+    ],
+    before: { maker: "ナショナル（National）", note: "エコキュート（2台）" },
+    after: { maker: "パナソニック", brand: "panasonic", note: "エコキュート（2台）" },
+    checkpoints: [
+      "2台とも、同じ日に古い機器を外し、新しい機器に取り替えています。",
+      "貯湯ユニットの下の配管は、保温材で覆ってからつないでいます（工事の様子の写真）。",
+    ],
+    photos: [
+      {
+        image: "works/ecocute-two-units-panasonic/before-tanks",
+        alt: "交換する前のエコキュート。タイル張りの壁ぎわに、ナショナルの貯湯ユニットが2台並んでいる",
+        phase: "before",
+        caption: "ナショナルの貯湯ユニット（2台）",
+        pair: "貯湯ユニット",
+      },
+      {
+        image: "works/ecocute-two-units-panasonic/after-tanks",
+        alt: "交換したあとのパナソニックの貯湯ユニット。壁ぎわに2台並んでいる",
+        phase: "after",
+        caption: "パナソニックの貯湯ユニット（2台）",
+        pair: "貯湯ユニット",
+      },
+      {
+        image: "works/ecocute-two-units-panasonic/after-heatpumps",
+        alt: "交換したあとのパナソニックのヒートポンプユニット2台。通路に沿って前後に並んでいる",
+        phase: "after",
+        caption: "パナソニックのヒートポンプユニット（2台）",
+      },
+      {
+        image: "works/ecocute-two-units-panasonic/process-piping",
+        alt: "貯湯ユニットの下のカバーを外した中。保温材を巻いた配管が、接続口につながっている",
+        phase: "process",
+        caption: "貯湯ユニットの下の配管の接続",
+      },
+    ],
+    cover: { image: "works/ecocute-two-units-panasonic/cover", alt: "壁ぎわに並べて置いた、パナソニックの貯湯ユニット" },
+    related: [
+      { href: "/ecocute", label: "横浜市のエコキュート交換", note: "置き場所・基礎・電源の条件と、容量の選び方" },
+      { href: "/products/panasonic", label: "パナソニックのエコキュート", note: "型番・容量・補助金の対象かどうか" },
+      { href: "/products/successor/panasonic", label: "パナソニックの古い型番から後継機種を探す", note: "メーカーの案内から" },
+    ],
+  },
+  {
+    // アルバム「R8.12.11 電温→エコキュート」。古い機器の本体の表示は「TOSHIBA」「ステンレスホット」、浴室のリモコンも TOSHIBA。
+    // 新しい貯湯ユニットの形名・容量・製造年は 13 の銘板で読める（製造番号はぼかした）。ヒートポンプユニットの型番は写真で読めない
+    slug: "ecocute-mitsubishi-srt-nt377",
+    title: "東芝の電気温水器を、三菱電機のエコキュート（370L）に交換",
+    keyword: "電気温水器 エコキュート 交換 事例",
+    kind: "電気温水器からエコキュートへの交換",
+    group: "ecocute",
+    summary:
+      "家の横に置かれていた東芝の電気温水器を外し、三菱電機のエコキュート（貯湯ユニット SRT-NT377・タンク容量 370L）に取り替えました。古い機器を外したあとの台、配管と電気の接続、新しい機器とリモコンの写真です。",
+    period: "2026年12月",
+    postedAt: "2026-12-14",
+    description: [
+      "家の横の通路に置かれていた、東芝（TOSHIBA）の電気温水器を取り替えました。本体の表示は「ステンレスホット」です。新しい機器は三菱電機のエコキュートで、貯湯ユニットは SRT-NT377（タンク容量 370L）です。銘板の表示は2026年製です。",
+      "電気温水器は、タンクの中のヒーターでお湯を沸かす機器です。エコキュートは、お湯をためる貯湯ユニットと、外の空気の熱でお湯を沸かすヒートポンプユニットに分かれています。新しい貯湯ユニットは同じ通路に置き、その手前にヒートポンプユニットを置きました。",
+      "古い電気温水器を外したあと、新しい貯湯ユニットの下の接続口に配管をつなぎ、保温材で覆っています。電気は、貯湯ユニットの中の漏電遮断器につないでいます。",
+      "浴室のリモコンも、東芝のものから三菱電機のものに替えました。",
+    ],
+    before: { maker: "東芝（TOSHIBA）", note: "電気温水器（本体の表示は「ステンレスホット」）" },
+    after: { maker: "三菱電機", brand: "mitsubishi", model: "SRT-NT377（貯湯ユニット）", note: "タンク容量 370L・2026年製" },
+    checkpoints: [
+      "貯湯ユニットの銘板で、形名 SRT-NT377・タンク容量 370L・2026年製を確かめています。",
+      "電気温水器にはヒートポンプユニットが無いので、ヒートポンプユニットは、貯湯ユニットの手前の通路に新しく置いています（交換したあとの写真）。",
+    ],
+    photos: [
+      {
+        image: "works/ecocute-mitsubishi-srt-nt377/before-heater",
+        alt: "交換する前の電気温水器。家の横の通路に、TOSHIBA と「ステンレスホット」の表示がある縦長のタンクが置かれている",
+        phase: "before",
+        caption: "東芝の電気温水器",
+        pair: "家の横の機器",
+      },
+      {
+        image: "works/ecocute-mitsubishi-srt-nt377/after-system",
+        alt: "交換したあとの三菱電機のエコキュート。通路の奥に貯湯ユニット、手前にヒートポンプユニットが置かれている",
+        phase: "after",
+        caption: "三菱電機の貯湯ユニット SRT-NT377 と、ヒートポンプユニット",
+        pair: "家の横の機器",
+      },
+      {
+        image: "works/ecocute-mitsubishi-srt-nt377/before-remote",
+        alt: "交換する前の、東芝の浴室のリモコン",
+        phase: "before",
+        caption: "東芝の浴室のリモコン",
+        pair: "浴室のリモコン",
+      },
+      {
+        image: "works/ecocute-mitsubishi-srt-nt377/after-remote",
+        alt: "交換したあとの、三菱電機の浴室のリモコン",
+        phase: "after",
+        caption: "三菱電機の浴室のリモコン",
+        pair: "浴室のリモコン",
+      },
+      {
+        image: "works/ecocute-mitsubishi-srt-nt377/process-removed",
+        alt: "古い電気温水器を外したあとの、外壁ぎわのコンクリートの台",
+        phase: "process",
+        caption: "古い電気温水器を外したところ",
+      },
+      {
+        image: "works/ecocute-mitsubishi-srt-nt377/process-piping",
+        alt: "新しい貯湯ユニットの下。保温材を巻いた配管が、接続口につながっている",
+        phase: "process",
+        caption: "新しい貯湯ユニットの下で、配管をつないだところ",
+      },
+      {
+        image: "works/ecocute-mitsubishi-srt-nt377/process-wiring",
+        alt: "貯湯ユニットの前のカバーを外した中。漏電遮断器と端子台に電線がつながっている",
+        phase: "process",
+        caption: "貯湯ユニットの中の、電気の接続（漏電遮断器・端子台）",
+      },
+      {
+        image: "works/ecocute-mitsubishi-srt-nt377/after-heatpump",
+        alt: "交換したあとの三菱電機のヒートポンプユニット。外壁ぎわの地面に、脚を付けて置かれている",
+        phase: "after",
+        caption: "三菱電機のヒートポンプユニット",
+      },
+      {
+        image: "works/ecocute-mitsubishi-srt-nt377/after-label",
+        alt: "貯湯ユニットの銘板。形名 SRT-NT377、タンク容量 370L、製造年 2026年と書かれている",
+        phase: "after",
+        caption: "貯湯ユニットの銘板（形名 SRT-NT377・タンク容量 370L）",
+      },
+    ],
+    cover: { image: "works/ecocute-mitsubishi-srt-nt377/cover", alt: "外壁ぎわに置いた、三菱電機のヒートポンプユニット" },
+    related: [
+      { href: "/ecocute", label: "横浜市のエコキュート交換", note: "置き場所・基礎・電源の条件と、容量の選び方" },
+      { href: "/subsidy/ecocute", label: "エコキュートの補助金", note: "電気温水器を外すときの撤去加算も" },
+      { href: "/products/mitsubishi", label: "三菱電機のエコキュート", note: "型番・容量・補助金の対象かどうか" },
+    ],
+  },
+  {
+    // アルバム「R8.12.10 新築ユコア」。3つの機器の型番は、12・13・14 の銘板で読める（製造番号・二次元コード・バーコードは切り出す範囲の外）。
+    // ガス熱源機の製品名は GT-C2472PAW-1 で、data/products の構成例（GT-C2472AW-1 BL）と一字違うので、productId は付けない。
+    // 03 の左に写る、別の壁掛けの給湯器（リンナイ）は、この工事の機器か分からないので、写真から外し、本文にも書かない
+    slug: "hybrid-noritz-sh-q1401",
+    title: "新築の住まいに、ノーリツのハイブリッド給湯器を取り付け",
+    keyword: "ハイブリッド給湯器 取り付け 事例",
+    kind: "ハイブリッド給湯器の新規取り付け",
+    group: "hybrid",
+    summary:
+      "新築の住まいに、ノーリツのハイブリッド給湯機（貯湯ユニット SH-Q1401・ヒートポンプユニット HP-2233・ガス熱源機 GT-C2472PAW-1）を取り付けました。取り付ける前の壁、取り付けたあとの機器・リモコン・銘板の写真です。",
+    period: "2026年12月",
+    postedAt: "2026-12-14",
+    description: [
+      "新築の住まいに、ノーリツのハイブリッド給湯機を取り付けました。お湯をためる貯湯ユニット SH-Q1401（貯湯量 145L）と、外の空気の熱でお湯を沸かすヒートポンプユニット HP-2233、ガスでお湯を沸かすガス熱源機 GT-C2472PAW-1 の3つを組み合わせた機器です。",
+      "取り付ける前の外壁ぎわには、壁から出た配管と、コンクリートの台がありました。",
+      "ガス熱源機は外壁に掛け、その下にヒートポンプユニットを、横に貯湯ユニットを置いています。貯湯ユニットの下では、保温材を巻いた配管を接続口につないでいます。",
+      "浴室の壁に出ていたリモコンの線には、浴室のリモコンをつなぎました。台所にも、ノーリツのリモコンを取り付けています。",
+    ],
+    after: {
+      maker: "ノーリツ",
+      brand: "noritz",
+      model: "SH-Q1401（貯湯ユニット）・HP-2233（ヒートポンプユニット）・GT-C2472PAW-1（ガス熱源機）",
+      note: "貯湯量 145L・ガス熱源機は都市ガス用（13A）・2026年製",
+    },
+    checkpoints: [
+      "3つの機器の銘板で、型番を確かめています。ガス熱源機の銘板の表示は、都市ガス用（13A）・2026年製です。",
+      "ヒートポンプユニットの銘板には、冷媒が R290 と書かれています。",
+    ],
+    photos: [
+      {
+        image: "works/hybrid-noritz-sh-q1401/before-place",
+        alt: "取り付ける前の外壁ぎわ。壁から青・ピンク・白の管が出ていて、手前にコンクリートの台がある",
+        phase: "before",
+        caption: "取り付ける前の外壁ぎわ（壁から出た配管とコンクリートの台）",
+        pair: "外壁ぎわ",
+      },
+      {
+        image: "works/hybrid-noritz-sh-q1401/after-units",
+        alt: "取り付けたあとのハイブリッド給湯機。外壁にガス熱源機が掛かり、その下にヒートポンプユニット、右に貯湯ユニットが置かれている",
+        phase: "after",
+        caption: "ガス熱源機・ヒートポンプユニット・貯湯ユニット（ノーリツ）",
+        pair: "外壁ぎわ",
+      },
+      {
+        image: "works/hybrid-noritz-sh-q1401/before-bath",
+        alt: "リモコンを付ける前の浴室の壁。リモコンの線が、ピンクのテープで壁に留めてある",
+        phase: "before",
+        caption: "リモコンを付ける前の浴室の壁",
+        pair: "浴室のリモコン",
+      },
+      {
+        image: "works/hybrid-noritz-sh-q1401/after-bath",
+        alt: "浴室の壁に取り付けた、ノーリツの浴室のリモコン",
+        phase: "after",
+        caption: "ノーリツの浴室のリモコン",
+        pair: "浴室のリモコン",
+      },
+      {
+        image: "works/hybrid-noritz-sh-q1401/after-tank",
+        alt: "コンクリートの台の上に置いた、ノーリツの貯湯ユニット",
+        phase: "after",
+        caption: "貯湯ユニット SH-Q1401（貯湯量 145L）",
+      },
+      {
+        image: "works/hybrid-noritz-sh-q1401/process-piping",
+        alt: "貯湯ユニットの下のカバーを外した中。保温材を巻いた配管と金属の管が、接続口につながっている",
+        phase: "process",
+        caption: "貯湯ユニットの下の配管の接続",
+      },
+      {
+        image: "works/hybrid-noritz-sh-q1401/after-kitchen-remote",
+        alt: "台所の壁に取り付けた、ノーリツのリモコン",
+        phase: "after",
+        caption: "台所のリモコン（ノーリツ）",
+      },
+      {
+        image: "works/hybrid-noritz-sh-q1401/after-label-tank",
+        alt: "貯湯ユニットの銘板。ハイブリッド給湯機用貯湯ユニット SH-Q1401、貯湯量 145L と書かれている",
+        phase: "after",
+        caption: "貯湯ユニットの銘板（SH-Q1401・貯湯量 145L）",
+      },
+      {
+        image: "works/hybrid-noritz-sh-q1401/after-label-gas",
+        alt: "ガス熱源機の銘板。製品名 GT-C2472PAW-1、都市ガス用 13A、26年製と書かれている",
+        phase: "after",
+        caption: "ガス熱源機の銘板（GT-C2472PAW-1・都市ガス用・2026年製）",
+      },
+    ],
+    cover: { image: "works/hybrid-noritz-sh-q1401/cover", alt: "外壁ぎわに取り付けた、ノーリツのハイブリッド給湯機" },
+    related: [
+      { href: "/hybrid", label: "横浜市のハイブリッド給湯器", note: "しくみと、エコキュート・ガス給湯器との違い" },
+      { href: "/subsidy/hybrid", label: "ハイブリッド給湯器の補助金", note: "給湯省エネ2026の額と条件" },
+      { href: "/products/noritz", label: "ノーリツの給湯器", note: "型番・仕様・補助金の対象かどうか" },
+    ],
+  },
   {
     // アルバム「R8.11.27エコキュート工事」。ベランダの仕切り板に「非常の際には、ここを破って隣戸へ避難出来ます。」の表示がある（集合住宅）ので、housing をマンションにした
     slug: "ecocute-panasonic-he-c30nq",

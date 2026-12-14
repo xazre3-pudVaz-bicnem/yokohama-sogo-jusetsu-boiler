@@ -219,6 +219,56 @@
     "width": 1200,
     "height": 900
   },
+  "works/ecocute-mitsubishi-srt-nt377/after-heatpump": {
+    "src": "/images/works/ecocute-mitsubishi-srt-nt377/after-heatpump.webp",
+    "width": 1080,
+    "height": 1000
+  },
+  "works/ecocute-mitsubishi-srt-nt377/after-label": {
+    "src": "/images/works/ecocute-mitsubishi-srt-nt377/after-label.webp",
+    "width": 660,
+    "height": 685
+  },
+  "works/ecocute-mitsubishi-srt-nt377/after-remote": {
+    "src": "/images/works/ecocute-mitsubishi-srt-nt377/after-remote.webp",
+    "width": 620,
+    "height": 600
+  },
+  "works/ecocute-mitsubishi-srt-nt377/after-system": {
+    "src": "/images/works/ecocute-mitsubishi-srt-nt377/after-system.webp",
+    "width": 576,
+    "height": 1200
+  },
+  "works/ecocute-mitsubishi-srt-nt377/before-heater": {
+    "src": "/images/works/ecocute-mitsubishi-srt-nt377/before-heater.webp",
+    "width": 470,
+    "height": 880
+  },
+  "works/ecocute-mitsubishi-srt-nt377/before-remote": {
+    "src": "/images/works/ecocute-mitsubishi-srt-nt377/before-remote.webp",
+    "width": 400,
+    "height": 740
+  },
+  "works/ecocute-mitsubishi-srt-nt377/cover": {
+    "src": "/images/works/ecocute-mitsubishi-srt-nt377/cover.webp",
+    "width": 1080,
+    "height": 810
+  },
+  "works/ecocute-mitsubishi-srt-nt377/process-piping": {
+    "src": "/images/works/ecocute-mitsubishi-srt-nt377/process-piping.webp",
+    "width": 1200,
+    "height": 949
+  },
+  "works/ecocute-mitsubishi-srt-nt377/process-removed": {
+    "src": "/images/works/ecocute-mitsubishi-srt-nt377/process-removed.webp",
+    "width": 480,
+    "height": 520
+  },
+  "works/ecocute-mitsubishi-srt-nt377/process-wiring": {
+    "src": "/images/works/ecocute-mitsubishi-srt-nt377/process-wiring.webp",
+    "width": 900,
+    "height": 1200
+  },
   "works/ecocute-panasonic-he-c30nq/after-label": {
     "src": "/images/works/ecocute-panasonic-he-c30nq/after-label.webp",
     "width": 571,
@@ -258,6 +308,31 @@
     "src": "/images/works/ecocute-panasonic-he-c30nq/process-removed.webp",
     "width": 968,
     "height": 726
+  },
+  "works/ecocute-two-units-panasonic/after-heatpumps": {
+    "src": "/images/works/ecocute-two-units-panasonic/after-heatpumps.webp",
+    "width": 700,
+    "height": 1057
+  },
+  "works/ecocute-two-units-panasonic/after-tanks": {
+    "src": "/images/works/ecocute-two-units-panasonic/after-tanks.webp",
+    "width": 830,
+    "height": 1200
+  },
+  "works/ecocute-two-units-panasonic/before-tanks": {
+    "src": "/images/works/ecocute-two-units-panasonic/before-tanks.webp",
+    "width": 741,
+    "height": 1200
+  },
+  "works/ecocute-two-units-panasonic/cover": {
+    "src": "/images/works/ecocute-two-units-panasonic/cover.webp",
+    "width": 800,
+    "height": 600
+  },
+  "works/ecocute-two-units-panasonic/process-piping": {
+    "src": "/images/works/ecocute-two-units-panasonic/process-piping.webp",
+    "width": 1200,
+    "height": 851
   },
   "works/gas-water-heater-rinnai-ruf-245saw/after-label": {
     "src": "/images/works/gas-water-heater-rinnai-ruf-245saw/after-label.webp",
@@ -333,6 +408,56 @@
     "src": "/images/works/gas-water-heater-rinnai-rux-a1015w/cover.webp",
     "width": 960,
     "height": 720
+  },
+  "works/hybrid-noritz-sh-q1401/after-bath": {
+    "src": "/images/works/hybrid-noritz-sh-q1401/after-bath.webp",
+    "width": 760,
+    "height": 570
+  },
+  "works/hybrid-noritz-sh-q1401/after-kitchen-remote": {
+    "src": "/images/works/hybrid-noritz-sh-q1401/after-kitchen-remote.webp",
+    "width": 500,
+    "height": 500
+  },
+  "works/hybrid-noritz-sh-q1401/after-label-gas": {
+    "src": "/images/works/hybrid-noritz-sh-q1401/after-label-gas.webp",
+    "width": 880,
+    "height": 355
+  },
+  "works/hybrid-noritz-sh-q1401/after-label-tank": {
+    "src": "/images/works/hybrid-noritz-sh-q1401/after-label-tank.webp",
+    "width": 335,
+    "height": 228
+  },
+  "works/hybrid-noritz-sh-q1401/after-tank": {
+    "src": "/images/works/hybrid-noritz-sh-q1401/after-tank.webp",
+    "width": 340,
+    "height": 1150
+  },
+  "works/hybrid-noritz-sh-q1401/after-units": {
+    "src": "/images/works/hybrid-noritz-sh-q1401/after-units.webp",
+    "width": 660,
+    "height": 1200
+  },
+  "works/hybrid-noritz-sh-q1401/before-bath": {
+    "src": "/images/works/hybrid-noritz-sh-q1401/before-bath.webp",
+    "width": 760,
+    "height": 640
+  },
+  "works/hybrid-noritz-sh-q1401/before-place": {
+    "src": "/images/works/hybrid-noritz-sh-q1401/before-place.webp",
+    "width": 600,
+    "height": 800
+  },
+  "works/hybrid-noritz-sh-q1401/cover": {
+    "src": "/images/works/hybrid-noritz-sh-q1401/cover.webp",
+    "width": 840,
+    "height": 630
+  },
+  "works/hybrid-noritz-sh-q1401/process-piping": {
+    "src": "/images/works/hybrid-noritz-sh-q1401/process-piping.webp",
+    "width": 1108,
+    "height": 900
   },
   "works/tes-heat-source-noritz/after-remote-bath": {
     "src": "/images/works/tes-heat-source-noritz/after-remote-bath.webp",

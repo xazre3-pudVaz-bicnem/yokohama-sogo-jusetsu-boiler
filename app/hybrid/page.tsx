@@ -10,8 +10,10 @@ import { FieldNote } from "@/components/ui/FieldNote";
 import { Icon } from "@/components/ui/Icon";
 import { PageHero } from "@/components/ui/PageHero";
 import { SectionHeading, SectionSplit } from "@/components/ui/SectionHeading";
+import { WorksSection } from "@/components/works/WorkCard";
 import type { BrandId, Product } from "@/data/products/types";
 import { kyutouShoene2026 as k, yokohamaYgrep2026 as y } from "@/data/subsidy/programs";
+import { worksOfGroup } from "@/data/works";
 import { getBrand, productPath, productsByCategory, toCard } from "@/lib/products";
 import { reveal } from "@/lib/reveal";
 import { itemListSchema, serviceSchema } from "@/lib/schema";
@@ -545,6 +547,13 @@ export default function HybridPage() {
           </p>
         </div>
       </section>
+
+      <WorksSection
+        id="works"
+        title="ハイブリッド給湯器の施工事例"
+        lead="当社が工事をした現場の写真で、取り付けたあとの貯湯ユニット・ヒートポンプ・ガス熱源機と、銘板で確かめた型番を載せています。"
+        works={worksOfGroup("hybrid")}
+      />
 
       <PageFooterBlocks
         id="hybrid"

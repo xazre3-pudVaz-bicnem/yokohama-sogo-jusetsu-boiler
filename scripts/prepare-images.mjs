@@ -101,7 +101,9 @@ if (fs.existsSync(HERO.source)) {
  *   masks：ぼかす範囲（[左, 上, 幅, 高さ]。元の写真の座標）。機器の全体を写した写真で、切り出すと機器が欠けてしまうときに、
  *   銘板の二次元コード・製造番号の行・下のバーコードを、切り出す前にぼかす（2026-12-07。拡大すると読めたため）
  */
-const WORK_SOURCE = path.join(ROOT, "assets", "line", "2026-12-07");
+// 元の写真は assets/line/<受け取った日>/<アルバム>/NN.jpg。from を書かない写真は、2026-12-07 に受け取ったもの
+const WORK_ROOT = path.join(ROOT, "assets", "line");
+const WORK_DEFAULT_FROM = "2026-12-07";
 const WORK_MAX_SIDE = 1200;
 
 /** ぼかし：いったん 1/14 に縮めてから戻す（字と二次元コードの形が残らない） */
@@ -118,8 +120,42 @@ const MASK_RUX_02 = [[456, 746, 18, 22], [458, 796, 34, 12], [466, 915, 30, 14]]
 const MASK_RUX_03 = [[248, 668, 36, 34], [278, 751, 56, 15], [256, 940, 66, 18]];
 const MASK_RUF_05 = [[570, 723, 28, 40], [572, 802, 60, 22], [594, 1027, 34, 18]];
 const MASK_TES_05 = [[471, 603, 26, 31], [384, 610, 66, 20]];
+// 2026-12-11 の貯湯ユニットの銘板（13）の製造番号の値（バーコードと二次元コードは、切り出す範囲の外）
+const MASK_SRT_13 = [[645, 751, 145, 40]];
 
 const WORK_PHOTOS = [
+  // ---- 2026-12-14 に受け取ったアルバム（from: "2026-12-14"）----
+  // 2026-12-12 エコキュート2台同時取替（ナショナル → パナソニック）。01 だけが昼の交換前、02〜08 は夜の交換後。
+  // 02 の右の柵の向こうの車のナンバー、05 の上の建物の窓、03・04（建物の外廊下）を外す
+  { key: "ecocute-two-units-panasonic/before-tanks", from: "2026-12-14", album: "2026-12-12-ecocute-two-units", n: "01", region: [100, 80, 840, 1360] },
+  { key: "ecocute-two-units-panasonic/after-tanks", from: "2026-12-14", album: "2026-12-12-ecocute-two-units", n: "02", region: [0, 150, 830, 1200] },
+  { key: "ecocute-two-units-panasonic/after-heatpumps", from: "2026-12-14", album: "2026-12-12-ecocute-two-units", n: "05", region: [240, 420, 700, 1057] },
+  { key: "ecocute-two-units-panasonic/process-piping", from: "2026-12-14", album: "2026-12-12-ecocute-two-units", n: "08", region: [0, 60, 1477, 1048] },
+  { key: "ecocute-two-units-panasonic/cover", from: "2026-12-14", album: "2026-12-12-ecocute-two-units", n: "02", region: [0, 300, 800, 600] },
+  // 2026-12-11 電温→エコキュート（東芝の電気温水器 → 三菱電機）。ご近所の家・灯油の容器・工具箱・通路のお客様の物・左下の橙色の物を外す
+  { key: "ecocute-mitsubishi-srt-nt377/before-heater", from: "2026-12-14", album: "2026-12-11-electric-to-ecocute", n: "01", region: [300, 170, 470, 880] },
+  { key: "ecocute-mitsubishi-srt-nt377/after-system", from: "2026-12-14", album: "2026-12-11-electric-to-ecocute", n: "15", region: [45, 130, 600, 1250] },
+  { key: "ecocute-mitsubishi-srt-nt377/before-remote", from: "2026-12-14", album: "2026-12-11-electric-to-ecocute", n: "04", region: [230, 290, 400, 740] },
+  { key: "ecocute-mitsubishi-srt-nt377/after-remote", from: "2026-12-14", album: "2026-12-11-electric-to-ecocute", n: "14", region: [100, 360, 620, 600] },
+  { key: "ecocute-mitsubishi-srt-nt377/process-removed", from: "2026-12-14", album: "2026-12-11-electric-to-ecocute", n: "06", region: [40, 720, 480, 520] },
+  { key: "ecocute-mitsubishi-srt-nt377/process-wiring", from: "2026-12-14", album: "2026-12-11-electric-to-ecocute", n: "11", region: [0, 0, 1108, 1477] },
+  { key: "ecocute-mitsubishi-srt-nt377/process-piping", from: "2026-12-14", album: "2026-12-11-electric-to-ecocute", n: "12", region: [60, 20, 1340, 1060] },
+  { key: "ecocute-mitsubishi-srt-nt377/after-heatpump", from: "2026-12-14", album: "2026-12-11-electric-to-ecocute", n: "17", region: [45, 0, 1080, 1000] },
+  { key: "ecocute-mitsubishi-srt-nt377/after-label", from: "2026-12-14", album: "2026-12-11-electric-to-ecocute", n: "13", region: [360, 140, 660, 685], masks: MASK_SRT_13 },
+  { key: "ecocute-mitsubishi-srt-nt377/cover", from: "2026-12-14", album: "2026-12-11-electric-to-ecocute", n: "17", region: [45, 40, 1080, 810] },
+  // 2026-12-10 新築ユコア（ノーリツのハイブリッド給湯機）。上のご近所の建物・右の物置と土のう・左の別の給湯器（03）・インターホン（09）・
+  // 銘板の製造番号とバーコード・二次元コードを外す。15（配管の図）は写真ではないので使わない
+  { key: "hybrid-noritz-sh-q1401/before-place", from: "2026-12-14", album: "2026-12-10-new-build-yucoa", n: "01", region: [0, 560, 600, 800] },
+  { key: "hybrid-noritz-sh-q1401/after-units", from: "2026-12-14", album: "2026-12-10-new-build-yucoa", n: "04", region: [60, 130, 720, 1310] },
+  { key: "hybrid-noritz-sh-q1401/after-tank", from: "2026-12-14", album: "2026-12-10-new-build-yucoa", n: "05", region: [450, 200, 340, 1150] },
+  { key: "hybrid-noritz-sh-q1401/before-bath", from: "2026-12-14", album: "2026-12-10-new-build-yucoa", n: "02", region: [150, 40, 760, 640] },
+  { key: "hybrid-noritz-sh-q1401/after-bath", from: "2026-12-14", album: "2026-12-10-new-build-yucoa", n: "10", region: [380, 180, 760, 570] },
+  { key: "hybrid-noritz-sh-q1401/after-kitchen-remote", from: "2026-12-14", album: "2026-12-10-new-build-yucoa", n: "09", region: [340, 360, 500, 500] },
+  { key: "hybrid-noritz-sh-q1401/process-piping", from: "2026-12-14", album: "2026-12-10-new-build-yucoa", n: "08", region: [0, 300, 1108, 900] },
+  { key: "hybrid-noritz-sh-q1401/after-label-tank", from: "2026-12-14", album: "2026-12-10-new-build-yucoa", n: "12", region: [325, 775, 335, 228] },
+  { key: "hybrid-noritz-sh-q1401/after-label-gas", from: "2026-12-14", album: "2026-12-10-new-build-yucoa", n: "14", region: [130, 385, 880, 355] },
+  { key: "hybrid-noritz-sh-q1401/cover", from: "2026-12-14", album: "2026-12-10-new-build-yucoa", n: "04", region: [60, 460, 840, 630] },
+  // ---- 2026-12-07 に受け取ったアルバム ----
   // 2026-11-26 エコキュート工事（三菱電機 → ダイキン）。09・10 の手前のごみ箱と奥の家、15 の靴と道具・オレンジの袋、14 の取扱説明の紙、07 の下の冊子を外す
   { key: "ecocute-daikin-txn377afv/before-tank", album: "2026-11-26-ecocute", n: "20", region: [226, 165, 527, 850] },
   { key: "ecocute-daikin-txn377afv/after-tank", album: "2026-11-26-ecocute", n: "10", region: [201, 95, 598, 965] },
@@ -166,10 +202,10 @@ const WORK_PHOTOS = [
   { key: "tes-heat-source-noritz/cover", album: "2026-11-14-tes", n: "05", region: [90, 60, 940, 705], masks: MASK_TES_05 },
 ];
 
-if (fs.existsSync(WORK_SOURCE)) {
+if (fs.existsSync(WORK_ROOT)) {
   console.log("施工事例の写真");
   for (const w of WORK_PHOTOS) {
-    const src = path.join(WORK_SOURCE, w.album, `${w.n}.jpg`);
+    const src = path.join(WORK_ROOT, w.from ?? WORK_DEFAULT_FROM, w.album, `${w.n}.jpg`);
     if (!fs.existsSync(src)) {
       console.log(`  元の写真がありません（飛ばします）：${path.relative(ROOT, src)}`);
       continue;
@@ -187,7 +223,7 @@ if (fs.existsSync(WORK_SOURCE)) {
     await emit(`works/${w.key}`, pipeline, { quality: 80 });
   }
 } else {
-  console.log("元の写真（assets/line/2026-12-07/）が無いので、施工事例の写真の作り直しは飛ばします。");
+  console.log("元の写真（assets/line/）が無いので、施工事例の写真の作り直しは飛ばします。");
 }
 
 /* 画像の一覧（製品写真は商品データに寸法を持つので、ここには入れない） */

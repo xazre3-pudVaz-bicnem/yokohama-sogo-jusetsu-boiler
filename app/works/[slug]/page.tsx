@@ -98,7 +98,7 @@ export default async function WorkPage({ params }: { params: Promise<{ slug: str
         image={w.cover.image}
         imageAlt={w.cover.alt}
         caption={`当社施工（${w.period ?? formatDateJa(w.postedAt)}）。当社が工事をした現場で撮った写真です。`}
-        section={w.group === "ecocute" ? "ecocute" : "gas"}
+        section={w.group}
       >
         <p className="mt-5 text-[0.8125rem] text-ink-mute">
           <time dateTime={w.postedAt}>{formatDateJa(w.postedAt)}</time> 掲載

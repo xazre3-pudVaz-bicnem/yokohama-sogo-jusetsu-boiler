@@ -19,7 +19,7 @@ const PATH = "/works";
 export const metadata: Metadata = buildMetadata({
   title: "給湯器の施工事例｜エコキュート・ガス給湯器の交換と取り付け",
   description:
-    "横浜総合住設が施工した、給湯器の交換と取り付けの記録です。エコキュート・ガスふろ給湯器・TES の熱源機の交換と、ガス給湯器の新規取り付けを、工事の前と後の写真と、銘板で確かめた型番とともに載せています。",
+    "横浜総合住設が施工した、給湯器の交換と取り付けの記録です。エコキュート（電気温水器からの交換も）・ガスふろ給湯器・TES の熱源機の交換と、ガス給湯器・ハイブリッド給湯器の取り付けを、工事の前と後の写真と銘板で確かめた型番で載せています。",
   path: PATH,
   keywords: ["給湯器 施工事例", "エコキュート 交換 施工事例", "ガス給湯器 交換 施工事例"],
   noindex: works.length === 0,
@@ -28,6 +28,7 @@ export const metadata: Metadata = buildMetadata({
 const GROUPS: { id: WorkGroup; title: string; href: string; link: string }[] = [
   { id: "ecocute", title: "エコキュートの施工事例", href: "/ecocute", link: "エコキュートの交換の進め方と機種" },
   { id: "gas", title: "ガス給湯器・TES の熱源機の施工事例", href: "/gas-water-heater", link: "ガス給湯器の交換の進め方と機種" },
+  { id: "hybrid", title: "ハイブリッド給湯器の施工事例", href: "/hybrid", link: "ハイブリッド給湯器のしくみと機種" },
 ];
 
 export default function WorksPage() {
