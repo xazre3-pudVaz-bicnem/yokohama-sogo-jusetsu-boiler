@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useSyncExternalStore } from "react";
+import { useSyncExternalStore, type ReactNode } from "react";
 
 /** 見ていた機種のページの形（lib/contact.ts の PRODUCT_PAGE_PATTERN と同じ） */
 const PAGE = /^\/products\/[a-z0-9-]+\/[a-z0-9-]+$/;
@@ -38,5 +38,20 @@ export function ProductContextNote({ mode = "form" }: { mode?: "form" | "line" }
         )}
       </p>
     </div>
+  );
+}
+
+/**
+ * お見積もりのフォーム（/contact）へのリンク。機種のページから来たときは、その機種（?product=・?page=）を引き継ぐ。
+ * 写真でかんたん見積もりで、いま写真を撮れない方を、写真なしで送れるフォームへ案内するときに使う。
+ */
+export function ContactFormLink({ children, className }: { children: ReactNode; className?: string }) {
+  const search = useSyncExternalStore(noop, () => window.location.search, () => "");
+  const ctx = search ? readProductContext() : { product: "", page: "" };
+  const q = ctx.product ? `?${new URLSearchParams({ product: ctx.product, ...(ctx.page ? { page: ctx.page } : {}) }).toString()}` : "";
+  return (
+    <Link href={`/contact${q}`} className={className}>
+      {children}
+    </Link>
   );
 }

@@ -14,7 +14,9 @@ import { primaryPhone, telHref, lineUrl, receptionHours } from "@/lib/site";
  *
  * 問い合わせの導線は、①ヘッダー ②トップの冒頭 ③商品カード・機種のページ ④このページ末尾の案内 ⑤スマホ下部の固定ボタン。
  * 同じ案内を、本文の途中で何度も繰り返さないこと。
- * data-cta-zone は、スマホ下部の固定ボタンを隠す目印（この案内が見えているときは、固定ボタンを出さない）。
+ * data-cta-zone は、スマホ下部の固定ボタンを隠す目印（この案内のボタンが見えているときは、固定ボタンを出さない）。
+ * 帯の全体ではなく、ボタンの並びに付ける（帯の上の端が見えた時点で隠すと、帯のボタンが画面に入るまでの約1画面のあいだ、
+ * 押せるボタンが無くなるため。2026-12-14 から）。
  *
  * いちばん目立つボタンは「写真を撮ってかんたん見積もり」（黄色・/contact/photo）。項目を入力するフォーム（/contact）は、その下。
  * 写真でかんたん見積もりは、メールの設定前の本番でも「LINE で送るチャット見積もり」として動くので、いつも出す。
@@ -41,7 +43,7 @@ export function CtaBand({
   const mascot = img("ai/mascot-ok");
 
   return (
-    <section aria-labelledby={`${id}-title`} data-cta-zone className="slant slant-red overflow-hidden">
+    <section aria-labelledby={`${id}-title`} className="slant slant-red overflow-hidden">
       <div className="bubbles" aria-hidden="true">
         <span style={{ left: "8%", top: "22%", width: "11rem", height: "11rem", background: "rgb(255 255 255 / 0.07)" }} />
         <span style={{ right: "10%", top: "10%", width: "8rem", height: "8rem", background: "rgb(255 255 255 / 0.08)" }} />
@@ -74,7 +76,7 @@ export function CtaBand({
         </h2>
         <p className="mx-auto mt-5 max-w-[40rem] text-[0.9375rem] leading-[2] text-white/95">{lead}</p>
 
-        <div className="mx-auto mt-7 flex max-w-xl flex-col gap-3">
+        <div data-cta-zone className="mx-auto mt-7 flex max-w-xl flex-col gap-3">
           <Link href={`/contact/photo${q}`} className="btn btn-yellow btn-xl w-full">
             <CategoryIcon kind="camera" className="size-7" />
             写真を撮ってかんたん見積もり

@@ -5,6 +5,22 @@
  *
  * 必須は「お名前」「電話番号」の2つだけ。ほかは、分かる範囲で選んでもらう（選択肢に「分からない」を用意する）。
  */
+
+/** 全角の数字・英字・記号（＋＠．（））を半角にそろえ、いろいろな横棒（ー－−‐―）を「-」にする */
+export function toHalfWidth(s: string): string {
+  return s.replace(/[０-９Ａ-Ｚａ-ｚ＋＠．（）]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0xfee0)).replace(/[ー－−‐―]/g, "-");
+}
+
+/**
+ * 電話番号として受け付けられる形か（市外局番から、数字が10桁以上）。全角の数字・記号は半角にそろえてから見る。
+ * 画面側（写真でかんたん見積もりの段階の確認）とサーバー側（lib/contact.ts）で、同じこの関数を使う
+ * （画面側だけが厳しいと、サーバーなら受け付ける番号で、先へ進めなくなる。2026-12-14 まで「−」や「（）」で起きていた）。
+ */
+export function isTelLike(s: string): boolean {
+  const v = toHalfWidth(s.trim());
+  return /^[0-9+\-\s()]{10,18}$/.test(v) && v.replace(/[^0-9]/g, "").length >= 10;
+}
+
 export const ESTIMATE_FIELDS = [
   "name",
   "tel",

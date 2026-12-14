@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { CtaBand } from "@/components/sections/CtaBand";
 import { Icon } from "@/components/ui/Icon";
 import { brands } from "@/data/brands";
 import { categories } from "@/data/categories";
@@ -73,6 +74,8 @@ export default function NotFound() {
           </div>
         </nav>
       </div>
+      {/* 行き止まりにしない：探していたページが見つからなくても、そのまま見積もりを頼めるように */}
+      <CtaBand id="cta-404" />
     </div>
   );
 }

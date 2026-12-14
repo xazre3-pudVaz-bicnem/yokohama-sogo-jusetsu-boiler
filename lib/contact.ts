@@ -1,16 +1,13 @@
 import { z } from "zod";
-import { estimateOptions, PHOTO_RULES, photoEstimateOptions, type EstimateSelectField, type PhotoEstimateSelectField } from "@/lib/contact-fields";
+import { estimateOptions, isTelLike, PHOTO_RULES, photoEstimateOptions, toHalfWidth, type EstimateSelectField, type PhotoEstimateSelectField } from "@/lib/contact-fields";
 
 /**
  * お見積もりフォームの入力値の検査（サーバー側）。
  * 必須は お名前・電話番号 の2つ。ほかは任意（選択式の項目は、用意した選択肢か空だけを受け付ける）。
  * 項目名と表示名は lib/contact-fields.ts にある。
+ * 全角を半角にそろえる toHalfWidth と、電話番号の形の確認 isTelLike は、画面側と同じものを使う（lib/contact-fields.ts）。
  */
-
-/** 全角の数字・記号を半角にそろえる */
-export function toHalfWidth(s: string): string {
-  return s.replace(/[０-９Ａ-Ｚａ-ｚ＋＠．]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0xfee0)).replace(/[ー－−‐―]/g, "-");
-}
+export { toHalfWidth };
 
 /** 選択式の項目：空か、選択肢のどれか */
 const choice = (field: EstimateSelectField) =>
@@ -32,7 +29,7 @@ export const estimateSchema = z.object({
     .trim()
     .min(1, "電話番号を入力してください。")
     .transform(toHalfWidth)
-    .refine((v) => /^[0-9+\-\s()]{10,18}$/.test(v) && v.replace(/[^0-9]/g, "").length >= 10, "電話番号を、市外局番から入力してください（例：045-000-0000）。"),
+    .refine((v) => isTelLike(v), "電話番号を、市外局番から入力してください（例：045-000-0000）。"),
   email: z
     .string()
     .trim()

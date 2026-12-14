@@ -2,16 +2,19 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { LineIcon } from "@/components/ui/LineIcon";
 
 /**
  * スマホ下部の固定ボタン（電話・LINE・無料見積もり）。1024px 未満でだけ表示する。
  * 「無料見積もり」は、写真でかんたん見積もり（/contact/photo）へ（スマホなら、その場で給湯器を撮って送れる）。
+ * 機種のページでは、代わりに赤の「この商品で見積もり」（機種を引き継ぐフォーム）を出す。行き先は、ページの見積もりの枠の data-quote-href。
  * - LINE の設定があるときは3つ並べる。幅 360px でも1行に収まるよう、文字を短くする（読み上げ用の名前は aria-label に書く）。
- * - 冒頭に問い合わせのボタンがあるページ（[data-hero-cta]）では、そのボタンが画面から外れたら出す。
- *   ないページでは、少しスクロールしたら出す（同じボタンが、画面に二重に並ばないように）。
- * - ページ末尾の問い合わせ案内（data-cta-zone）が見えているときは隠す（同じ案内が二重に並ばないように）。
+ * - 問い合わせのボタンがページの上の方にあるページ（[data-hero-cta]：トップの冒頭の黄色のボタン・機種のページの見積もりの枠）では、
+ *   そのボタンが画面に見えているあいだだけ隠す（同じボタンが、画面に二重に並ばないように）。見えていなければ、開いてすぐでも出す
+ *   （2026-12-14 まで、トップでは冒頭のまとまり全体が画面の上に抜けるまで出さなかったため、スマホの最初の画面に見積もりのボタンが無かった）。
+ *   ないページでは、少しスクロールしたら出す。
+ * - ページ末尾の問い合わせ案内のボタンの並び（data-cta-zone）が見えているときは隠す（同じ案内が二重に並ばないように）。
  * - お問い合わせページでは出さない（フォームの送信ボタンと重なるため）。
  * 表示の切り替えは data 属性で行い、React の再描画を起こさない。
  */
@@ -19,6 +22,15 @@ export function MobileCtaBar({ phone, telHref, line }: { phone: string; telHref:
   const pathname = usePathname();
   const ref = useRef<HTMLElement>(null);
   const hidden = pathname.startsWith("/contact");
+  // 機種のページの「この商品で見積もり」の行き先。読んだページの URL と組にして持つ（ページを移った直後に、前の機種を使わない）
+  const [quote, setQuote] = useState({ path: "", href: "" });
+  const quoteHref = quote.path === pathname ? quote.href : "";
+
+  useEffect(() => {
+    // 新しいページが描かれたあとに、その見積もりの枠を読む
+    const id = window.setTimeout(() => setQuote({ path: pathname, href: document.querySelector<HTMLElement>("[data-quote-href]")?.dataset.quoteHref ?? "" }), 0);
+    return () => window.clearTimeout(id);
+  }, [pathname]);
 
   useEffect(() => {
     const el = ref.current;
@@ -29,8 +41,13 @@ export function MobileCtaBar({ phone, telHref, line }: { phone: string; telHref:
       const zone = document.querySelector<HTMLElement>("[data-cta-zone]");
       const inZone = zone ? zone.getBoundingClientRect().top < window.innerHeight - 64 : false;
       const hero = document.querySelector<HTMLElement>("[data-hero-cta]");
-      const pastHero = hero ? hero.getBoundingClientRect().bottom < 0 : window.scrollY > 160;
-      const show = pastHero && !inZone;
+      let heroOff = window.scrollY > 160;
+      if (hero) {
+        // 上はヘッダー（64px）の下に隠れたとき、下はこの固定ボタンの高さ（64px）にかかるとき、見えていないとみなす
+        const r = hero.getBoundingClientRect();
+        heroOff = r.bottom < 64 || r.top > window.innerHeight - 64;
+      }
+      const show = heroOff && !inZone;
       el.dataset.show = show ? "1" : "0";
       el.inert = !show;
     };
@@ -41,7 +58,12 @@ export function MobileCtaBar({ phone, telHref, line }: { phone: string; telHref:
     };
     update();
     window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
+    // スマホのブラウザは、スクロールでアドレスバーが出入りして、画面の高さが変わる
+    window.addEventListener("resize", onScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+    };
   }, [pathname]);
 
   if (hidden) return null;
@@ -69,13 +91,22 @@ export function MobileCtaBar({ phone, telHref, line }: { phone: string; telHref:
             <span className="whitespace-nowrap">LINE</span>
           </a>
         )}
-        <Link href="/contact/photo" className={`btn btn-yellow btn-sm min-h-12 min-w-0 !gap-1 !px-2 ${line ? "flex-[1.3]" : "flex-1"}`} aria-label="写真を送ってかんたん無料見積もり">
-          {/* 文字を大きくしている人の画面では、区切りで2行に折り返す（画面の外にはみ出さないように） */}
-          <span>
-            <span className="ib">写真で</span>
-            <span className="ib">見積もり</span>
-          </span>
-        </Link>
+        {quoteHref ? (
+          <Link href={quoteHref} className={`btn btn-cta btn-sm min-h-12 min-w-0 !gap-1 !px-2 ${line ? "flex-[1.3]" : "flex-1"}`} aria-label="この商品で見積もりを依頼する">
+            <span>
+              <span className="ib">この商品で</span>
+              <span className="ib">見積もり</span>
+            </span>
+          </Link>
+        ) : (
+          <Link href="/contact/photo" className={`btn btn-yellow btn-sm min-h-12 min-w-0 !gap-1 !px-2 ${line ? "flex-[1.3]" : "flex-1"}`} aria-label="写真を送ってかんたん無料見積もり">
+            {/* 文字を大きくしている人の画面では、区切りで2行に折り返す（画面の外にはみ出さないように） */}
+            <span>
+              <span className="ib">写真で</span>
+              <span className="ib">見積もり</span>
+            </span>
+          </Link>
+        )}
       </div>
     </aside>
   );

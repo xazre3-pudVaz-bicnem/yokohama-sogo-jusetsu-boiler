@@ -5,6 +5,7 @@ import { startTransition, useActionState, useEffect, useRef, useState, type Form
 import { submitEstimate } from "@/app/contact/actions";
 import { newToken, shrinkPhoto } from "@/components/contact/photo-utils";
 import { ProductContextNote, readProductContext } from "@/components/contact/ProductContext";
+import { Icon } from "@/components/ui/Icon";
 import { estimateLabels, estimateOptions, initialEstimateState, PHOTO_RULES, type EstimateField, type EstimateSelectField } from "@/lib/contact-fields";
 
 /**
@@ -18,8 +19,14 @@ import { estimateLabels, estimateOptions, initialEstimateState, PHOTO_RULES, typ
  * - React 19 は、フォームの action が終わると入力欄を空に戻す。検査に落ちたときに入力が消えないよう、
  *   サーバーから返ってきた値を defaultValue に入れ、送信のたびに key を変えてフォームを作り直す。
  * - 機種のページから来たとき（?product=…&page=…）は、「気になっている機種」と、見ていたページ（メールに載る）を埋めておく。
+ * - 2／3（いまの給湯器）と 3／3（ご希望）は任意なので、たたんでおく（お名前と電話番号だけで送れることが、ひと目で分かるように。
+ *   2026-12-14 から。スマホで送信のボタンが約4画面下にあった）。たたんだ中の入力も、そのまま送られる。
+ *   入力の誤りがあるとき・入力し直しの値があるとき・写真を選んだときは、開いておく。
  */
 type Picked = { id: string; name: string; blob: Blob; url: string };
+
+/** たたんでおく項目（2／3・3／3）。気になっている機種は、機種のページから来ると自動で入るので、開いておく理由にしない */
+const DETAIL_FIELDS: EstimateField[] = ["currentMaker", "currentModel", "currentInstall", "currentGou", "reason", "desiredType", "desiredProduct", "timing", "subsidy", "message"];
 
 export function EstimateForm({ note, preview = false, lineUrl }: { note: string; preview?: boolean; lineUrl: string }) {
   const [state, action, pending] = useActionState(submitEstimate, initialEstimateState);
@@ -34,6 +41,7 @@ export function EstimateForm({ note, preview = false, lineUrl }: { note: string;
   const urlsRef = useRef(new Set<string>());
   const v = state.values ?? {};
   const err = state.errors ?? {};
+  const detailsOpen = photos.length > 0 || Boolean(err.photos) || DETAIL_FIELDS.some((k) => Boolean(err[k]) || (k !== "desiredProduct" && Boolean(v[k])));
 
   // 機種のページから来たとき：その機種を「気になっている機種」に入れる
   useEffect(() => {
@@ -230,84 +238,100 @@ export function EstimateForm({ note, preview = false, lineUrl }: { note: string;
           {chips("housing")}
         </div>
 
-        {/* 2. いまの給湯器 */}
-        <div className="space-y-6">
-          {group("2／3", "いまお使いの給湯器", "分かる範囲でかまいません。型番が分かると、合う機種をすぐにお調べできます。")}
-          <div className="grid gap-6 sm:grid-cols-2">
-            {select("currentMaker")}
-            <div>
-              {label("currentModel", false, "本体のシールに書いてあります")}
-              <input type="text" autoComplete="off" autoCapitalize="characters" placeholder="例：RUF-A2405SAW" {...field("currentModel")} />
-              {errorOf("currentModel")}
-            </div>
-            {select("currentInstall")}
-            {select("currentGou")}
-          </div>
-          {select("reason")}
+        {/* 2・3 は任意。たたんでおく（上のコメント） */}
+        <details open={detailsOpen} className="group">
+          <summary className="flex items-center justify-between gap-4 rounded-2xl border-2 border-silver-300 bg-paper-2 px-5 py-4 transition-colors hover:border-brand-300">
+            <span className="min-w-0">
+              <span className="block font-heading text-[1rem] font-black text-navy-900">いまの給湯器・ご希望も伝える（任意）</span>
+              <span className="mt-1 block text-[0.8125rem] leading-[1.8] text-ink-mute">型番・写真・ご希望の機種や時期など。分かる範囲で入力できます。</span>
+            </span>
+            <Icon name="chevronDown" className="size-5 shrink-0 text-navy-900 transition-transform group-open:rotate-180" />
+          </summary>
+          <div className="mt-10 space-y-12">
+            {/* 2. いまの給湯器 */}
+            <div className="space-y-6">
+              {group("2／3", "いまお使いの給湯器", "分かる範囲でかまいません。型番が分かると、合う機種をすぐにお調べできます。")}
+              <div className="grid gap-6 sm:grid-cols-2">
+                {select("currentMaker")}
+                <div>
+                  {label("currentModel", false, "本体のシールに書いてあります")}
+                  <input type="text" autoComplete="off" autoCapitalize="characters" placeholder="例：RUF-A2405SAW" {...field("currentModel")} />
+                  {errorOf("currentModel")}
+                </div>
+                {select("currentInstall")}
+                {select("currentGou")}
+              </div>
+              {select("reason")}
 
-          {/* 写真 */}
-          <div>
-            <p className="text-[0.9375rem] font-bold text-ink">
-              写真<span className="ml-2 text-xs font-normal text-ink-mute">型番のシール・本体の全体・リモコン（{PHOTO_RULES.maxFiles}枚まで）</span>
-            </p>
-            <div className="mt-2 rounded-2xl border-2 border-dashed border-silver-300 bg-paper-2 px-4 py-4">
-              <label className="btn btn-outline btn-sm cursor-pointer">
-                {busy ? "写真を読み込んでいます…" : "写真を選ぶ"}
-                {/* name を付けない：写真は、縮めたものを onSubmit で付けて送る（縮める前の写真が、そのまま送られないように） */}
-                <input type="file" accept={PHOTO_RULES.accept} multiple className="sr-only" disabled={busy || photos.length >= PHOTO_RULES.maxFiles} onChange={(e) => { void pick(e.target.files); e.target.value = ""; }} />
-              </label>
-              <p className="mt-2.5 text-[0.8125rem] leading-[1.8] text-ink-mute">
-                写真は、送る前に自動で小さくします。うまく送れないときは、{lineUrl ? (
-                  <a href={lineUrl} target="_blank" rel="noopener noreferrer" className="text-link" data-cv="line">
-                    LINE
-                  </a>
-                ) : (
-                  "LINE"
-                )}
-                でもお送りいただけます。
-              </p>
-              {photos.length > 0 && (
-                <ul className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
-                  {photos.map((p, i) => (
-                    <li key={p.id} className="relative overflow-hidden rounded-xl border border-silver-200 bg-white">
-                      {/* 送る前の確認用の小さな表示（その場で作った画像なので、next/image は使わない） */}
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img src={p.url} alt={`選んだ写真 ${i + 1}`} className="aspect-square w-full object-cover" />
-                      <button type="button" onClick={() => remove(p.id)} className="absolute right-1 top-1 grid size-9 place-items-center rounded-full bg-navy-950/80 text-lg leading-none text-white" aria-label={`写真 ${i + 1} を外す`}>
-                        ×
-                      </button>
-                      <p className="num px-2 py-1 text-[0.6875rem] text-ink-mute">{Math.round(p.blob.size / 1024)} KB</p>
-                    </li>
-                  ))}
-                </ul>
-              )}
+              {/* 写真 */}
+              <div>
+                <p className="text-[0.9375rem] font-bold text-ink">
+                  写真<span className="ml-2 text-xs font-normal text-ink-mute">型番のシール・本体の全体・リモコン（{PHOTO_RULES.maxFiles}枚まで）</span>
+                </p>
+                <div className="mt-2 rounded-2xl border-2 border-dashed border-silver-300 bg-paper-2 px-4 py-4">
+                  <label className="btn btn-outline btn-sm cursor-pointer">
+                    {busy ? "写真を読み込んでいます…" : "写真を選ぶ"}
+                    {/* name を付けない：写真は、縮めたものを onSubmit で付けて送る（縮める前の写真が、そのまま送られないように） */}
+                    <input type="file" accept={PHOTO_RULES.accept} multiple className="sr-only" disabled={busy || photos.length >= PHOTO_RULES.maxFiles} onChange={(e) => { void pick(e.target.files); e.target.value = ""; }} />
+                  </label>
+                  <p className="mt-2.5 text-[0.8125rem] leading-[1.8] text-ink-mute">
+                    写真は、送る前に自動で小さくします。うまく送れないときは、{lineUrl ? (
+                      <a href={lineUrl} target="_blank" rel="noopener noreferrer" className="text-link" data-cv="line">
+                        LINE
+                      </a>
+                    ) : (
+                      "LINE"
+                    )}
+                    でもお送りいただけます。
+                  </p>
+                  {photos.length > 0 && (
+                    <ul className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
+                      {photos.map((p, i) => (
+                        <li key={p.id} className="relative overflow-hidden rounded-xl border border-silver-200 bg-white">
+                          {/* 送る前の確認用の小さな表示（その場で作った画像なので、next/image は使わない） */}
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img src={p.url} alt={`選んだ写真 ${i + 1}`} className="aspect-square w-full object-cover" />
+                          <button type="button" onClick={() => remove(p.id)} className="absolute right-1 top-1 grid size-9 place-items-center rounded-full bg-navy-950/80 text-lg leading-none text-white" aria-label={`写真 ${i + 1} を外す`}>
+                            ×
+                          </button>
+                          <p className="num px-2 py-1 text-[0.6875rem] text-ink-mute">{Math.round(p.blob.size / 1024)} KB</p>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
+                <p role="status" className="mt-1.5 text-sm font-bold text-heat empty:hidden">
+                  {photoError}
+                </p>
+                {errorOf("photos")}
+              </div>
             </div>
-            <p role="status" className="mt-1.5 text-sm font-bold text-heat empty:hidden">
-              {photoError}
-            </p>
-            {errorOf("photos")}
-          </div>
-        </div>
 
-        {/* 3. ご希望 */}
-        <div className="space-y-6">
-          {group("3／3", "ご希望", "まだ決まっていなければ、空欄のままで大丈夫です。")}
-          {chips("desiredType")}
-          <div>
-            {label("desiredProduct", false, "型番やシリーズ名")}
-            <input type="text" autoComplete="off" placeholder="例：ECO ONE、RUF-E2406SAW など" {...field("desiredProduct")} />
-            {errorOf("desiredProduct")}
+            {/* 3. ご希望 */}
+            <div className="space-y-6">
+              {group("3／3", "ご希望", "まだ決まっていなければ、空欄のままで大丈夫です。")}
+              {chips("desiredType")}
+              <div>
+                {label("desiredProduct", false, "型番やシリーズ名")}
+                <input type="text" autoComplete="off" placeholder="例：ECO ONE、RUF-E2406SAW など" {...field("desiredProduct")} />
+                {errorOf("desiredProduct")}
+              </div>
+              {chips("timing")}
+              {chips("subsidy")}
+              <div>
+                {label("message")}
+                <textarea rows={6} placeholder="例：15年使っている給湯器から、お湯がぬるいことがあります。床暖房も使っています。" {...field("message")} className="field mt-2 resize-y" />
+                {errorOf("message")}
+              </div>
+            </div>
           </div>
-          {chips("timing")}
-          {chips("subsidy")}
-          <div>
-            {label("message")}
-            <textarea rows={6} placeholder="例：15年使っている給湯器から、お湯がぬるいことがあります。床暖房も使っています。" {...field("message")} className="field mt-2 resize-y" />
-            {errorOf("message")}
-          </div>
-        </div>
+        </details>
 
         <div>
+          {/* 送る前の不安を減らす一言（このページのよくある質問の答えと同じ内容。新しい約束は書かない） */}
+          <p className="mb-4 rounded-xl bg-cream px-4 py-3 text-[0.875rem] font-bold leading-[1.85] text-ink">
+            お見積もりと現地調査は無料です。金額と内容を見てから、ご依頼いただくかどうかを決めてください。
+          </p>
           <p className="text-[0.8125rem] leading-[1.9] text-ink-mute">
             ご入力いただいた内容と写真は、お見積もりとご連絡のためにのみ使用します。くわしくは
             <Link href="/privacy" className="text-link mx-0.5">

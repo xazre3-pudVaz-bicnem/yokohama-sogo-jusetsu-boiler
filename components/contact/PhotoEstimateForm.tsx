@@ -5,10 +5,11 @@ import { startTransition, useActionState, useEffect, useRef, useState, type Form
 import { readLabelPhoto, submitPhotoEstimate } from "@/app/contact/actions";
 import { BotSay, OptionLabel, QuestionCard, Remaining, type Mascot } from "@/components/contact/ChatBits";
 import { newToken, shrinkPhoto } from "@/components/contact/photo-utils";
-import { ProductContextNote, readProductContext } from "@/components/contact/ProductContext";
+import { ContactFormLink, ProductContextNote, readProductContext } from "@/components/contact/ProductContext";
 import { PhotoSlotFigure } from "@/components/contact/PhotoSlotFigure";
 import {
   initialPhotoEstimateState,
+  isTelLike,
   PHOTO_ESTIMATE_FIELDS,
   PHOTO_ESTIMATE_RULES,
   PHOTO_SLOTS,
@@ -241,7 +242,8 @@ export function PhotoEstimateForm({ note, preview = false, lineUrl, readerEnable
       }
     }
     if (step === 3) {
-      const missing = [!value("name") && "お名前", !/^[0-9０-９+\-－ー\s()]{10,18}$/.test(value("tel")) && "電話番号（市外局番から）", !value("area") && "工事をご希望の場所"].filter(Boolean);
+      // 電話番号は、サーバーと同じ確かめ方（isTelLike）。全角の「−」「（）」などでも先へ進める
+      const missing = [!value("name") && "お名前", !isTelLike(value("tel")) && "電話番号（市外局番から）", !value("area") && "工事をご希望の場所"].filter(Boolean);
       if (missing.length) {
         setStepError(`${missing.join("・")}を入力してください。`);
         return;
@@ -508,6 +510,22 @@ export function PhotoEstimateForm({ note, preview = false, lineUrl, readerEnable
                 型番の調べ方
               </Link>
               にもまとめています。
+            </p>
+            {/* いま写真を撮れない方の行き先（写真が無いと、この段階から先へ進めないため） */}
+            <p className="text-[0.8125rem] leading-[1.8] text-ink-mute">
+              いま写真を撮れないときは、写真なしでも送れる
+              <ContactFormLink className="text-link mx-0.5">お見積もりのフォーム</ContactFormLink>
+              （お名前と電話番号だけで送れます）
+              {phone ? (
+                <>
+                  か、お電話（
+                  <a href={`tel:${phone.replace(/[^0-9+]/g, "")}`} className="text-link" data-cv="tel">
+                    {phone}
+                  </a>
+                  ）
+                </>
+              ) : null}
+              でもご相談いただけます。
             </p>
           </div>
           {step === 1 && nextButton("次へ（型番を確かめる）")}

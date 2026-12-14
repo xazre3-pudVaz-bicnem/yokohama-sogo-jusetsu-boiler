@@ -37,7 +37,8 @@ const TONE: Record<string, { box: string; arrow: string; icon: "gas" | "ecocute"
  * - 種類の入口（ガス給湯器・エコキュート・ハイブリッド）：色の大きなボタンに、メーカーの公式の製品写真を白い窓で載せる。
  *   写真はそれぞれ別の実在の機種で、1つの製品のように合成しない（下にメーカーと型番を書く）。
  * - 左右：スタッフのイラスト（実在の社員ではない）と、キャラクター「ゆげまる」（どちらも Codex で作った絵）。PC だけ。
- * - 入口とボタンの並び（[data-hero-cta]）が画面から外れると、スマホの下部の固定ボタンが出る（MobileCtaBar）。
+ * - 黄色の「写真を送ってかんたん見積もり」（[data-hero-cta]）が画面に見えていないあいだは、スマホの下部の固定ボタンが出る（MobileCtaBar）。
+ *   印は、このボタンだけに付ける（種類の入口は見積もりのボタンではないので、入口が見えていても固定ボタンを出す。2026-12-14 から）。
  */
 export function Hero({ showcase }: { showcase: HeroShowcase[] }) {
   const bg = img("ai/hero-bubbles");
@@ -95,7 +96,7 @@ export function Hero({ showcase }: { showcase: HeroShowcase[] }) {
           <span className="dotted-under">写真でかんたん無料見積もり</span>
         </p>
 
-        <div data-hero-cta>
+        <div>
           <ul className="mx-auto mt-14 grid max-w-[54rem] gap-x-5 gap-y-14 text-left sm:mt-20 sm:grid-cols-3 sm:text-center">
             {showcase.map((s) => {
               const tone = TONE[s.category] ?? TONE.gas;
@@ -125,7 +126,7 @@ export function Hero({ showcase }: { showcase: HeroShowcase[] }) {
               );
             })}
           </ul>
-          <p className="mt-9">
+          <p className="mt-9" data-hero-cta>
             <Link href="/contact/photo" className="btn btn-yellow btn-lg">
               <CategoryIcon kind="camera" className="size-6" />
               写真を送ってかんたん見積もり

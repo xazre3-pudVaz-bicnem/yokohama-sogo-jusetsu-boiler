@@ -313,8 +313,9 @@ export default async function ProductPage({ params }: Params) {
                 </div>
               )}
 
-              {/* 価格と見積もり */}
-              <div className="mt-5 rounded-xl border border-silver-200 bg-white px-5 py-5 shadow-[var(--shadow-card)] sm:px-6">
+              {/* 価格と見積もり。data-hero-cta：この枠が見えているあいだは、スマホの下部の固定ボタンを隠す（同じボタンを二重に並べない）。
+                  data-quote-href：見えていないあいだ、固定ボタンに「この商品で見積もり」を出す（components/layout/MobileCtaBar.tsx） */}
+              <div data-hero-cta data-quote-href={quote} className="mt-5 rounded-xl border border-silver-200 bg-white px-5 py-5 shadow-[var(--shadow-card)] sm:px-6">
                 <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
                   <p className="text-sm font-bold text-navy-900">工事費込み価格</p>
                   <p className="font-heading text-[1.375rem] font-bold text-navy-900">{price.totalInTax !== null ? <span className="num text-[1.75rem] font-semibold">{formatYen(price.totalInTax)}</span> : "無料お見積もり"}</p>

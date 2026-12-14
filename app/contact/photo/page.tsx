@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { LineChatEstimate } from "@/components/contact/LineChatEstimate";
+import { ContactFormLink } from "@/components/contact/ProductContext";
 import { PhotoEstimateForm } from "@/components/contact/PhotoEstimateForm";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { FaqList } from "@/components/ui/FaqList";
@@ -11,7 +12,7 @@ import { isContactFormEnabled, isContactFormShown, isLabelReaderEnabled } from "
 import { img } from "@/lib/images";
 import { faqSchema } from "@/lib/schema";
 import { buildMetadata } from "@/lib/seo";
-import { lineUrl, primaryPhone, receptionHours, siteConfig } from "@/lib/site";
+import { lineUrl, primaryPhone, receptionHours, siteConfig, telHref } from "@/lib/site";
 
 const PATH = "/contact/photo";
 
@@ -74,8 +75,9 @@ export default function PhotoEstimatePage() {
 
       <div className="band band-stripes">
         <div className="container-x section-tight grid grid-cols-1 gap-x-8 gap-y-6 lg:grid-cols-[20rem_minmax(0,1fr)]">
-          {/* 左：黄色い案内（PC は貼りつく） */}
-          <aside aria-label="写真でかんたん見積もりの案内" className="space-y-5 lg:sticky lg:top-24 lg:self-start">
+          {/* 左：黄色い案内（PC は貼りつく）。スマホでは出さない（最初の質問が、開いてすぐの画面に入るように。
+              ページの冒頭の文と同じ内容で、撮り方のポイントは、スマホでは下の「送ったあとの流れ」の横に出している） */}
+          <aside aria-label="写真でかんたん見積もりの案内" className="hidden space-y-5 lg:sticky lg:top-24 lg:block lg:self-start">
             <div className="relative overflow-hidden rounded-[1.75rem] bg-pop-yellow px-5 pb-5 pt-6 text-center shadow-[0_4px_0_var(--color-pop-yellow-shadow)]">
               <p className="flex items-center justify-center gap-2 font-heading text-[1.125rem] font-black text-ink">
                 <Image src={logo.src} width={logo.width} height={logo.height} alt="" sizes="40px" className="h-8 w-auto" />
@@ -113,6 +115,15 @@ export default function PhotoEstimatePage() {
                 ))}
               </ul>
             </div>
+            {/* パソコンで見ている方は、写真が手元にないことが多い。写真なしで送れるフォームへの道を、最初から見せておく
+                （ヘッダーの見積もりのボタンは、この写真のページへ来る。フォームが使えないあいだは出さない） */}
+            {shown && (
+              <p className="rounded-[1.25rem] bg-white px-5 py-4 text-[0.8125rem] leading-[1.85]">
+                写真が手元にないときは、写真なしでも送れる
+                <ContactFormLink className="text-link mx-0.5">お見積もりのフォーム</ContactFormLink>
+                をお使いください（お名前と電話番号だけで送れます）。
+              </p>
+            )}
           </aside>
 
           {/* 右：チャット */}
@@ -169,7 +180,16 @@ export default function PhotoEstimatePage() {
             <Link href="/contact" className="text-link mx-0.5">
               項目の多いお見積もりのページ
             </Link>
-            もお使いいただけます。{phone ? `お急ぎのときは、お電話（${phone}）が確実です。` : ""}
+            もお使いいただけます。
+            {phone && (
+              <>
+                お急ぎのときは、お電話（
+                <a href={telHref(phone)} className="text-link" data-cv="tel">
+                  {phone}
+                </a>
+                ）が確実です。
+              </>
+            )}
           </p>
         </div>
       </section>
