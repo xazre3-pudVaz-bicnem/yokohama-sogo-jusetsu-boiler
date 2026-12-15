@@ -2,6 +2,8 @@ import type { Metadata, Viewport } from "next";
 import { Jost } from "next/font/google";
 import "./globals.css";
 import { ChatLauncher } from "@/components/chat/ChatLauncher";
+import { AnalyticsEvents } from "@/components/layout/AnalyticsEvents";
+import { GoogleAnalytics } from "@/components/layout/GoogleAnalytics";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { MobileCtaBar } from "@/components/layout/MobileCtaBar";
@@ -96,6 +98,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <MobileCtaBar phone={phone} telHref={telHref(phone)} line={lineUrl()} />
         <ChatLauncher ai={isChatAIEnabled()} mascot={img("ai/mascot-wave")} />
         <RevealObserver />
+        {/* アクセス解析（GA4）。本番の出力で、本番のドメインで開いたときだけ動く（lib/analytics.ts） */}
+        <GoogleAnalytics />
+        <AnalyticsEvents />
         <JsonLd data={graph(organizationSchema(), localBusinessSchema(), websiteSchema())} />
       </body>
     </html>

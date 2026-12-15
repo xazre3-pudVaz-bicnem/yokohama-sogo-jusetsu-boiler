@@ -7,6 +7,7 @@ import { BotSay, OptionLabel, QuestionCard, Remaining, type Mascot } from "@/com
 import { newToken, shrinkPhoto } from "@/components/contact/photo-utils";
 import { ContactFormLink, ProductContextNote, readProductContext } from "@/components/contact/ProductContext";
 import { PhotoSlotFigure } from "@/components/contact/PhotoSlotFigure";
+import { desiredTypeKey, forgetLead, rememberLead } from "@/lib/analytics";
 import {
   initialPhotoEstimateState,
   isTelLike,
@@ -108,6 +109,8 @@ export function PhotoEstimateForm({ note, preview = false, lineUrl, readerEnable
   // 送信の結果が返ってきたら、最初の誤りがある段階に戻る
   useEffect(() => {
     if (state.status === "idle") return;
+    // 送信できずに戻ってきた：完了の計測のために覚えたもの（rememberLead）を消す
+    forgetLead();
     const keys = Object.keys(state.errors ?? {}) as (PhotoEstimateField | "photos")[];
     if (keys.length) setStep(Math.min(...keys.map((k) => FIELD_STEP[k] ?? 0)));
     topRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -266,6 +269,10 @@ export function PhotoEstimateForm({ note, preview = false, lineUrl, readerEnable
     fd.set("labelMissing", labelMissing ? "1" : "");
     fd.set("modelSource", modelSource);
     for (const slot of PHOTO_SLOTS) slots[slot.id].forEach((p, i) => fd.append(`photo-${slot.id}`, p.blob, `${slot.file}-${i + 1}.jpg`));
+    // 送信の成功の計測（完了の画面で1回だけ送る）。覚えるのは、フォームの種類と、選んだ給湯器の種類の短い名前だけ。
+    // 人には見えない欄に値がある送信（サーバーは何も送らずに完了の画面へ移すだけ）は数えない
+    if (String(fd.get("subject") ?? "").trim()) forgetLead();
+    else rememberLead("photo", desiredTypeKey(choices.desiredType));
     startTransition(() => action(fd));
   };
 

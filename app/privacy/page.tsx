@@ -17,7 +17,7 @@ export const metadata: Metadata = buildMetadata({
 });
 
 const ENACTED = "2026-10-14";
-const REVISED: string | null = null;
+const REVISED: string | null = "2026-12-15";
 
 export default function PrivacyPage() {
   const phone = primaryPhone();
@@ -105,9 +105,28 @@ export default function PrivacyPage() {
     {
       title: "8. アクセス情報の取り扱い",
       body: (
-        <p>
-          このサイトでは、利用の状況を把握してサイトを改善するために、アクセス解析の仕組みを利用する場合があります。その場合に取得するのは、閲覧したページ、利用している端末やブラウザの種類などの情報で、個人を特定するものではありません。利用する場合は、このページでお知らせします。「比較に追加」した機種は、お使いのブラウザの中にだけ保存され、当社には送られません。
-        </p>
+        <>
+          <p>
+            このサイトでは、利用の状況を把握してサイトを改善するために、Google LLC のアクセス解析ツール「Google アナリティクス」を利用しています。Google アナリティクスは、Cookie（クッキー）を使って、次の情報を取得します。お名前・電話番号・メールアドレス・ご住所・写真・型番など、フォームに入力した内容や個人を特定する情報は送りません。
+          </p>
+          <ul>
+            <li>閲覧したページ、閲覧した日時、どのサイトや検索から来たか</li>
+            <li>利用している端末やブラウザの種類、おおよその地域</li>
+            <li>電話・LINE・お見積もりのボタンを押したこと、お見積もりフォームの送信が完了したこと（どちらのフォームか、選んだ給湯器の種類だけ）</li>
+          </ul>
+          <p>
+            取得した情報は、Google の方針にもとづいて管理されます。くわしくは、Google の「
+            <a href="https://policies.google.com/technologies/partner-sites?hl=ja" target="_blank" rel="noopener noreferrer" className="text-link">
+              Google のサービスを使用するサイトやアプリから収集した情報の Google による使用
+            </a>
+            」をご覧ください。情報の取得を止めたい場合は、ブラウザの設定で Cookie を無効にするか、Google の「
+            <a href="https://tools.google.com/dlpage/gaoptout?hl=ja" target="_blank" rel="noopener noreferrer" className="text-link">
+              Google アナリティクス オプトアウト アドオン
+            </a>
+            」をご利用ください。
+          </p>
+          <p>「比較に追加」した機種は、お使いのブラウザの中にだけ保存され、当社には送られません。</p>
+        </>
       ),
     },
     {

@@ -6,6 +6,7 @@ import { submitEstimate } from "@/app/contact/actions";
 import { newToken, shrinkPhoto } from "@/components/contact/photo-utils";
 import { ProductContextNote, readProductContext } from "@/components/contact/ProductContext";
 import { Icon } from "@/components/ui/Icon";
+import { desiredTypeKey, forgetLead, rememberLead } from "@/lib/analytics";
 import { estimateLabels, estimateOptions, initialEstimateState, PHOTO_RULES, type EstimateField, type EstimateSelectField } from "@/lib/contact-fields";
 
 /**
@@ -54,7 +55,10 @@ export function EstimateForm({ note, preview = false, lineUrl }: { note: string;
 
   // 結果が返ってきたら、メッセージの位置まで戻す
   useEffect(() => {
-    if (state.status !== "idle") topRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    if (state.status === "idle") return;
+    // 送信できずに戻ってきた：完了の計測のために覚えたもの（rememberLead）を消す
+    forgetLead();
+    topRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
   }, [state.status, state.attempt]);
 
   // 写真の一時的な URL を、ページを離れるときに解放する
@@ -117,6 +121,10 @@ export function EstimateForm({ note, preview = false, lineUrl }: { note: string;
     fd.set("token", tokenRef.current);
     fd.delete("photos");
     photos.forEach((p, i) => fd.append("photos", p.blob, `photo-${i + 1}.jpg`));
+    // 送信の成功の計測（完了の画面で1回だけ送る）。覚えるのは、フォームの種類と、選んだ給湯器の種類の短い名前だけ。
+    // 人には見えない欄に値がある送信（サーバーは何も送らずに完了の画面へ移すだけ）は数えない
+    if (String(fd.get("subject") ?? "").trim()) forgetLead();
+    else rememberLead("estimate", desiredTypeKey(String(fd.get("desiredType") ?? "")));
     startTransition(() => action(fd));
   };
 

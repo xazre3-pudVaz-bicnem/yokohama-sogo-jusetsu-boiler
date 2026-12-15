@@ -148,6 +148,8 @@ content/blog/        コラムの記事（自動投稿で増える）
 - **共有画像（OGP）**：ページごとに、そのページの題名を入れた画像を、ビルドのときに作ります（`app/og/[...path]/route.tsx`・URL は `/og/<パス>.png`。ビルドの後に Vercel Blob に公開したコラムの分は、最初に開かれたときに作ります）。文字は各ページのタイトルのまま（`lib/og.ts`。固定のページのタイトルを直したら、ここも直す）。機種のページは、メーカーの製品写真のままです。
 - **llms.txt**：AI のサービス向けに、会社・扱う給湯器・補助金・主なページの案内を `/llms.txt` に出しています（`app/llms.txt/route.ts`。サイトのデータから作る）。
 - **IndexNow**：本番のデプロイのあとに `npm run indexnow` を実行すると、Bing などに全ページを知らせます（Google は対象外。Search Console で sitemap を送る）。毎日のコラムは、公開した回の Cron がその場で知らせます。鍵のファイルは `public/c7773c9e68af99c2e47800eba13038a9.txt`（公開してよい値）。
+- **アクセス解析（GA4）**：「ヨコジュウ 給湯器」プロパティ（`G-TJWSPWD3NB`）。本番の出力だけにタグを出し、本番のドメインで開いたときだけ動きます。電話・LINE・見積もりへのリンクのクリックと、フォームの送信の完了を数えます。管理画面でやること（キーイベントなど）と確かめ方は [docs/analytics.md](docs/analytics.md)。
+- **Google の口コミ**：フッターに「Google の口コミを書く」（`lib/site.ts` の `gbp.reviewUrl`。2026-12-15 に依頼者から）。空にすると出ません。
 - **Search Console と Bing**：サイトを登録し、`https://www.yokoju-boiler.com/sitemap.xml` を送る。確認のコードは `GOOGLE_SITE_VERIFICATION`・`BING_SITE_VERIFICATION`（Vercel の Production）。
 
 ## 10. 施工事例を足す

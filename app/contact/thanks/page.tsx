@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { LeadEvent } from "@/components/contact/LeadEvent";
 import { Icon } from "@/components/ui/Icon";
 import { LineIcon } from "@/components/ui/LineIcon";
 import { Illust } from "@/components/ui/Photo";
@@ -20,6 +21,8 @@ export default function ThanksPage() {
   const line = lineUrl();
   return (
     <div className="bg-white">
+      {/* フォームから移ってきたときだけ、送信の完了を GA4 に1回送る（入力された内容は送らない） */}
+      <LeadEvent />
       <div className="container-narrow section">
         <div className="card-pop border border-silver-200 px-6 py-10 sm:px-12 sm:py-12">
           <div className="flex items-start gap-5">

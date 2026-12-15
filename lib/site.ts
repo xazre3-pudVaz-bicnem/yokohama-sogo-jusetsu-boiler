@@ -159,7 +159,19 @@ export const siteConfig = {
     /** プロフィールの共有リンク（2026-11-20 に依頼者から受け取ったもの。Google の「株式会社横浜総合住設」のプロフィールに開く） */
     mapsUrl: "https://share.google/nPx8Wvx8pFlgTBR6Q",
     embedUrl: "",
-    reviewUrl: "",
+    /** 口コミの投稿ページ（2026-12-15 に依頼者から受け取ったもの）。入れると、フッターに「Google の口コミを書く」が出る */
+    reviewUrl: "https://g.page/r/CZUrwMjasLDLEBM/review",
+  },
+
+  /**
+   * アクセス解析（Google アナリティクス 4）。2026-12-15 から。
+   * - 測定 ID は、GA4 の「ヨコジュウ 給湯器」プロパティのもの（2026-12-15 に依頼者が「このサイト用で合っている」と確認）。
+   *   環境変数 NEXT_PUBLIC_GA_ID があれば、そちらを使う（lib/analytics.ts）。
+   * - 計測のタグを出すのは本番の出力だけで、動くのは本番のドメインで開いたときだけ（手元・プレビューからはデータを送らない）。
+   * - 送るイベントと、GA4 の管理画面での設定は docs/analytics.md。
+   */
+  analytics: {
+    ga4MeasurementId: "G-TJWSPWD3NB",
   },
 
   /** サイトの文章を最後に見直した日（個別の更新日を持たないページの lastmod に使う） */

@@ -82,6 +82,18 @@ export function Footer() {
               コーポレートサイト
               <Icon name="external" className="size-4" />
             </a>
+            {/* Google ビジネス プロフィールの口コミを書くページ（lib/site.ts の gbp.reviewUrl。空なら出さない） */}
+            {siteConfig.gbp.reviewUrl && (
+              <a
+                href={siteConfig.gbp.reviewUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex min-h-11 items-center gap-2 rounded-full border-2 border-silver-300 bg-white px-4 text-sm font-bold text-ink transition-colors hover:border-cta-700"
+              >
+                Google の口コミを書く
+                <Icon name="external" className="size-4" />
+              </a>
+            )}
           </div>
           <p className="mt-4 max-w-md text-xs leading-relaxed text-ink-mute">エアコン・トイレ・太陽光発電・外壁塗装など、給湯器以外の工事は、コーポレートサイトでご案内しています。</p>
         </div>

@@ -126,7 +126,7 @@ export function Hero({ showcase }: { showcase: HeroShowcase[] }) {
               );
             })}
           </ul>
-          <p className="mt-9" data-hero-cta>
+          <p className="mt-9" data-hero-cta data-ga-location="hero">
             <Link href="/contact/photo" className="btn btn-yellow btn-lg">
               <CategoryIcon kind="camera" className="size-6" />
               写真を送ってかんたん見積もり
