@@ -5,7 +5,7 @@ import { kyutouShoene2026 as k } from "@/data/subsidy/programs";
 import { works } from "@/data/works";
 import { allContentPages, contentPagePath } from "@/lib/content";
 import { errorCodeBrands, errorCodesBrandPath } from "@/lib/error-codes";
-import { products } from "@/lib/products";
+import { priceView, products } from "@/lib/products";
 import { absoluteUrl, formatDateJa } from "@/lib/seo";
 import { officeAddressWithPostal, primaryPhone, receptionHours, siteConfig } from "@/lib/site";
 import { kyutouPhase, manYen, phaseLabel } from "@/lib/subsidy";
@@ -41,7 +41,10 @@ export function GET(): Response {
     `- 本社：${officeAddressWithPostal("head")}`,
     phone ? `- 電話：${phone}${hours ? `（受付 ${hours}）` : ""}` : null,
     "- 対応エリア：横浜市戸塚区を中心に、横浜市内と周辺の地域",
-    "- お見積もり・現地調査は無料。当社の工事費込みの販売価格は、機種と設置の条件を確かめてから、お見積もりでお出しする（サイトには載せていない）",
+    // 会社が承認した総額（data/pricing/approvals.ts）がある機種だけ、機種のページに出る
+    products.some((p) => priceView(p).totalInTax !== null)
+      ? `- お見積もり・現地調査は無料。${products.filter((p) => priceView(p).totalInTax !== null).length}機種は、機種のページに工事費込みの総額（本体・リモコン・標準工事・撤去と処分を含む・税込）を載せている。そのほかの機種と、設置の条件で追加の工事が要るときは、お見積もりでお出しする`
+      : "- お見積もり・現地調査は無料。当社の工事費込みの販売価格は、機種と設置の条件を確かめてから、お見積もりでお出しする（サイトには載せていない）",
     `- 扱う給湯器：${categories.map((c) => c.name).join("・")}。メーカーは${makers.map((b) => b.name).join("・")}（${products.length}機種の型番と仕様を掲載）`,
     "",
     "## 国の補助金（給湯器）",

@@ -12,7 +12,7 @@ import { chintaiShoene2026, miraiEco2026 } from "@/data/subsidy/programs";
 import { productsByCategory } from "@/lib/products";
 import { reveal } from "@/lib/reveal";
 import { serviceSchema } from "@/lib/schema";
-import { buildMetadata } from "@/lib/seo";
+import { buildMetadata, formatDateJa } from "@/lib/seo";
 import { manYen } from "@/lib/subsidy";
 
 const PATH = "/eco-jozu";
@@ -37,7 +37,10 @@ const FAQS = [
   },
   {
     q: "エコジョーズに、国の補助金は出ますか。",
-    a: "給湯省エネ2026事業の対象ではありません。窓などの断熱の改修と一緒に替える場合はみらいエコ住宅2026事業で、賃貸の集合住宅のオーナーが従来型から替える場合は賃貸集合給湯省エネ2026事業で、それぞれ対象になります。",
+    a:
+      chintaiShoene2026.status === "closed"
+        ? `給湯省エネ2026事業の対象ではありません。窓などの断熱の改修と一緒に替える場合は、みらいエコ住宅2026事業の対象になります。賃貸の集合住宅のオーナーが従来型から替える場合の賃貸集合給湯省エネ2026事業は、${formatDateJa(chintaiShoene2026.closedAt)}に予算の上限に達し、受付を終了しました。`
+        : "給湯省エネ2026事業の対象ではありません。窓などの断熱の改修と一緒に替える場合はみらいエコ住宅2026事業で、賃貸の集合住宅のオーナーが従来型から替える場合は賃貸集合給湯省エネ2026事業で、それぞれ対象になります。",
   },
 ];
 
@@ -105,13 +108,14 @@ export default function EcoJozuPage() {
         <div className="container-x">
           <SectionSplit heading={<SectionHeading id="subsidy" eyebrow="補助金" title="エコジョーズの補助金は、条件のある2つの制度だけ" />}>
             <div className="space-y-4" {...reveal()}>
-              <P>国の給湯省エネ2026事業は、エコキュート・ハイブリッド給湯機・エネファームが対象で、エコジョーズは対象ではありません。エコジョーズが対象になるのは、次の2つの場合です。</P>
+              <P>国の給湯省エネ2026事業は、エコキュート・ハイブリッド給湯機・エネファームが対象で、エコジョーズは対象ではありません。{chintaiShoene2026.status === "closed" ? "エコジョーズを対象にした国の制度は、次の2つです。" : "エコジョーズが対象になるのは、次の2つの場合です。"}</P>
               <ul className="dash-list space-y-2 text-[0.9375rem] leading-[1.95]">
                 <li>
                   窓などの断熱の改修と一緒に替える：{miraiEco2026.name}で、1戸あたり{manYen(miraiEco2026.waterHeater.ecoJozuOrEcoFeel)}
                 </li>
                 <li>
                   賃貸の集合住宅のオーナーが、従来型から替える：{chintaiShoene2026.name}で、1台{manYen(chintaiShoene2026.base.withoutReheat)}（追いだきありは{manYen(chintaiShoene2026.base.withReheat)}）
+                  {chintaiShoene2026.status === "closed" && <>。この事業は、{formatDateJa(chintaiShoene2026.closedAt)}に予算の上限に達し、受付を終了しました</>}
                 </li>
               </ul>
               <Link href="/subsidy/mirai-eco-jutaku" className="link-arrow">

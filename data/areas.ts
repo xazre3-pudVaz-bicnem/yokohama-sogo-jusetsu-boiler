@@ -91,6 +91,12 @@ export const AREA_STAT_SOURCES: SourceRef[] = [
 export type StatAsOf = { housing: string; population: string; populationSource: string };
 
 /** 統計の時点（画面に出す） */
+/**
+ * 区の統計の数値を、出典（AREA_STAT_SOURCES）で確かめた日。事実シートの「横浜市の区の住まい（統計）」の確認日になる。
+ * 地域のページの updatedAt とは別に持つ（本文だけを直した日に、確かめ直していない統計の確認日が進まないように。2026-12-15）
+ */
+export const AREA_STAT_VERIFIED_AT = "2026-10-16";
+
 export const AREA_STAT_AS_OF: StatAsOf = { housing: "令和5年（2023年）10月1日現在", population: "令和8年（2026年）10月1日現在", populationSource: "横浜市の推計人口" };
 
 const DANCHI_LIST: SourceRef = { label: "横浜市旭区大規模団地再生ビジョン（平成30年9月）《市内大規模団地一覧》", url: "https://www.city.yokohama.lg.jp/asahi/kurashi/machizukuri_kankyo/machizukuri/danntisaiseivision.files/0002_20190130.pdf" };
@@ -660,7 +666,7 @@ export const areas: Area[] = [
     keyword: "瀬谷区 給湯器交換",
     secondaryKeywords: ["瀬谷区 給湯器", "横浜市瀬谷区 給湯器", "三ツ境 給湯器"],
     publishedAt: D,
-    updatedAt: D2,
+    updatedAt: "2026-12-15", // 賃貸集合給湯省エネ2026事業の受付の終了を反映
     stats: {
       population: 120047,
       households: 54302,
@@ -701,16 +707,16 @@ export const areas: Area[] = [
           },
           {
             type: "p",
-            text: "賃貸の集合住宅のオーナーが、従来型の給湯器をエコジョーズに替える場合は、国の賃貸集合給湯省エネ2026事業の対象になることがあります。",
+            text: "賃貸の集合住宅のオーナーが、従来型の給湯器をエコジョーズに替える工事は、国の賃貸集合給湯省エネ2026事業の対象でした。この事業は、{{chintaiClosedAt}}に予算の上限に達し、受付を終了しました（{{chintaiStatusVerifiedAt}}に公式ページで確認）。",
           },
-          { type: "links", items: [{ href: "/subsidy/mirai-eco-jutaku", label: "エコジョーズが対象になる国の制度", note: "賃貸の集合住宅のオーナー向けの制度" }] },
+          { type: "links", items: [{ href: "/subsidy/mirai-eco-jutaku", label: "エコジョーズを対象にした国の制度", note: "断熱の改修と一緒に替える場合の制度と、受付を終えた賃貸の集合住宅向けの制度" }] },
         ],
       },
     ],
     faqs: [
       {
         q: "瀬谷区のアパートのオーナーです。何台かまとめて交換を頼めますか。",
-        a: "ご相談をお受けしています。住戸ごとの設置の形と号数を確かめて、まとめてお見積もりをお出しします。賃貸集合給湯省エネ2026事業の対象になるかも、合わせて確かめます。",
+        a: "ご相談をお受けしています。住戸ごとの設置の形と号数を確かめて、まとめてお見積もりをお出しします。使える補助の制度があるかも、合わせて確かめます（賃貸集合給湯省エネ2026事業は、{{chintaiClosedAt}}に予算の上限に達し、受付を終了しました）。",
       },
       {
         q: "瀬谷区は、戸塚区から遠いですか。",
@@ -1156,7 +1162,7 @@ export const areas: Area[] = [
     keyword: "神奈川区 給湯器交換",
     secondaryKeywords: ["神奈川区 給湯器", "横浜市神奈川区 給湯器", "東神奈川 給湯器"],
     publishedAt: D2,
-    updatedAt: D2,
+    updatedAt: "2026-12-15", // 賃貸集合給湯省エネ2026事業の受付の終了を反映
     stats: {
       population: 254307,
       households: 137460,
@@ -1187,9 +1193,9 @@ export const areas: Area[] = [
           },
           {
             type: "p",
-            text: "賃貸の集合住宅の給湯器を、オーナーなどが従来型からエコジョーズに替える工事は、国の賃貸集合給湯省エネ2026事業の対象になることがあります。",
+            text: "賃貸の集合住宅の給湯器を、オーナーなどが従来型からエコジョーズに替える工事は、国の賃貸集合給湯省エネ2026事業の対象でした。この事業は、{{chintaiClosedAt}}に予算の上限に達し、受付を終了しました（{{chintaiStatusVerifiedAt}}に公式ページで確認）。",
           },
-          { type: "links", items: [{ href: "/subsidy/mirai-eco-jutaku", label: "エコジョーズが対象になる国の制度", note: "賃貸の集合住宅のオーナー向けの制度も" }] },
+          { type: "links", items: [{ href: "/subsidy/mirai-eco-jutaku", label: "エコジョーズを対象にした国の制度", note: "断熱の改修と一緒に替える場合の制度と、受付を終えた賃貸の集合住宅向けの制度" }] },
         ],
       },
       {
@@ -1224,7 +1230,7 @@ export const areas: Area[] = [
     faqs: [
       {
         q: "神奈川区の賃貸アパートのオーナーです。入居者の給湯器を、エコジョーズに替えられますか。",
-        a: "ドレン水の流し先が取れれば替えられます。既築の集合住宅では、排水の経路が取れずにエコジョーズを置けない場合もあるため（リンナイ）、建物ごとに確かめます。国の賃貸集合給湯省エネ2026事業の対象になることもあり、対象の機種と条件は、公式の情報で確かめてからお伝えします。",
+        a: "ドレン水の流し先が取れれば替えられます。既築の集合住宅では、排水の経路が取れずにエコジョーズを置けない場合もあるため（リンナイ）、建物ごとに確かめます。オーナー向けの国の賃貸集合給湯省エネ2026事業は、{{chintaiClosedAt}}に予算の上限に達し、受付を終了しました。ほかに使える制度があるかは、公式の情報で確かめてからお伝えします。",
       },
       {
         q: "片倉台の分譲の団地で、管理組合に給湯器の機種の決まりがあります。決まりに合う機種を探してもらえますか。",

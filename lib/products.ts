@@ -5,6 +5,7 @@ import type { Brand, BrandId, BrandLogo, CategoryId, Product } from "@/data/prod
 import { kyutouShoene2026 } from "@/data/subsidy/programs";
 import { formatYen, textWidth } from "@/lib/seo";
 import { siteConfig } from "@/lib/site";
+import { approvedPrice } from "@/lib/pricing";
 import { kyutouPhase, manYen } from "@/lib/subsidy";
 
 /**
@@ -102,13 +103,18 @@ export type PriceView = {
   totalInTax: number | null;
   /** 税の扱いの注記 */
   taxNote: string;
+  /** 金額の出どころ：内訳の4つ（lines）／会社が承認した工事費込みの総額（package）／無し */
+  source: "lines" | "package" | null;
 };
 
 const QUOTE = "お見積もり";
 
+const IN_PACKAGE = "総額に含みます";
+
 /**
  * 価格の表示。当社の金額が入っていない項目は「お見積もり」と出す（金額を作らない）。
  * 合計は、本体・リモコン・標準工事・撤去処分の4つがすべて入っているときだけ計算する。
+ * 内訳が無く、会社が工事費込みの総額を承認している機種（data/pricing/approvals.ts）は、その総額を出す。
  */
 export function priceView(p: Product): PriceView {
   const items: [string, number | null][] = [
@@ -120,7 +126,18 @@ export function priceView(p: Product): PriceView {
   const all = items.every(([, v]) => v !== null);
   const sum = all ? items.reduce((a, [, v]) => a + (v as number), 0) : null;
   const totalInTax = sum === null ? null : p.taxStatus === "included" ? sum : Math.round(sum * 1.1);
+  const approved = items.every(([, v]) => v === null) ? approvedPrice(p.modelNumber) : null;
+  if (approved) {
+    return {
+      hasPrice: true,
+      lines: items.map(([label]) => ({ label, value: IN_PACKAGE, known: true })),
+      totalInTax: approved.priceTaxIn,
+      taxNote: `金額は税込です。本体・リモコン・標準工事・既存の機器の撤去と処分を含みます。${approved.includesNote ? `${approved.includesNote}。` : ""}設置の条件によって追加の工事が要るときは、現地を確かめてから、内訳の分かる見積書でお知らせします。`,
+      source: "package",
+    };
+  }
   return {
+    source: sum !== null ? "lines" : null,
     hasPrice: items.some(([, v]) => v !== null),
     lines: items.map(([label, v]) => ({ label, value: v === null ? QUOTE : formatYen(v), known: v !== null })),
     totalInTax,

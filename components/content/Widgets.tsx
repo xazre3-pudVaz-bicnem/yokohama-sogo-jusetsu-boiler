@@ -181,7 +181,7 @@ export function OperatorStatus() {
 /* ── 制度の比較 ─────────────────────────────────────────── */
 export function ProgramCompare() {
   return (
-    <TableShell label="給湯器が対象の国の制度の比較" note={`${formatDateJa(k.verifiedAt)}に、それぞれの公式ページで確認。いずれも、登録された事業者が申請し、対象は各事業のリストに登録された型番に限られます。`}>
+    <TableShell label="給湯器が対象の国の制度の比較" note={`${formatDateJa(k.verifiedAt)}に、それぞれの公式ページで確認。いずれも、登録された事業者が申請し、対象は各事業のリストに登録された型番に限られます。${c.status === "closed" ? `${c.name}の受付の終了は、${formatDateJa(c.statusVerifiedAt)}に公式ページで確認。` : ""}`}>
       <table className="table-spec">
         <thead>
           <tr>
@@ -202,7 +202,7 @@ export function ProgramCompare() {
             <th scope="row">給湯器だけの交換</th>
             <td>使える</td>
             <td>使えない（断熱の改修が条件）</td>
-            <td>使える（賃貸の集合住宅だけ）</td>
+            <td>{c.status === "closed" ? `受付終了（${formatDateJa(c.closedAt)}に予算の上限に到達）` : "使える（賃貸の集合住宅だけ）"}</td>
           </tr>
           <tr>
             <th scope="row">対象の人</th>

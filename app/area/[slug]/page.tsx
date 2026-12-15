@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { PageColumnsSection } from "@/components/blog/PageColumns";
 import { notFound } from "next/navigation";
 import { Blocks } from "@/components/content/Blocks";
 import { ProductCard } from "@/components/product/ProductCard";
@@ -268,6 +269,7 @@ export default async function AreaPage({ params }: { params: Promise<{ slug: str
         </div>
       </div>
 
+      <PageColumnsSection path={`/area/${a.slug}`} />
       <CtaBand id={`cta-area-${a.slug}`} title={`${a.shortName}の給湯器交換のお見積もり`} />
 
       <JsonLd data={serviceSchema({ path, name: `${a.name}の給湯器交換`, description: a.description, areaName: a.name })} />

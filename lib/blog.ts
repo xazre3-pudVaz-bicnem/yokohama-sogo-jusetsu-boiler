@@ -241,6 +241,9 @@ export async function getPostsByPage(pagePath: string, limit = 4): Promise<Post[
   };
   all.filter((p) => p.cluster.pillar.href === pagePath).forEach(add);
   all.filter((p) => p.relatedPages.includes(pagePath)).forEach(add);
+  // 地域のページ（/area/<slug>）は、その地域を relatedAreas に挙げた記事も
+  const area = /^\/area\/([a-z0-9-]+)$/.exec(pagePath)?.[1];
+  if (area) all.filter((p) => p.relatedAreas.includes(area)).forEach(add);
   all.filter((p) => internalLinkPaths(p.body).includes(pagePath)).forEach(add);
   return picked;
 }

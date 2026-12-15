@@ -11,7 +11,7 @@ import { Icon } from "@/components/ui/Icon";
 import { PageHero } from "@/components/ui/PageHero";
 import { SectionHeading, SectionSplit } from "@/components/ui/SectionHeading";
 import type { ContentPage } from "@/data/content-types";
-import { kyutouShoene2026 as k, subsidySources } from "@/data/subsidy/programs";
+import { chintaiShoene2026 as c, kyutouShoene2026 as k, subsidySources } from "@/data/subsidy/programs";
 import { contentPages } from "@/lib/content";
 import { reveal } from "@/lib/reveal";
 import { faqSchema, itemListSchema } from "@/lib/schema";
@@ -43,7 +43,7 @@ export default function SubsidyIndexPage() {
   const faqs = [
     {
       q: "ガス給湯器の交換に、補助金は出ますか。",
-      a: `国の${k.name}の対象は、エコキュート・ハイブリッド給湯機・エネファームの3種類で、従来型のガス給湯器とエコジョーズは対象ではありません。エコジョーズは、断熱の改修と一緒に行う場合と、賃貸の集合住宅のオーナーが交換する場合に、別の制度で対象になります。`,
+      a: `国の${k.name}の対象は、エコキュート・ハイブリッド給湯機・エネファームの3種類で、従来型のガス給湯器とエコジョーズは対象ではありません。${c.status === "closed" ? `エコジョーズは、断熱の改修と一緒に行う場合に、別の制度（みらいエコ住宅2026事業）で対象になります（賃貸の集合住宅のオーナー向けの${c.name}は、${formatDateJa(c.closedAt)}に受付を終了しました）。` : "エコジョーズは、断熱の改修と一緒に行う場合と、賃貸の集合住宅のオーナーが交換する場合に、別の制度で対象になります。"}`,
     },
     {
       q: "補助金は、どのように受け取りますか。",

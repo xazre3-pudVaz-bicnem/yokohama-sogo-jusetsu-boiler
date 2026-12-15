@@ -22,3 +22,6 @@ npm-debug.log*
 
 # 元画像（担当者の連絡先が載ったチラシを含むため、リポジトリに入れない）
 /assets/
+
+# 価格の原価（仕入れ・粗利）。公開のリポジトリに入れない（scripts/pricing-report.ts が読む）
+/private/

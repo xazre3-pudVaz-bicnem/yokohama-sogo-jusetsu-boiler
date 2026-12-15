@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { PageColumns } from "@/components/blog/PageColumns";
 import { Blocks } from "@/components/content/Blocks";
 import { CtaBand } from "@/components/sections/CtaBand";
 import { JsonLd } from "@/components/seo/JsonLd";
@@ -121,6 +122,8 @@ export function ArticlePage({ page }: { page: ContentPage }) {
               </ul>
             </nav>
           )}
+
+          <PageColumns path={path} />
 
           {page.sources && page.sources.length > 0 && (
             <aside aria-labelledby="page-sources" className="rounded-xl bg-paper-2 px-5 py-6 sm:px-7">

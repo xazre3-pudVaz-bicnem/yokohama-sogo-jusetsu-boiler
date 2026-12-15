@@ -3,7 +3,7 @@ import { categories, getCategory, installationLabels } from "@/data/categories";
 import { allFaqs } from "@/data/faq";
 import { kyutouShoene2026 as k } from "@/data/subsidy/programs";
 import { allContentPages, contentPagePath } from "@/lib/content";
-import { capacityLabel, getBrand, manufacturerPriceLabel, productPath, products, subsidyView } from "@/lib/products";
+import { capacityLabel, getBrand, manufacturerPriceLabel, priceView, productPath, products, subsidyView } from "@/lib/products";
 import { formatDateJa } from "@/lib/seo";
 import { lineUrl, officeAddressWithPostal, primaryPhone, receptionHours, siteConfig } from "@/lib/site";
 import { budgetStatus, kyutouPhase, manYen, operatorStatement, phaseLabel } from "@/lib/subsidy";
@@ -28,7 +28,10 @@ export function buildKnowledge(): string {
     line ? `LINE：公式アカウントで、写真を送って相談できる（友だち追加は ${siteConfig.social.lineId || "サイトのボタン"} から）` : "",
     "対応エリア：横浜市戸塚区を中心に、横浜市・神奈川県・東京都",
     "お見積もり・現地調査：無料。現地で設置場所と配管を確かめ、本体・リモコン・標準工事・撤去と処分を分けた見積書を出す",
-    "当社の工事費込みの販売価格：まだサイトに載せていない（機種と設置の条件を確かめてから、お見積もりで出す）",
+    // 会社が承認した総額（data/pricing/approvals.ts）がある機種だけ、機種のページに出る。無いあいだは「載せていない」
+    products.some((p) => priceView(p).totalInTax !== null)
+      ? `当社の工事費込みの販売価格：${products.filter((p) => priceView(p).totalInTax !== null).length}機種は、機種のページに総額（本体・リモコン・標準工事・撤去と処分を含む・税込）を載せている。そのほかの機種と、設置の条件で追加の工事が要るときは、現地を確かめてからお見積もりで出す`
+      : "当社の工事費込みの販売価格：まだサイトに載せていない（機種と設置の条件を確かめてから、お見積もりで出す）",
     "写真でかんたん見積もり（/contact/photo）：型番のシールと、給湯器の全体の写真を送ると、合う機種の候補と費用の目安を伝える",
     `交換工事の流れ：ご相談 → 機種のご提案 → 現地調査（無料）→ お見積もり・ご契約 → 工事・お引き渡し（/flow）`,
   ].filter(Boolean);

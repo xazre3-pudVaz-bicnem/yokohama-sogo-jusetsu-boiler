@@ -1,4 +1,4 @@
-import { AREA_STAT_AS_OF, AREA_STAT_SOURCES, publishedAreas, type Area } from "@/data/areas";
+import { AREA_STAT_AS_OF, AREA_STAT_SOURCES, AREA_STAT_VERIFIED_AT, publishedAreas, type Area } from "@/data/areas";
 import { categories, getCategory, installationLabels } from "@/data/categories";
 import type { Product } from "@/data/products/types";
 import { chintaiShoene2026 as chintai, kyutouShoene2026 as k, miraiEco2026 as mirai, yokohamaYgrep2026 as y } from "@/data/subsidy/programs";
@@ -71,7 +71,7 @@ function subsidyCore(): string {
     `期限：${date(k.constructionFrom)}以降に着手した工事が対象。交付申請の予約は遅くとも${date(k.reservationDeadline)}、交付申請は遅くとも${date(k.applicationDeadline)}まで。予算の上限に達した時点で、期限の前でも終わる`,
     "対象かどうかは型番で決まる（国の「補助対象製品の検索」）。申請は、国に登録された事業者（給湯省エネ事業者）が行い、お客様が自分で申請することはできない",
     `横浜市の${y.shortName}（ポイントなどの還元）は、エコキュート（太陽光発電があることが条件）とエネファームが対象。ハイブリッド給湯器・エコジョーズは対象外`,
-    `エコジョーズが補助の対象になるのは、${mirai.name}（断熱の改修と一緒に替える）と、${chintai.name}（賃貸集合住宅のオーナー）だけ`,
+    `エコジョーズが補助の対象になるのは、${mirai.name}（断熱の改修と一緒に替える）と、${chintai.name}（賃貸集合住宅のオーナー）だけ${chintai.status === "closed" ? `（${chintai.name}は、${date(chintai.closedAt)}に予算の上限に達し、受付を終了した）` : ""}`,
   ]);
 }
 
@@ -100,9 +100,10 @@ function miraiEco(): string {
 }
 
 function chintaiSection(): string {
-  return section(chintai.name, "chintai", chintai.verifiedAt, [chintai.urls.about], [
+  return section(chintai.name, "chintai", chintai.verifiedAt, [chintai.urls.about, chintai.urls.top], [
     `対象：${chintai.target}。賃貸の集合住宅で、従来型の給湯器をエコジョーズ・エコフィールに替える工事`,
     `補助額：追いだき機能なし${perUnit(chintai.base.withoutReheat)}、追いだき機能あり${perUnit(chintai.base.withReheat)}。決められたドレン排水の工事を行うと${perUnit(chintai.bonus)}の加算。${chintai.unitLimit}。予算${chintai.budgetOkuYen}億円`,
+    ...(chintai.status === "closed" ? [`受付の状況：${date(chintai.closedAt)}に予算の上限に達し、交付申請の受付を終了した（${date(chintai.statusVerifiedAt)}に公式のトップで確認。いまは使えない。使える制度として書かない）`] : []),
   ]);
 }
 
@@ -123,7 +124,7 @@ function areaStatLine(a: Area): string {
 
 function wards(): string {
   const yokohama = publishedAreas.filter((a) => a.kind !== "neighbor");
-  return section("横浜市の区の住まい（統計）", "wards", yokohama.reduce((d, a) => (a.updatedAt > d ? a.updatedAt : d), "2026-10-14"), AREA_STAT_SOURCES.slice(0, 2).map((s) => s.url), [
+  return section("横浜市の区の住まい（統計）", "wards", AREA_STAT_VERIFIED_AT, AREA_STAT_SOURCES.slice(0, 2).map((s) => s.url), [
     `令和5年住宅・土地統計調査（${AREA_STAT_AS_OF.housing}）。住宅数に対する割合。共同住宅の6階建以上は共同住宅に対する割合、1980年以前は建てられた時期、太陽光は太陽光を利用した発電機器のある住宅`,
     ...yokohama.map(areaStatLine),
   ]);

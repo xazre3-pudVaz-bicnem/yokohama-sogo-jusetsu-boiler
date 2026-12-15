@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { PageColumnsSection } from "@/components/blog/PageColumns";
 import { ContactPhotoGuide } from "@/components/content/Widgets";
 import { CtaBand } from "@/components/sections/CtaBand";
 import { JsonLd } from "@/components/seo/JsonLd";
@@ -210,6 +211,7 @@ export default function FlowPage() {
         </div>
       </section>
 
+      <PageColumnsSection path="/flow" />
       <CtaBand id="cta-flow" />
       <JsonLd data={faqSchema(FAQS)!} />
     </>

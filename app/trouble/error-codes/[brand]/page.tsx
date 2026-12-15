@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { PageColumnsSection } from "@/components/blog/PageColumns";
 import { notFound } from "next/navigation";
 import { CtaBand } from "@/components/sections/CtaBand";
 import { Icon } from "@/components/ui/Icon";
@@ -244,6 +245,7 @@ export default async function ErrorCodesBrandPage({ params }: Params) {
         </div>
       </section>
 
+      <PageColumnsSection path={errorCodesBrandPath(brandId)} />
       <CtaBand id="cta-error-codes" title="番号と型番が分かれば、交換の機種と費用をご案内できます" />
     </>
   );

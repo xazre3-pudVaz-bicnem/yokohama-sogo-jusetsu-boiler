@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { PageColumnsSection } from "@/components/blog/PageColumns";
 import { ManufacturerLogoGrid } from "@/components/brand/ManufacturerLogoGrid";
 import { ProductExplorer, type FilterGroup } from "@/components/product/ProductExplorer";
 import { QuickFinder } from "@/components/product/QuickFinder";
@@ -110,6 +111,7 @@ export default function ProductsPage() {
         </div>
       </section>
 
+      <PageColumnsSection path="/products" />
       <CtaBand id="cta-products" />
       <JsonLd data={itemListSchema("給湯器の商品一覧", products.map((p) => ({ name: `${p.modelNumber}（${p.name}）`, href: productPath(p) })))} />
     </>

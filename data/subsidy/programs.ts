@@ -162,8 +162,13 @@ export const chintaiShoene2026 = {
   name: "賃貸集合給湯省エネ2026事業",
   formalName: "既存賃貸集合住宅用小型省エネルギー型給湯器導入促進事業費補助金（賃貸集合給湯省エネ2026事業）",
   ministry: "経済産業省",
+  /** 額・対象などを公式ページで確かめた日 */
   verifiedAt: "2026-10-14",
-  status: "open" as "open" | "closed",
+  status: "closed" as "open" | "closed",
+  /** 受付を終えた日（予算の上限に達した日） */
+  closedAt: "2026-11-17",
+  /** 受付の状況（status・closedAt）を公式のトップで確かめた日（「2026年11月17日　予算上限到達」「交付申請の受付を終了しました」） */
+  statusVerifiedAt: "2026-12-15",
   budgetOkuYen: 35,
   /** 基本額（1台あたり・円） */
   base: { withoutReheat: 50000, withReheat: 70000 },
@@ -174,6 +179,7 @@ export const chintaiShoene2026 = {
   urls: {
     top: "https://chintai-shoene2026.meti.go.jp/",
     about: "https://chintai-shoene2026.meti.go.jp/about/",
+    graph: "https://chintai-shoene2026.meti.go.jp/graph/",
   },
 } as const;
 

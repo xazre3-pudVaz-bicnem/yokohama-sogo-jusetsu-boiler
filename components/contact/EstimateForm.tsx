@@ -4,10 +4,10 @@ import Link from "next/link";
 import { startTransition, useActionState, useEffect, useRef, useState, type FormEvent } from "react";
 import { submitEstimate } from "@/app/contact/actions";
 import { newToken, shrinkPhoto } from "@/components/contact/photo-utils";
-import { ProductContextNote, readProductContext } from "@/components/contact/ProductContext";
+import { ProductContextNote, readComparePurpose, readProductContext } from "@/components/contact/ProductContext";
 import { Icon } from "@/components/ui/Icon";
 import { desiredTypeKey, forgetLead, rememberLead } from "@/lib/analytics";
-import { estimateLabels, estimateOptions, initialEstimateState, PHOTO_RULES, type EstimateField, type EstimateSelectField } from "@/lib/contact-fields";
+import { COMPARE_REASON, estimateLabels, estimateOptions, initialEstimateState, PHOTO_RULES, type EstimateField, type EstimateSelectField } from "@/lib/contact-fields";
 
 /**
  * お見積もりフォーム（画面側）。
@@ -51,6 +51,13 @@ export function EstimateForm({ note, preview = false, lineUrl }: { note: string;
     if (product && input && !input.value) input.value = product;
     const pageInput = formRef.current?.elements.namedItem("productPage") as HTMLInputElement | null;
     if (page && pageInput && !pageInput.value) pageInput.value = page;
+    // ほかの会社の見積書と比べたい（?reason=compare）：理由を選んでおき、写真の欄が見えるよう詳しい項目を開く
+    if (readComparePurpose()) {
+      const reason = formRef.current?.elements.namedItem("reason") as HTMLSelectElement | null;
+      if (reason && !reason.value) reason.value = COMPARE_REASON;
+      const details = reason?.closest("details");
+      if (details) details.open = true;
+    }
   }, [state.attempt]);
 
   // 結果が返ってきたら、メッセージの位置まで戻す
@@ -274,7 +281,7 @@ export function EstimateForm({ note, preview = false, lineUrl }: { note: string;
               {/* 写真 */}
               <div>
                 <p className="text-[0.9375rem] font-bold text-ink">
-                  写真<span className="ml-2 text-xs font-normal text-ink-mute">型番のシール・本体の全体・リモコン（{PHOTO_RULES.maxFiles}枚まで）</span>
+                  写真<span className="ml-2 text-xs font-normal text-ink-mute">型番のシール・本体の全体・リモコン・ほかの会社の見積書（{PHOTO_RULES.maxFiles}枚まで）</span>
                 </p>
                 <div className="mt-2 rounded-2xl border-2 border-dashed border-silver-300 bg-paper-2 px-4 py-4">
                   <label className="btn btn-outline btn-sm cursor-pointer">

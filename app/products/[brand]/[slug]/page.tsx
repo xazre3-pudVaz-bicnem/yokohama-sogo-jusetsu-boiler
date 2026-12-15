@@ -8,6 +8,7 @@ import { ProductCard } from "@/components/product/ProductCard";
 import { ProductGallery } from "@/components/product/ProductGallery";
 import { CtaBand } from "@/components/sections/CtaBand";
 import { JsonLd } from "@/components/seo/JsonLd";
+import { isContactFormShown } from "@/lib/contact";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
 import { FaqList } from "@/components/ui/FaqList";
 import { Icon } from "@/components/ui/Icon";
@@ -16,7 +17,7 @@ import { Phrase } from "@/components/ui/Phrase";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { getCategory, gouGuide, housingLabels, installationLabels } from "@/data/categories";
 import { allFaqs } from "@/data/faq";
-import { kyutouShoene2026 as k, yokohamaYgrep2026 as y } from "@/data/subsidy/programs";
+import { chintaiShoene2026, kyutouShoene2026 as k, yokohamaYgrep2026 as y } from "@/data/subsidy/programs";
 import { worksOfProduct } from "@/data/works";
 import { extraCostItems, productNotes } from "@/lib/product-notes";
 import { capacityLabel, getBrand, getProduct, manufacturerPriceLabel, priceView, productPath, products, productTitle, quoteHref, relatedProducts, subsidyView, toCard } from "@/lib/products";
@@ -348,6 +349,17 @@ export default async function ProductPage({ params }: Params) {
                       </a>
                     )}
                   </div>
+                  {/* ほかの会社の見積書をお持ちの方の入口（2026-12-15 の依頼）。フォームで理由を選んだ状態にし、見積書の写真を送れるようにする。
+                      写真の欄はフォームにあるので、フォームを出していないとき（メール送信の設定が無い本番）は出さない */}
+                  {isContactFormShown() && (
+                    <p className="text-[0.8125rem] leading-[1.8] text-ink-mute">
+                      ほかの会社の見積書をお持ちなら、
+                      <Link href={`${quote}&reason=compare`} className="text-link">
+                        写真を添えてご相談ください
+                      </Link>
+                      。同じ機種・同じ工事の内容で、内訳の分かる見積書をお出しします。
+                    </p>
+                  )}
                   <CompareToggle id={p.id} model={p.modelNumber} />
                 </div>
               </div>
@@ -664,7 +676,9 @@ export default async function ProductPage({ params }: Params) {
               )}
               {p.category === "eco-jozu" && (
                 <p className="mt-4 text-[0.9375rem] leading-[1.95]">
-                  エコジョーズは、窓などの断熱の改修と一緒に行う場合（みらいエコ住宅2026事業）と、賃貸の集合住宅のオーナーが替える場合（賃貸集合給湯省エネ2026事業）に、国の別の制度の対象になることがあります。
+                  {chintaiShoene2026.status === "closed"
+                    ? `エコジョーズは、窓などの断熱の改修と一緒に行う場合に、国の別の制度（みらいエコ住宅2026事業）の対象になることがあります。賃貸の集合住宅のオーナー向けの賃貸集合給湯省エネ2026事業は、${formatDateJa(chintaiShoene2026.closedAt)}に予算の上限に達し、受付を終了しました。`
+                    : "エコジョーズは、窓などの断熱の改修と一緒に行う場合（みらいエコ住宅2026事業）と、賃貸の集合住宅のオーナーが替える場合（賃貸集合給湯省エネ2026事業）に、国の別の制度の対象になることがあります。"}
                   <Link href="/subsidy/mirai-eco-jutaku" className="text-link ml-1">
                     制度の違い
                   </Link>
@@ -774,7 +788,7 @@ export default async function ProductPage({ params }: Params) {
 
       <CtaBand id="cta-product" title={`${p.modelNumber}のお見積もり`} query={quote.split("?")[1]} />
 
-      <JsonLd data={productSchema(p, { brandName: brand.name, brandCompany: brand.company, categoryName: cat.name, description: describe(p), path })} />
+      <JsonLd data={productSchema(p, { brandName: brand.name, brandCompany: brand.company, categoryName: cat.name, description: describe(p), path, totalInTax: price.totalInTax })} />
     </>
   );
 }

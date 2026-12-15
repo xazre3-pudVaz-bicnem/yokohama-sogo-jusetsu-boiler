@@ -38,6 +38,9 @@ const TOKENS: Record<string, string> = {
   chintaiBase: manYen(chintaiShoene2026.base.withoutReheat),
   chintaiBaseReheat: manYen(chintaiShoene2026.base.withReheat),
   chintaiBonus: manYen(chintaiShoene2026.bonus),
+  // 受付を終えた日と、それを確かめた日（地域のページ・解説ページの本文で使う。受付が続いている間は、この2つを本文に書かない）
+  chintaiClosedAt: formatDateJa(chintaiShoene2026.closedAt),
+  chintaiStatusVerifiedAt: formatDateJa(chintaiShoene2026.statusVerifiedAt),
   // 横浜市（ポイントなどの還元）
   ygrepEcocute: `${manYen(y.points.ecocute)}分`,
   ygrepEnefarm: `${manYen(y.points.enefarm)}分`,

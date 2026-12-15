@@ -91,7 +91,7 @@ export default function ContactPage() {
           </div>
 
           {/* ほかの連絡方法 */}
-          <aside aria-label="お電話・LINE でのご相談" className="space-y-6 lg:sticky lg:top-24 lg:self-start">
+          <aside aria-label="お電話・LINE でのご相談と、お見積もりまでの流れ" className="space-y-6 lg:sticky lg:top-24 lg:self-start">
             {phone && (
               <div className="card card-line px-5 py-5">
                 <p className="font-heading text-[0.9375rem] font-black text-navy-900">お電話でのご相談</p>
@@ -122,6 +122,15 @@ export default function ContactPage() {
                     )}
                   </div>
                 </div>
+              </div>
+            )}
+            {/* ほかの会社の見積書と比べたい方へ（2026-12-15 の依頼）。フォームが出ているときだけ（写真の欄はフォームにある） */}
+            {shown && (
+              <div className="card card-line px-5 py-5">
+                <p className="font-heading text-[0.9375rem] font-black text-navy-900">ほかの会社の見積書と比べたい方へ</p>
+                <p className="mt-2 text-[0.8125rem] leading-[1.85]">
+                  フォームの「交換を考えている理由」で「ほかの会社の見積もりと比べたい」を選び、見積書の写真を添えてお送りください。同じ機種・同じ工事の内容で、内訳の分かる見積書をお出しします。
+                </p>
               </div>
             )}
             <div className="rounded-xl bg-cream px-5 py-5">

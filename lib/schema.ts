@@ -194,12 +194,13 @@ export function plainText(s: string): string {
 /**
  * 商品（機種のページ）。
  * - 画面に出している、公式で確かめた事実だけを書く。
- * - offers（販売価格）は、当社の販売価格が入っているときだけ出す。メーカー希望小売価格を販売価格として出さない。
+ * - offers（販売価格）は、画面に出している工事費込みの総額（税込）があるときだけ出す。画面と同じ金額（lib/products.ts の priceView）。
+ *   本体だけの価格・メーカー希望小売価格を販売価格として出さない。在庫は確かめていないので availability は出さない。
  * - image は、掲載の許諾を得た製品写真があるときだけ出す。
  * - 口コミ・星の評価は出さない（実在しないため）。
  */
-export function productSchema(p: Product, opts: { brandName: string; brandCompany: string; categoryName: string; description: string; path: string }): Json {
-  const total = p.salesPrice;
+export function productSchema(p: Product, opts: { brandName: string; brandCompany: string; categoryName: string; description: string; path: string; totalInTax: number | null }): Json {
+  const total = opts.totalInTax;
   return clean({
     "@context": "https://schema.org",
     "@type": "Product",
@@ -221,6 +222,7 @@ export function productSchema(p: Product, opts: { brandName: string; brandCompan
             "@type": "Offer",
             price: total,
             priceCurrency: "JPY",
+            description: "本体・リモコン・標準工事・既存の機器の撤去と処分を含む総額（税込）",
             url: url(opts.path),
             seller: { "@id": ORG_ID },
             itemCondition: "https://schema.org/NewCondition",

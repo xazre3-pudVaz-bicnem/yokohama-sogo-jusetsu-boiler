@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { PageColumnsSection } from "@/components/blog/PageColumns";
 import { PageLinkRows } from "@/components/content/PageLinks";
 import { CtaBand } from "@/components/sections/CtaBand";
 import { JsonLd } from "@/components/seo/JsonLd";
@@ -96,6 +97,7 @@ export default function GuideIndexPage() {
         </div>
       </section>
 
+      <PageColumnsSection path="/guide" />
       <CtaBand id="cta-guide" />
       <JsonLd data={itemListSchema("給湯器の選び方", pages.map((p) => ({ name: fillTokens(p.h1), href: contentPagePath(p) })))} />
     </>

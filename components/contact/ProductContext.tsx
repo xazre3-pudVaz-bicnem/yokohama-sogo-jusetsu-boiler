@@ -6,6 +6,11 @@ import { useSyncExternalStore, type ReactNode } from "react";
 /** 見ていた機種のページの形（lib/contact.ts の PRODUCT_PAGE_PATTERN と同じ） */
 const PAGE = /^\/products\/[a-z0-9-]+\/[a-z0-9-]+$/;
 
+/** ?reason=compare（ほかの会社の見積書と比べたい）で開いたか */
+export function readComparePurpose(): boolean {
+  return new URLSearchParams(window.location.search).get("reason") === "compare";
+}
+
 /** URL の ?product=（メーカー・型番・商品名）と ?page=（機種のページ）を読む */
 export function readProductContext(): { product: string; page: string } {
   const sp = new URLSearchParams(window.location.search);

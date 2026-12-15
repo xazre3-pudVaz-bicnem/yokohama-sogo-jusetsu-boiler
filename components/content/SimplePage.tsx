@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
+import { PageColumns } from "@/components/blog/PageColumns";
 import { CtaBand } from "@/components/sections/CtaBand";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { FaqList } from "@/components/ui/FaqList";
@@ -21,8 +22,11 @@ export function PageFooterBlocks({
   checkedAt,
   related,
   ctaTitle,
+  columnsPath,
 }: {
   id: string;
+  /** コラムの入口に使うページのパス（無ければ /{id}。種類のページは id とパスが同じ） */
+  columnsPath?: string;
   faqs: { q: string; a: string }[];
   faqTitle: string;
   sources: SourceRef[];
@@ -64,6 +68,7 @@ export function PageFooterBlocks({
               </ul>
             </nav>
           )}
+          <PageColumns path={columnsPath ?? `/${id}`} />
           {sources.length > 0 && (
             <aside aria-labelledby={`${id}-sources`} className="rounded-xl bg-paper-2 px-5 py-6 sm:px-7">
               <h2 id={`${id}-sources`} className="text-sm font-bold text-navy-900">
