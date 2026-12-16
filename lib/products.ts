@@ -152,6 +152,46 @@ export function manufacturerPriceLabel(p: Product): string | null {
   return `${formatYen(m.amount)}（${m.tax === "included" ? "税込" : "税抜"}）`;
 }
 
+/** 「本体〇％OFF」の割合。出さない機種は null */
+export type DiscountView = {
+  /** 割合（％・整数。小数点以下は切り捨て） */
+  rate: number;
+  /** 札の1行目：希望小売価格が本体だけのものは「本体」、本体とリモコンなどのセットの価格は「機器」 */
+  basis: "本体" | "機器";
+  /** 比べた希望小売価格の範囲の短い言い方（「本体のみ」「機器のセット」） */
+  scope: string;
+  /** 比べたメーカー希望小売価格（税込） */
+  msrpTaxIn: number;
+  /** 比べた当社の工事費込みの総額（税込） */
+  totalInTax: number;
+};
+
+/**
+ * 「本体〇％OFF」（2026-12-16 に依頼者が「価格のところ本体〇％OFFって感じで価格も赤字で安さをアピールするようにして」）。
+ * 割合 ＝（メーカー希望小売価格 − 当社の工事費込みの総額）÷ メーカー希望小売価格。どちらも税込。小数点以下は切り捨て（多めに見せない）。
+ * - 比べるのは、メーカーが公表している希望小売価格（`manufacturerPrice`。出典の URL つき）だけ。
+ *   希望小売価格を公表していない機種・当社の総額を載せていない機種には出さない。
+ * - 総額には、本体のほかにリモコン・標準工事・撤去処分も入っている。本体だけの値段で比べれば、割合はこれより小さくならない。
+ * - 希望小売価格が本体だけのもの（`includes` が「本体のみ」で始まる）は「本体」。本体とリモコンなどのセットの価格（コロナのエコキュート・
+ *   ハイブリッドのシステムの価格）は「機器」と書く（セットの価格と比べた割合を「本体」と書くと、本体だけで比べたときより大きく見えることがあるため）。
+ * - 割合のすぐ近くに、比べた希望小売価格と、工事費込みの総額と比べたことを書く（消費者庁の価格表示の考え方。「定価」「最大」「最安」とは書かない）。
+ */
+export function discountView(p: Product): DiscountView | null {
+  const m = p.manufacturerPrice;
+  const total = priceView(p).totalInTax;
+  if (!m || total === null) return null;
+  const msrpTaxIn = m.tax === "included" ? m.amount : Math.round((m.amount * 11) / 10);
+  if (!(msrpTaxIn > 0) || !(total > 0) || total >= msrpTaxIn) return null;
+  // 整数のまま計算する（小数の誤差で、64 が 63 にならないように）
+  const rate = Math.floor(((msrpTaxIn - total) * 100) / msrpTaxIn);
+  if (rate < 1) return null;
+  const bodyOnly = m.includes.startsWith("本体のみ");
+  return { rate, basis: bodyOnly ? "本体" : "機器", scope: bodyOnly ? "本体のみ" : "機器のセット", msrpTaxIn, totalInTax: total };
+}
+
+/** 商品カード・比較の表に渡す、割合の軽い形 */
+export type CardDiscount = Pick<DiscountView, "rate" | "basis" | "scope">;
+
 /* ------------------------------------------------------------------ */
 /* 補助金                                                              */
 /* ------------------------------------------------------------------ */
@@ -264,6 +304,8 @@ export type ProductCardData = {
   msrpAmount: number | null;
   /** 当社の工事費込みの総額（すべての金額が入っているときだけ） */
   total: number | null;
+  /** 「本体〇％OFF」（discountView。出さない機種は null） */
+  discount: CardDiscount | null;
   subsidyBadge: string | null;
   subsidyEligible: boolean;
   /** 代表の製品写真（無ければ null。画面では設置タイプの図を出す） */
@@ -279,6 +321,7 @@ export function toCard(p: Product): ProductCardData {
   const c = getCategory(p.category);
   const s = subsidyView(p);
   const price = priceView(p);
+  const d = discountView(p);
   return {
     id: p.id,
     href: productPath(p),
@@ -302,6 +345,7 @@ export function toCard(p: Product): ProductCardData {
     msrp: manufacturerPriceLabel(p),
     msrpAmount: p.manufacturerPrice?.amount ?? null,
     total: price.totalInTax,
+    discount: d ? { rate: d.rate, basis: d.basis, scope: d.scope } : null,
     subsidyBadge: s.short,
     subsidyEligible: s.eligible,
     image: p.images[0] ? { src: p.images[0].src, alt: p.images[0].alt, width: p.images[0].width, height: p.images[0].height } : null,

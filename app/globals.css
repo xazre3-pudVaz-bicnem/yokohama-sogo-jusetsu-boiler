@@ -1467,6 +1467,111 @@
   .pcard .product-visual img {
     transition: transform 0.4s var(--ease-out-soft);
   }
+  /* 商品カードの価格の枠（components/product/ProductCard.tsx）。
+     幅の狭いカード（トップの横に送る一覧・1024px の4列など）では、札と金額を小さくする（枠の中の幅で3段階。画面の幅では決めない） */
+  .price-box {
+    container: price-box / inline-size;
+    padding: 0.625rem 0.75rem;
+    border: 2px dashed var(--color-cta-100);
+    border-radius: 0.75rem;
+    background: var(--color-cta-50);
+  }
+  /* 狭い枠：1行目に札と見出し、2行目に金額（枠の幅いっぱい）。10rem 以上：札を左に置き、右に見出しと金額を重ねる */
+  .price-box-main {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-areas:
+      "badge label"
+      "price price";
+    align-items: center;
+    column-gap: 0.5rem;
+    row-gap: 0.25rem;
+  }
+  .price-box-main > .off-badge {
+    grid-area: badge;
+  }
+  .price-box-label {
+    grid-area: label;
+    justify-self: end;
+    text-align: right;
+  }
+  .price-box-amount {
+    grid-area: price;
+    justify-self: end;
+    font-size: 1.25rem;
+  }
+  .price-box .off-badge {
+    font-size: 0.875rem;
+  }
+  @container price-box (min-width: 10rem) {
+    .price-box-main {
+      grid-template-areas:
+        "badge label"
+        "badge price";
+      align-content: center;
+      min-height: 3.5rem;
+    }
+    .price-box-label {
+      align-self: end;
+    }
+    .price-box-amount {
+      align-self: start;
+    }
+  }
+  @container price-box (min-width: 13.5rem) {
+    .price-box-main {
+      column-gap: 0.625rem;
+      min-height: 4.25rem;
+    }
+    .price-box-amount {
+      font-size: 1.625rem;
+    }
+    .price-box .off-badge {
+      font-size: 1.0625rem;
+    }
+  }
+
+  /* 「本体〇％OFF」の丸い札（2026-12-16 の依頼。components/product/OffBadge.tsx）。
+     大きさは font-size で変える（中の文字は em）。白い文字と赤（cta-700）のコントラストは 5.4:1 */
+  .off-badge {
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 4em;
+    height: 4em;
+    border-radius: 9999px;
+    background: var(--color-cta-700);
+    box-shadow: 0 0.18em 0 var(--color-cta-800);
+    color: #fff;
+    font-size: 0.875rem;
+    line-height: 1;
+    text-align: center;
+  }
+  .off-badge-basis,
+  .off-badge-off {
+    font-family: var(--font-heading);
+    font-size: 0.72em;
+    font-weight: 900;
+    letter-spacing: 0.06em;
+  }
+  .off-badge-rate {
+    margin-block: 0.08em 0.05em;
+    font-family: var(--font-display);
+    font-feature-settings: "tnum", "lnum";
+    font-size: 1.5em;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+  .off-badge-rate small {
+    margin-left: 0.04em;
+    font-size: 0.55em;
+    font-weight: 700;
+  }
+  .off-badge-lg {
+    font-size: 1.25rem;
+  }
 
   /* メーカーのロゴを置く白い札（ロゴの元の色が見えるよう、地は白にする） */
   .logo-tile {

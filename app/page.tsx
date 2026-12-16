@@ -626,7 +626,7 @@ export default async function HomePage() {
       {/* 12. 給湯器の交換費用 */}
       <section aria-labelledby="cost" className="cv bg-white">
         <div className="container-x section">
-          <Heading id="cost" eyebrow="交換費用" lead="当社の工事費込みの価格は、設置の条件を確かめてからのお見積もりです。参考に、メーカーの希望小売価格の幅を並べます。">
+          <Heading id="cost" eyebrow="交換費用" lead="当社の工事費込みの価格は、機種のページに載せています（載せていない機種は、設置の条件を確かめてからのお見積もりです）。参考に、メーカーの希望小売価格の幅を並べます。">
             交換の費用は、<span className="em-red">5つの内訳</span>で決まる
           </Heading>
           <div className="mx-auto mt-9 max-w-4xl">

@@ -84,7 +84,7 @@ export default function ProductsPage() {
             <h2 id="products-notes" className="h-sub">
               価格について
             </h2>
-            <p className="mt-2 text-[0.9063rem] leading-[1.95]">工事費込みの価格は、設置の条件を確かめてからお見積もりでお出しします。メーカー希望小売価格は、メーカーが公表している参考の価格です。</p>
+            <p className="mt-2 text-[0.9063rem] leading-[1.95]">工事費込みの価格は、本体・リモコン・標準工事・既存の機器の撤去と処分を含む総額（税込）です。価格を載せていない機種と、追加の工事が要るときは、設置の条件を確かめてからお見積もりでお出しします。「本体〇％OFF」は、メーカーが公表している希望小売価格（税込）と、工事費込みの総額を比べた割合です（小数点以下は切り捨て）。</p>
             <Link href="/guide/cost" className="link-arrow mt-2 !text-sm">
               交換費用の考え方
               <Icon name="arrowRight" className="size-4" />

@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { MakerLogo } from "@/components/brand/MakerLogo";
 import { CompareToggle } from "@/components/product/CompareControls";
 import { ModelNumber } from "@/components/product/ModelNumber";
+import { OffBadge } from "@/components/product/OffBadge";
 import { ProductCard } from "@/components/product/ProductCard";
 import { ProductGallery } from "@/components/product/ProductGallery";
 import { CtaBand } from "@/components/sections/CtaBand";
@@ -20,7 +21,7 @@ import { allFaqs } from "@/data/faq";
 import { chintaiShoene2026, kyutouShoene2026 as k, yokohamaYgrep2026 as y } from "@/data/subsidy/programs";
 import { worksOfProduct } from "@/data/works";
 import { extraCostItems, productNotes } from "@/lib/product-notes";
-import { capacityLabel, getBrand, getProduct, manufacturerPriceLabel, priceView, productPath, products, productTitle, quoteHref, relatedProducts, subsidyView, toCard } from "@/lib/products";
+import { capacityLabel, discountView, getBrand, getProduct, manufacturerPriceLabel, priceView, productPath, products, productTitle, quoteHref, relatedProducts, subsidyView, toCard } from "@/lib/products";
 import { productSchema } from "@/lib/schema";
 import { buildMetadata, formatDateJa, formatYen } from "@/lib/seo";
 import { lineUrl, primaryPhone, telHref } from "@/lib/site";
@@ -203,6 +204,7 @@ export default async function ProductPage({ params }: Params) {
   const cat = getCategory(p.category);
   const price = priceView(p);
   const msrp = manufacturerPriceLabel(p);
+  const discount = discountView(p);
   const sub = subsidyView(p);
   const notes = productNotes(p);
   const related = relatedProducts(p, 4);
@@ -317,14 +319,42 @@ export default async function ProductPage({ params }: Params) {
               {/* 価格と見積もり。data-hero-cta：この枠が見えているあいだは、スマホの下部の固定ボタンを隠す（同じボタンを二重に並べない）。
                   data-quote-href：見えていないあいだ、固定ボタンに「この商品で見積もり」を出す（components/layout/MobileCtaBar.tsx） */}
               <div data-hero-cta data-quote-href={quote} className="mt-5 rounded-xl border border-silver-200 bg-white px-5 py-5 shadow-[var(--shadow-card)] sm:px-6">
-                <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-                  <p className="text-sm font-bold text-navy-900">工事費込み価格</p>
-                  <p className="font-heading text-[1.375rem] font-bold text-navy-900">{price.totalInTax !== null ? <span className="num text-[1.75rem] font-semibold">{formatYen(price.totalInTax)}</span> : "無料お見積もり"}</p>
-                </div>
+                {/* 当社の価格は赤。「本体〇％OFF」の札は discountView で計算したものだけ（2026-12-16 の依頼）。
+                    札のすぐ下に、比べた希望小売価格と、工事費込みの総額と比べたことを書く */}
+                {discount ? (
+                  <div className="flex items-center gap-4">
+                    <OffBadge discount={discount} size="lg" />
+                    <div className="min-w-0 flex-1 text-right">
+                      <p className="text-sm font-bold text-navy-900">
+                        工事費込み価格<span className="text-xs font-normal">（税込）</span>
+                      </p>
+                      <p className="mt-1.5 whitespace-nowrap font-heading font-bold leading-none text-cta-700">
+                        <span className="num text-[2.125rem]">{discount.totalInTax.toLocaleString("ja-JP")}</span>
+                        <span className="ml-0.5 text-lg">円</span>
+                      </p>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+                    <p className="text-sm font-bold text-navy-900">
+                      工事費込み価格{price.totalInTax !== null && <span className="text-xs font-normal">（税込）</span>}
+                    </p>
+                    <p className="font-heading text-[1.375rem] font-bold text-cta-700">{price.totalInTax !== null ? <span className="num text-[1.75rem] font-semibold">{formatYen(price.totalInTax)}</span> : "無料お見積もり"}</p>
+                  </div>
+                )}
                 {msrp && (
-                  <p className="mt-1 flex flex-wrap items-baseline justify-between gap-x-4 text-xs text-ink-mute">
-                    <span>メーカー希望小売価格（参考・当社の販売価格ではありません）</span>
-                    <span className="num">{msrp}</span>
+                  <p className="mt-2 flex flex-wrap items-baseline justify-between gap-x-4 text-xs text-ink-mute">
+                    <span>{discount ? `メーカー希望小売価格（${discount.scope}）` : "メーカー希望小売価格（参考・当社の販売価格ではありません）"}</span>
+                    <span className="num ml-auto">{msrp}</span>
+                  </p>
+                )}
+                {discount && (
+                  <p className="mt-1 text-xs leading-relaxed text-ink-mute">
+                    ※「{discount.basis}
+                    {discount.rate}％OFF」は、上のメーカー希望小売価格と、当社の工事費込みの総額を比べた割合です（小数点以下は切り捨て）。
+                    <a href="#price" className="text-link">
+                      くわしく
+                    </a>
                   </p>
                 )}
                 <p className="mt-3 text-[0.8125rem] leading-[1.85] text-ink-mute">
@@ -592,7 +622,7 @@ export default async function ProductPage({ params }: Params) {
                   ))}
                   <tr>
                     <th scope="row">工事費込みの総額</th>
-                    <td className="font-bold text-navy-900">{price.totalInTax !== null ? <span className="num">{formatYen(price.totalInTax)}（税込）</span> : "お見積もり"}</td>
+                    <td className="font-bold text-cta-700">{price.totalInTax !== null ? <span className="num">{formatYen(price.totalInTax)}（税込）</span> : "お見積もり"}</td>
                   </tr>
                 </tbody>
               </table>
@@ -605,6 +635,13 @@ export default async function ProductPage({ params }: Params) {
                     メーカーの価格の掲載ページ
                     <Icon name="external" className="size-3.5" />
                   </a>
+                </p>
+              )}
+              {discount && (
+                <p>
+                  「{discount.basis}
+                  {discount.rate}％OFF」は、このメーカー希望小売価格と、当社の工事費込みの総額（<span className="num">{formatYen(discount.totalInTax)}</span>・税込）を比べた割合です（小数点以下は切り捨て）。工事費込みの総額には、
+                  {discount.basis === "本体" ? "本体のほかに、リモコン・標準工事・既存の機器の撤去と処分も含みます。" : "機器のほかに、標準工事・既存の機器の撤去と処分も含みます。"}
                 </p>
               )}
               {!msrp && p.category === "ecocute" && <p className="text-[0.875rem] text-ink-mute">{brand.name}は、この機種のメーカー希望小売価格を公表していません。</p>}

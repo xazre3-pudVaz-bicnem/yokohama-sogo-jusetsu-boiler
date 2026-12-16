@@ -20,7 +20,7 @@ import {
   latestPerOperator,
   pricingIssues,
 } from "@/lib/pricing";
-import { getProduct, priceView, products } from "@/lib/products";
+import { discountView, getProduct, priceView, products, toCard } from "@/lib/products";
 import { productSchema } from "@/lib/schema";
 import { observationShapeErrors } from "./pricing-data";
 import { allowedBy, judge, parseRobots } from "./pricing-watch";
@@ -510,5 +510,48 @@ t("見張り：一覧のページでは、型番ごとの範囲で金額を探�
   assert.equal(judge(A, flatText("GT-2470SAW-1BL 131,100円 GT-2070SAW-1BL 127,700円"), both), "same");
   // 長い型番の中の短い型番は、その型番の出現に数えない
   assert.equal(judge({ listedModel: "GT-2470SAW-1", priceTaxIn: 120000 }, flatText("GT-2470SAW-1BL 120,000円"), ["GT-2470SAW-1", "GT-2470SAW-1 BL"]), "model-not-found");
+});
+t("「本体〇％OFF」：希望小売価格と工事費込みの総額から、切り捨てで計算する（多めに見せない。2026-12-16 の依頼）", () => {
+  let shown = 0;
+  for (const p of products) {
+    const d = discountView(p);
+    const total = priceView(p).totalInTax;
+    const m = p.manufacturerPrice;
+    if (!m || total === null) {
+      assert.equal(d, null, `${p.modelNumber}：希望小売価格か総額が無いのに、割合を出している`);
+      assert.equal(toCard(p).discount, null);
+      continue;
+    }
+    if (!d) continue;
+    shown++;
+    const msrpIn = m.tax === "included" ? m.amount : Math.round((m.amount * 11) / 10);
+    const exact = ((msrpIn - total) * 100) / msrpIn;
+    assert.ok(d.rate <= exact && exact - d.rate < 1, `${p.modelNumber}：${d.rate}％（実際は ${exact}％）`);
+    assert.ok(d.rate >= 1 && d.rate <= 99);
+    assert.equal(d.totalInTax, total);
+    assert.equal(d.msrpTaxIn, msrpIn);
+    assert.equal(d.basis, m.includes.startsWith("本体のみ") ? "本体" : "機器", p.modelNumber);
+    assert.deepEqual(toCard(p).discount, { rate: d.rate, basis: d.basis, scope: d.scope });
+  }
+  assert.ok(shown > 0, "割合を出す機種が1つも無い");
+  // 作った機種で：割り切れる値（小数の誤差で 64 が 63 にならない）・税抜の希望小売価格・セットの価格・総額のほうが高いとき
+  const base = products.find((x) => x.manufacturerPrice)!;
+  const make = (amount: number, tax: "included" | "excluded", includes: string, lines: [number, number, number, number] | null) => ({
+    ...base,
+    modelNumber: "TEST-0000",
+    manufacturerPrice: { ...base.manufacturerPrice!, amount, tax, includes },
+    salesPrice: lines?.[0] ?? null,
+    remotePrice: lines?.[1] ?? null,
+    installationPrice: lines?.[2] ?? null,
+    disposalPrice: lines?.[3] ?? null,
+    taxStatus: "included" as const,
+  });
+  assert.equal(discountView(make(100000, "included", "本体のみ。リモコン別売", [30000, 2000, 2000, 2000]))?.rate, 64);
+  assert.equal(discountView(make(100000, "excluded", "本体のみ。リモコン別売", [30000, 2000, 2000, 2000]))?.rate, 67);
+  assert.equal(discountView(make(100000, "included", "ヒートポンプユニット＋貯湯ユニット＋リモコン", [30000, 2000, 2000, 2000]))?.basis, "機器");
+  assert.equal(discountView(make(36000, "included", "本体のみ", [30000, 2000, 2000, 2000])), null);
+  assert.equal(discountView(make(36300, "included", "本体のみ", [30000, 2000, 2000, 2000])), null, "1％に満たないときは出さない");
+  assert.equal(discountView(make(100000, "included", "本体のみ", null)), null, "総額が無い機種には出さない");
+  assert.equal(discountView({ ...make(100000, "included", "本体のみ", [30000, 2000, 2000, 2000]), manufacturerPrice: null }), null);
 });
 console.log(`価格の計算の試験：${n} 件すべて合格`);

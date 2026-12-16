@@ -29,7 +29,7 @@ export type CompareItem = {
  * 選んだ機種（最大4機種）を、同じ項目で横に並べる。
  * 共有されたURL（/compare?ids=…）で開いたときは、その機種を選んだ状態にする。
  */
-export function CompareView({ items, rowLabels }: { items: CompareItem[]; rowLabels: string[] }) {
+export function CompareView({ items, rowLabels, accentRows = [] }: { items: CompareItem[]; rowLabels: string[]; /** 赤く太く出す行（当社の価格） */ accentRows?: string[] }) {
   const ids = useCompareIds();
 
   useEffect(() => {
@@ -120,7 +120,7 @@ export function CompareView({ items, rowLabels }: { items: CompareItem[]; rowLab
               <tr key={label}>
                 <th scope="row">{label}</th>
                 {selected.map((i) => (
-                  <td key={i.id} className="!whitespace-normal">
+                  <td key={i.id} className={`!whitespace-normal${accentRows.includes(label) && i.rows[label] ? " font-bold text-cta-700" : ""}`}>
                     {i.rows[label] || "—"}
                   </td>
                 ))}

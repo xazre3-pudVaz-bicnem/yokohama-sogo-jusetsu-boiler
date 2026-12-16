@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { MakerLogo } from "@/components/brand/MakerLogo";
 import { ModelNumber } from "@/components/product/ModelNumber";
+import { OffBadge } from "@/components/product/OffBadge";
 import { ProductImage } from "@/components/product/ProductImage";
 import type { ProductCardData } from "@/lib/products";
 
@@ -45,8 +46,10 @@ export function FeatureChips({ item, className = "" }: { item: Pick<ProductCardD
  *
  * 並び：種類の色の帯（メーカーのロゴ・種類）→ 製品写真 → 機能の札 → 型番・商品名・主な仕様 → 価格 → 見積もりのボタン。
  * - 枠と帯の色は種類で変わる（ガス：緑・エコキュート：水色・ハイブリッド：紫。app/globals.css の .pcard[data-cat]）。
- * - 価格：当社の工事費込みの価格が決まっていれば、それを出す。決まっていなければ「無料お見積もり」を主に出し、
- *   メーカー希望小売価格は、小さく補足として出す（当社の販売価格と誤解されないように。割引率は出さない）。
+ * - 価格：当社の工事費込みの価格（税込）が決まっていれば、赤で大きく出す。決まっていなければ「無料お見積もり」を主に出す。
+ *   メーカー希望小売価格は、小さく出す（当社の販売価格と誤解されないように）。
+ * - 「本体〇％OFF」の札（2026-12-16 の依頼）：discountView で計算したものだけ。札を出すときは、比べた希望小売価格の範囲
+ *   （本体のみ／機器のセット）と、工事費込みの総額で比べたことを、札と同じ枠の中に書く。
  * - ボタンは「この商品で見積もり」（赤）と「詳細を見る」。どのカードでも、カードの下端にそろえる。
  * - 写真・型番・「詳細を見る」は同じページへのリンク。読み上げで3回続かないよう、写真のリンクは読み上げから外す。
  *
@@ -101,20 +104,34 @@ export function ProductCard({
 
         {/* 価格とボタンは、カードの下端にそろえる（説明の行数がカードごとに違っても、横に並んだときに位置がそろう） */}
         <div className="mt-auto pt-4">
-          <dl className="rounded-xl border-2 border-dashed border-cta-100 bg-cta-50 px-3 py-2.5">
-            <div className="flex flex-wrap items-baseline justify-between gap-x-3">
-              <dt className="whitespace-nowrap text-xs font-bold text-ink-body">工事費込み価格</dt>
-              <dd className="ml-auto whitespace-nowrap font-heading text-[1rem] font-black text-cta-700">
-                {item.total !== null ? <span className="num text-xl font-bold">{item.total.toLocaleString("ja-JP")}円</span> : "無料お見積もり"}
-              </dd>
+          <div className="price-box">
+            {/* 札・見出し・金額の並びは、枠の幅で変わる（app/globals.css の .price-box-main） */}
+            <div className="price-box-main">
+              {item.discount && <OffBadge discount={item.discount} />}
+              <p className="price-box-label text-[0.6875rem] font-bold leading-snug text-ink-body">{item.total !== null ? "工事費込み・税込" : "工事費込み価格"}</p>
+              <p className="price-box-amount whitespace-nowrap font-heading font-black leading-none text-cta-700">
+                {item.total !== null ? (
+                  <>
+                    <span className="num font-bold">{item.total.toLocaleString("ja-JP")}</span>
+                    <span className="ml-0.5 text-[0.55em]">円</span>
+                  </>
+                ) : (
+                  <span className="text-[1rem]">無料お見積もり</span>
+                )}
+              </p>
             </div>
             {item.msrp && (
-              <div className="mt-0.5 flex flex-wrap items-baseline justify-between gap-x-3 text-[0.6875rem] leading-relaxed text-ink-mute">
-                <dt className="whitespace-nowrap">メーカー希望小売価格（参考）</dt>
+              <dl className="mt-1.5 flex flex-wrap items-baseline justify-between gap-x-3 text-[0.6875rem] leading-relaxed text-ink-mute">
+                {/* 幅の狭いカードでは「メーカー希望小売価格」と「（本体のみ）」の間で折り返す（語の途中で切らない） */}
+                <dt>
+                  <span className="whitespace-nowrap">メーカー希望小売価格</span>
+                  <span className="whitespace-nowrap">（{item.discount ? item.discount.scope : "参考"}）</span>
+                </dt>
                 <dd className="num ml-auto whitespace-nowrap">{item.msrp}</dd>
-              </div>
+              </dl>
             )}
-          </dl>
+            {item.discount && <p className="text-[0.6875rem] leading-relaxed text-ink-mute">※割合は工事費込みの総額で計算</p>}
+          </div>
           <Link href={item.quoteHref} className="btn btn-cta btn-xs mt-3 w-full">
             この商品で見積もり
           </Link>
