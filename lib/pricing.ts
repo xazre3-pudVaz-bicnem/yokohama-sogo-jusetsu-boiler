@@ -18,6 +18,13 @@ import { normalizeModel } from "@/lib/model-number";
 const DAY = 24 * 60 * 60 * 1000;
 const same = (a: string, b: string) => normalizeModel(a) === normalizeModel(b);
 
+/** 暦にある日付か（YYYY-MM-DD の形で、2026-00-15・2026-02-30 のような日は通さない） */
+export function isIsoDate(s: string): boolean {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(s)) return false;
+  const t = Date.parse(`${s}T00:00:00Z`);
+  return Number.isFinite(t) && new Date(t).toISOString().slice(0, 10) === s;
+}
+
 export function daysBetween(fromIso: string, toIso: string): number {
   return Math.round((Date.parse(`${toIso}T00:00:00Z`) - Date.parse(`${fromIso}T00:00:00Z`)) / DAY);
 }
@@ -116,6 +123,8 @@ export function invalidReason(o: CompetitorObservation, today: string, policy: P
   const gaps = coverageGaps(o);
   if (gaps.length) return `総額に含まれると確かめられないもの：${gaps.join("・")}`;
   const age = daysBetween(o.observedAt, today);
+  // 暦に無い日付（2026-00-15 など）は日数が計算できず、古さの判定をすり抜けるので使わない
+  if (!isIsoDate(o.observedAt) || !Number.isFinite(age)) return `調べた日が正しくない（${o.observedAt}）`;
   if (age < 0) return "調べた日が未来になっている";
   if (age > staleLimit(o.ourModel, policy)) return `調べてから ${age} 日たっている（${staleLimit(o.ourModel, policy)} 日まで）`;
   return null;
@@ -139,8 +148,10 @@ export function latestPerOperator(list: CompetitorObservation[]): CompetitorObse
   return [...byOp.values()];
 }
 
+/** 機種の原価。同じ型番の原価が2つあるときは使わない（どちらが正しいか分からない。pricingIssues が誤りにする） */
 export function costFor(model: string, list: PriceCost[] = []): PriceCost | undefined {
-  return list.find((c) => same(c.ourModel, model));
+  const rows = list.filter((c) => same(c.ourModel, model));
+  return rows.length === 1 ? rows[0] : undefined;
 }
 
 /** 下限（原価＋必要な粗利益。税込）。原価が1つでも欠けていれば null（下限が分からない） */
@@ -240,7 +251,7 @@ export function pricingIssues(
   const policy = data.policy ?? pricingPolicy;
   const errors: string[] = [];
   const warnings: string[] = [];
-  const isDate = (s: string) => /^\d{4}-\d{2}-\d{2}$/.test(s) && s <= today;
+  const isDate = (s: string) => isIsoDate(s) && s <= today;
   const inCatalog = (m: string) => catalogModels.some((c) => same(c, m));
 
   if (policy.autoPublish !== false) errors.push("価格の規則：候補を自動で公開しない（autoPublish は false）");
@@ -287,7 +298,12 @@ export function pricingIssues(
     }
   }
 
+  const costSeen = new Set<string>();
   costs.forEach((c) => {
+    // 同じ型番の原価が2つあると、古い原価で下限を確かめてしまうことがある（原価を直すときは、行を足さずに書き換える）
+    const costKey = normalizeModel(c.ourModel);
+    if (costSeen.has(costKey)) errors.push(`原価（${c.ourModel}）：同じ型番の原価が2つある（新しい原価だけを残す）`);
+    costSeen.add(costKey);
     if (!inCatalog(c.ourModel)) errors.push(`原価（${c.ourModel}）：カタログに無い型番`);
     if (!isDate(c.receivedAt)) errors.push(`原価（${c.ourModel}）：受け取った日が正しくない`);
   });

@@ -32,6 +32,44 @@ export function loadCosts(): { costs: PriceCost[]; from: string | null } {
   return { costs, from: file };
 }
 
+/**
+ * 記録の1件の値の形を確かめる（JSON は型が無いので、"false" のような文字列の真偽値や、決まりに無い値がそのまま通らないように）。
+ * 例：comparable が "false"（文字列）だと、真として扱われ、比べない記録で最低価格を作ってしまう。誤りの一覧を返す。
+ */
+export function observationShapeErrors(r: Record<string, unknown>): string[] {
+  const errs: string[] = [];
+  const str = (k: string, optional = false) => {
+    const v = r[k];
+    if (optional && (v === undefined || v === null)) return;
+    if (typeof v !== "string") errs.push(`${k} は文字列`);
+  };
+  const oneOf = (k: string, values: string[]) => {
+    if (!values.includes(r[k] as string)) errs.push(`${k} は ${values.map((v) => `"${v}"`).join("・")} のどれか（いまは ${JSON.stringify(r[k])}）`);
+  };
+  const bool = (k: string) => {
+    if (typeof r[k] !== "boolean") errs.push(`${k} は true か false（いまは ${JSON.stringify(r[k])}）`);
+  };
+  const numOrNull = (k: string, optional = false) => {
+    const v = r[k];
+    if (optional && v === undefined) return;
+    if (v !== null && !(typeof v === "number" && Number.isFinite(v))) errs.push(`${k} は数か null（いまは ${JSON.stringify(v)}）`);
+  };
+  for (const k of ["ourModel", "operator", "site", "url", "observedAt", "listedModel", "reason"]) str(k);
+  for (const k of ["remoteModel", "campaign", "stockNote", "notes"]) str(k, true);
+  bool("catalog");
+  bool("comparable");
+  oneOf("modelMatch", ["exact", "variant", "no"]);
+  oneOf("yokohamaService", ["yes", "unknown"]);
+  oneOf("subsidyBasis", ["before", "after", "n/a"]);
+  numOrNull("priceTaxIn");
+  numOrNull("warrantyProductYears", true);
+  numOrNull("warrantyWorkYears", true);
+  for (const k of ["includes", "excludes"]) {
+    if (!Array.isArray(r[k]) || (r[k] as unknown[]).some((x) => typeof x !== "string")) errs.push(`${k} は文字列の配列`);
+  }
+  return errs;
+}
+
 const REQUIRED_OBS: (keyof CompetitorObservation)[] = ["ourModel", "catalog", "operator", "site", "url", "observedAt", "listedModel", "modelMatch", "priceTaxIn", "includes", "excludes", "yokohamaService", "subsidyBasis", "comparable", "reason"];
 
 /** リポジトリの記録と、private/ の記録を合わせる（private/ は後ろ＝同じ会社・同じ日なら private/ の行を使う） */
@@ -41,7 +79,8 @@ export function loadObservations(): { observations: CompetitorObservation[]; pri
   const extra = readJsonArray(file, "競合の価格の記録").map((r, i) => {
     const missing = REQUIRED_OBS.filter((k) => !(k in r));
     if (missing.length) throw new Error(`競合の価格の記録の ${i + 1} 件目に、${missing.join("・")} がありません（${file}）`);
-    if (!Array.isArray(r.includes) || !Array.isArray(r.excludes)) throw new Error(`競合の価格の記録の ${i + 1} 件目：includes・excludes は配列`);
+    const shape = observationShapeErrors(r);
+    if (shape.length) throw new Error(`競合の価格の記録の ${i + 1} 件目（${String(r.operator)}・${String(r.ourModel)}）：${shape.join("／")}（${file}）`);
     return r as unknown as CompetitorObservation;
   });
   return { observations: [...competitorObservations, ...extra], privateFrom: file, privateCount: extra.length };

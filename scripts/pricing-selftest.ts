@@ -16,12 +16,14 @@ import {
   coverageGaps,
   floorPrice,
   invalidReason,
+  isIsoDate,
   latestPerOperator,
   pricingIssues,
 } from "@/lib/pricing";
 import { getProduct, priceView, products } from "@/lib/products";
 import { productSchema } from "@/lib/schema";
-import { allowedBy, parseRobots } from "./pricing-watch";
+import { observationShapeErrors } from "./pricing-data";
+import { allowedBy, judge, parseRobots } from "./pricing-watch";
 
 const today = "2026-12-15";
 const M = "GT-2470SAW-1 BL"; // 売れ筋（2日で古くなる）
@@ -464,5 +466,49 @@ t("見張り：robots.txt の読み方（まとめた節・* と $・一番長�
   assert.equal(allowedBy(r3, "/x.pdf?y"), true, "$ は末尾");
   const r4 = parseRobots("User-agent: price-check\nDisallow: /\n\nUser-agent: *\nAllow: /\n");
   assert.equal(allowedBy(r4, "/item"), false, "自分の名前の節があれば、そちらだけ");
+});
+t("暦に無い日付は使わない・点検で誤りにする（2026-12-16 の Codex のレビュー）", () => {
+  const catalog = [M, N, ...pricingPolicy.bestsellers];
+  assert.equal(isIsoDate("2026-12-15"), true);
+  for (const d of ["2026-00-15", "2026-02-30", "2026-13-01", "2026-1-5", ""]) assert.equal(isIsoDate(d), false, d);
+  assert.match(invalidReason(ob({ observedAt: "2026-00-15" }), today) ?? "", /調べた日が正しくない/);
+  assert.equal(candidateFor(M, today, { observations: [ob({ observedAt: "2026-00-15" })], costs: [], approvals: [] }).status, "no-competitor");
+  assert.ok(pricingIssues(catalog, today, { observations: [ob({ observedAt: "2026-02-30" })], costs: [], approvals: [] }).errors.some((e) => /調べた日が正しくない/.test(e)));
+});
+t("同じ型番の原価が2つあれば誤り・どちらも使わない（2026-12-16 の Codex のレビュー）", () => {
+  const catalog = [M, N, ...pricingPolicy.bestsellers];
+  const c = (purchase: number): PriceCost => ({ ourModel: M, purchase, installation: 10000, disposal: 5000, travel: 0, warranty: 0, minGrossProfit: 10000, taxStatus: "included", receivedAt: today, source: "試験" });
+  const r = pricingIssues(catalog, today, { observations: [], costs: [c(60000), c(90000)], approvals: [] });
+  assert.ok(r.errors.some((e) => /同じ型番の原価が2つ/.test(e)));
+  const k = candidateFor(M, today, { observations: [ob({})], costs: [c(60000), c(90000)], approvals: [] });
+  assert.equal(k.status, "needs-cost", "古い原価で下限を作らない");
+});
+t("記録のファイルの値の形（文字列の真偽値・決まりに無い値を通さない。2026-12-16 の Codex のレビュー）", () => {
+  const good = { ...ob({}) } as unknown as Record<string, unknown>;
+  assert.deepEqual(observationShapeErrors(good), []);
+  assert.ok(observationShapeErrors({ ...good, comparable: "false" }).some((e) => /comparable/.test(e)));
+  assert.ok(observationShapeErrors({ ...good, catalog: 1 }).some((e) => /catalog/.test(e)));
+  assert.ok(observationShapeErrors({ ...good, modelMatch: "same" }).some((e) => /modelMatch/.test(e)));
+  assert.ok(observationShapeErrors({ ...good, yokohamaService: true }).some((e) => /yokohamaService/.test(e)));
+  assert.ok(observationShapeErrors({ ...good, priceTaxIn: "130100" }).some((e) => /priceTaxIn/.test(e)));
+  assert.ok(observationShapeErrors({ ...good, includes: ["本体", 1] }).some((e) => /includes/.test(e)));
+  assert.deepEqual(observationShapeErrors({ ...good, priceTaxIn: null, campaign: null, notes: "メモ" }), []);
+});
+t("見張り：一覧のページでは、型番ごとの範囲で金額を探す（2026-12-16 の Codex のレビュー）", () => {
+  const A = { listedModel: "GT-2470SAW-1 BL", priceTaxIn: 131100 };
+  const B = { listedModel: "GT-2070SAW-1 BL", priceTaxIn: 127700 };
+  const flatText = (s: string) => s.replace(/\s+/g, "");
+  const both = [A.listedModel, B.listedModel];
+  // 1機種だけのページ：型番と金額があれば変わりなし
+  assert.equal(judge(A, flatText("GT-2470SAW-1BL 工事費込み 131,100円"), [A.listedModel]), "same");
+  assert.equal(judge(A, flatText("GT-2470SAW-1BL 工事費込み 129,800円"), [A.listedModel]), "price-not-found");
+  // 一覧：A の金額が変わり、B の欄に A の古い金額と同じ数字がある → A は「対応が確かめられない」（変わりなしにしない）
+  const list = flatText("GT-2470SAW-1BL 129,800円 GT-2070SAW-1BL 127,700円 ポイント131,100円分");
+  assert.equal(judge(A, list, both), "unclear");
+  assert.equal(judge(B, list, both), "same");
+  // 一覧で、どちらも自分の範囲に金額がある
+  assert.equal(judge(A, flatText("GT-2470SAW-1BL 131,100円 GT-2070SAW-1BL 127,700円"), both), "same");
+  // 長い型番の中の短い型番は、その型番の出現に数えない
+  assert.equal(judge({ listedModel: "GT-2470SAW-1", priceTaxIn: 120000 }, flatText("GT-2470SAW-1BL 120,000円"), ["GT-2470SAW-1", "GT-2470SAW-1 BL"]), "model-not-found");
 });
 console.log(`価格の計算の試験：${n} 件すべて合格`);

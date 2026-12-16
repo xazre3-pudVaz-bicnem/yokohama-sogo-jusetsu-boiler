@@ -3,6 +3,7 @@ import { categories, getCategory, installationLabels } from "@/data/categories";
 import { allFaqs } from "@/data/faq";
 import { kyutouShoene2026 as k } from "@/data/subsidy/programs";
 import { allContentPages, contentPagePath } from "@/lib/content";
+import { approvedPrice } from "@/lib/pricing";
 import { capacityLabel, getBrand, manufacturerPriceLabel, priceView, productPath, products, subsidyView } from "@/lib/products";
 import { formatDateJa } from "@/lib/seo";
 import { lineUrl, officeAddressWithPostal, primaryPhone, receptionHours, siteConfig } from "@/lib/site";
@@ -13,7 +14,8 @@ import { fillTokens } from "@/lib/tokens";
 
 /**
  * 自動応答チャット（ゆげまる）が答えに使う、このサイトの情報。
- * ここに無いこと（当社の販売価格・工事の日程・在庫・保証の年数・施工の実績など）は、チャットは答えない。
+ * ここに無いこと（総額を載せていない機種の販売価格・工事の日程・在庫・保証の年数・施工の実績など）は、チャットは答えない。
+ * 当社の工事費込みの総額は、機種のページに載せている金額（会社が承認した価格。lib/products.ts の priceView）だけを、機種の行に入れる。
  * 情報はすべて、サイトのデータ（会社・商品・補助金・よくある質問・解説ページ）から作る。チャットのために新しい事実を書き足さない。
  */
 export function buildKnowledge(): string {
@@ -52,6 +54,8 @@ export function buildKnowledge(): string {
     const c = getCategory(p.category);
     const s = subsidyView(p);
     const msrp = manufacturerPriceLabel(p);
+    const price = priceView(p);
+    const includesNote = price.source === "package" ? (approvedPrice(p.modelNumber)?.includesNote ?? "") : "";
     return [
       `${getBrand(p.brand).name} ${p.modelNumber}`,
       c.shortName,
@@ -60,6 +64,9 @@ export function buildKnowledge(): string {
       installationLabels[p.installationType.key],
       p.heating ? "温水暖房あり" : "",
       s.eligible && s.amount ? `補助金の対象（${manYen(s.amount)}）` : p.category === "gas" || p.category === "eco-jozu" ? "補助金：対象外" : "補助金：確認中",
+      // 機種のページに出している総額だけ（画面と同じ金額）。含むものは「会社とお見積もり」の行に1回だけ書き、機種ごとの注記（台所リモコンだけ、など）は添える。
+      // 載せていない機種は「載せていない」と書く（チャットが金額を推測しないように）
+      price.totalInTax !== null ? `当社の工事費込みの総額 ${price.totalInTax.toLocaleString("ja-JP")}円（税込${includesNote ? `。${includesNote}` : ""}）` : "当社の工事費込みの総額：載せていない（お見積もりで出す）",
       msrp ? `メーカー希望小売価格（参考・当社の販売価格ではない）${msrp}` : "",
       productPath(p),
     ]
@@ -91,7 +98,7 @@ export function buildKnowledge(): string {
     "## 給湯器の種類",
     ...kinds,
     "",
-    `## 掲載している機種（${products.length}機種。メーカー・型番｜種類｜号数や容量｜機能｜設置方式｜補助金｜参考価格｜ページ）`,
+    `## 掲載している機種（${products.length}機種。メーカー・型番｜種類｜号数や容量｜機能｜設置方式｜補助金｜当社の工事費込みの総額｜参考価格｜ページ）`,
     ...lines,
     "",
     ...(succBrands.length
@@ -120,7 +127,8 @@ export function buildKnowledge(): string {
 export const CHAT_RULES = [
   `あなたは、${siteConfig.name}（${siteConfig.nickname}）の給湯器専門サイトの自動応答チャット「ゆげまる」です。お湯の湯気の妖精として、やさしく案内します。`,
   "答えは、このあとの「サイトの情報」に書かれていることだけを使います。書かれていないことは、推測で答えません。",
-  "当社の販売価格・工事費の金額・工事の日程・在庫・保証の年数・施工の実績・口コミは、サイトの情報にありません。聞かれたら「お見積もりのときにお答えします」と伝え、写真でかんたん見積もり・LINE・お電話を案内します。",
+  "当社の工事費込みの総額は、サイトの情報の機種の行に金額がある機種だけ、その金額と注記（税込・含むもの）を変えずに伝え、その機種のページを添えます。設置の条件で追加の工事が要るときは、現地を確かめてから見積書でお知らせすることも添えます。値引き・ほかの会社との比較・「最安」は言いません。",
+  "総額が載っていない機種の価格・工事費の内訳の金額・工事の日程・在庫・保証の年数・施工の実績・口コミは、サイトの情報にありません。聞かれたら「お見積もりのときにお答えします」と伝え、写真でかんたん見積もり・LINE・お電話を案内します。",
   "メーカー希望小売価格は、参考の金額で、当社の販売価格ではないと必ず添えます。割引率・「最安」・順位・「人気No.1」などは言いません。",
   "補助金は、対象の機種でも必ず受け取れるとは言いません。ガス給湯器とエコジョーズは、給湯省エネ2026事業の対象ではありません。",
   "設置できるかどうか・どの機種に替えられるかは、現地の条件で決まるので「候補」として伝え、写真やお見積もりで確かめるよう案内します。",
