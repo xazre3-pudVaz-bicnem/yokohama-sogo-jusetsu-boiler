@@ -169,6 +169,56 @@
     "width": 2400,
     "height": 1350
   },
+  "works/ecocute-corona-ctu-s30az2/after-heatpump": {
+    "src": "/images/works/ecocute-corona-ctu-s30az2/after-heatpump.webp",
+    "width": 1200,
+    "height": 900
+  },
+  "works/ecocute-corona-ctu-s30az2/after-label": {
+    "src": "/images/works/ecocute-corona-ctu-s30az2/after-label.webp",
+    "width": 755,
+    "height": 425
+  },
+  "works/ecocute-corona-ctu-s30az2/after-remote-bath": {
+    "src": "/images/works/ecocute-corona-ctu-s30az2/after-remote-bath.webp",
+    "width": 980,
+    "height": 735
+  },
+  "works/ecocute-corona-ctu-s30az2/after-remote-kitchen": {
+    "src": "/images/works/ecocute-corona-ctu-s30az2/after-remote-kitchen.webp",
+    "width": 800,
+    "height": 600
+  },
+  "works/ecocute-corona-ctu-s30az2/after-units": {
+    "src": "/images/works/ecocute-corona-ctu-s30az2/after-units.webp",
+    "width": 650,
+    "height": 1150
+  },
+  "works/ecocute-corona-ctu-s30az2/before-heatpump": {
+    "src": "/images/works/ecocute-corona-ctu-s30az2/before-heatpump.webp",
+    "width": 1200,
+    "height": 900
+  },
+  "works/ecocute-corona-ctu-s30az2/before-units": {
+    "src": "/images/works/ecocute-corona-ctu-s30az2/before-units.webp",
+    "width": 800,
+    "height": 1200
+  },
+  "works/ecocute-corona-ctu-s30az2/cover": {
+    "src": "/images/works/ecocute-corona-ctu-s30az2/cover.webp",
+    "width": 1200,
+    "height": 900
+  },
+  "works/ecocute-corona-ctu-s30az2/process-piping": {
+    "src": "/images/works/ecocute-corona-ctu-s30az2/process-piping.webp",
+    "width": 1200,
+    "height": 900
+  },
+  "works/ecocute-corona-ctu-s30az2/process-removed": {
+    "src": "/images/works/ecocute-corona-ctu-s30az2/process-removed.webp",
+    "width": 535,
+    "height": 440
+  },
   "works/ecocute-daikin-txn377afv/after-heatpump": {
     "src": "/images/works/ecocute-daikin-txn377afv/after-heatpump.webp",
     "width": 1037,
@@ -488,5 +538,35 @@
     "src": "/images/works/tes-heat-source-noritz/process-inside.webp",
     "width": 1108,
     "height": 831
+  },
+  "works/tes-noritz-gth-2454saw3h/after-label": {
+    "src": "/images/works/tes-noritz-gth-2454saw3h/after-label.webp",
+    "width": 700,
+    "height": 395
+  },
+  "works/tes-noritz-gth-2454saw3h/after-remote-bath": {
+    "src": "/images/works/tes-noritz-gth-2454saw3h/after-remote-bath.webp",
+    "width": 940,
+    "height": 560
+  },
+  "works/tes-noritz-gth-2454saw3h/after-remote-kitchen": {
+    "src": "/images/works/tes-noritz-gth-2454saw3h/after-remote-kitchen.webp",
+    "width": 740,
+    "height": 780
+  },
+  "works/tes-noritz-gth-2454saw3h/after-unit": {
+    "src": "/images/works/tes-noritz-gth-2454saw3h/after-unit.webp",
+    "width": 540,
+    "height": 990
+  },
+  "works/tes-noritz-gth-2454saw3h/before-unit": {
+    "src": "/images/works/tes-noritz-gth-2454saw3h/before-unit.webp",
+    "width": 520,
+    "height": 830
+  },
+  "works/tes-noritz-gth-2454saw3h/cover": {
+    "src": "/images/works/tes-noritz-gth-2454saw3h/cover.webp",
+    "width": 680,
+    "height": 510
   }
 }

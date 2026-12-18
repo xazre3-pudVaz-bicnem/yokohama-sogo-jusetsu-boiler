@@ -4,7 +4,7 @@ import type { Product } from "@/data/products/types";
 import { chintaiShoene2026 as chintai, kyutouShoene2026 as k, miraiEco2026 as mirai, yokohamaYgrep2026 as y } from "@/data/subsidy/programs";
 import { works } from "@/data/works";
 import { unknownModelTokens } from "@/lib/blog-generator/model-numbers";
-import { getBrand, productPath, products } from "@/lib/products";
+import { getBrand, priceView, productPath, products } from "@/lib/products";
 import { formatDateJa, formatYen } from "@/lib/seo";
 import { contactWays, officeAddressWithPostal, primaryPhone, receptionHours, siteConfig } from "@/lib/site";
 import { kyutouPhase, manYen, phaseLabel } from "@/lib/subsidy";
@@ -58,9 +58,19 @@ function company(): string {
     "対応地域は横浜市戸塚区を中心に、横浜市と神奈川県・東京都。お見積もりと現地調査は無料。型番のシールと設置場所の写真があると、機種の候補と工事を見込みやすい",
     `補助金を使ったお取り替えのご相談と、申請のサポートを承っている。${registration}`,
     works.length ? `給湯器の施工事例は ${works.length} 件（事例のページにあることだけを書く）` : "給湯器の施工事例は、このサイトにまだ無い（当社の事例として書けることは無い）",
-    products.some((p) => p.salesPrice !== null) ? "" : "当社の販売価格・工事費は載せていない（機種のページでは「お見積もり」）",
+    pricedProductsFact(),
     `確認できていない（書かない）：${unknown.join("・")}。執筆は「${s.editorial.author}」`,
   ]);
+}
+
+/**
+ * 当社の価格を載せているか。2026-12-15 から、会社が承認した工事費込みの総額（data/pricing/approvals.ts）を機種のページに出している
+ * （salesPrice などの内訳は null のまま。それまでは salesPrice だけを見ていたので、価格を出したあとも「載せていない」と書いていた）
+ */
+function pricedProductsFact(): string {
+  const priced = products.filter((p) => priceView(p).hasPrice).length;
+  if (!priced) return "当社の販売価格・工事費は載せていない（機種のページでは「お見積もり」）";
+  return `当社の工事費込みの販売価格（税込）は、${priced}機種の機種のページに載せている（そのほかの機種は「お見積もり」）。金額は機種のページの表示だけを正とし、記事には金額を書かない。設置の条件によって追加の工事が要るときは、現地を確かめてから見積書で知らせる`;
 }
 
 /** いつも渡す、補助金の要点（金額と期限）。その日の状態は runtimeFacts の subsidy-phase */

@@ -106,11 +106,11 @@ const WORK_ROOT = path.join(ROOT, "assets", "line");
 const WORK_DEFAULT_FROM = "2026-12-07";
 const WORK_MAX_SIDE = 1200;
 
-/** ぼかし：いったん 1/14 に縮めてから戻す（字と二次元コードの形が残らない） */
-async function pixelate(buf, [left, top, width, height]) {
+/** ぼかし：いったん 1/14 に縮めてから戻す（字と二次元コードの形が残らない）。5つ目の値を書くと、その大きさの升目まで縮める（大きいほど形が残らない） */
+async function pixelate(buf, [left, top, width, height, block = 14]) {
   const small = await sharp(buf)
     .extract({ left, top, width, height })
-    .resize(Math.max(2, Math.round(width / 14)), Math.max(2, Math.round(height / 14)), { kernel: "cubic" })
+    .resize(Math.max(2, Math.round(width / block)), Math.max(2, Math.round(height / block)), { kernel: "cubic" })
     .toBuffer();
   return sharp(small).resize(width, height, { kernel: "cubic" }).blur(2).png().toBuffer();
 }
@@ -122,8 +122,37 @@ const MASK_RUF_05 = [[570, 723, 28, 40], [572, 802, 60, 22], [594, 1027, 34, 18]
 const MASK_TES_05 = [[471, 603, 26, 31], [384, 610, 66, 20]];
 // 2026-12-11 の貯湯ユニットの銘板（13）の製造番号の値（バーコードと二次元コードは、切り出す範囲の外）
 const MASK_SRT_13 = [[645, 751, 145, 40]];
+// 2026-12-17 のコロナの貯湯ユニットの銘板（10）の製造番号の値と二次元コード
+const MASK_CORONA_10 = [[425, 748, 360, 56], [790, 726, 80, 80]];
+// 2026-12-17 の台所のリモコン（12）の画面に映り込んだ、撮影した人の影。形が残らないよう、画面の内側全体を 2×2 の升目まで縮めて戻す
+const MASK_CORONA_12 = [[620, 313, 284, 152, 400]];
+// 2026-12-18 のノーリツの熱源機の銘板（08）の製造番号の値（二次元コードとバーコードは、切り出す範囲の外）
+const MASK_GTH_08 = [[272, 787, 186, 23]];
 
 const WORK_PHOTOS = [
+  // ---- 2026-12-18 に受け取ったアルバム「施工写真」（from: "2026-12-18"。5つの現場の写真が1つのアルバムに入っていたので、現場ごとに分けた）----
+  // 2026-12-17 エコキュート取替（コロナ → コロナ。マンションのベランダ）。01 の左のベランダの外と右のガラス戸、
+  // 08（夜）の左の街の明かり・お店の看板と右のガラス戸の向こう、07 の左の段ボールと下の工具の袋を外す。
+  // 使わない：02・03・11（古い機器と新しいヒートポンプユニットの銘板。型番を読むのにだけ使った）、06（05 と同じ配管を横から撮ったもの）
+  { key: "ecocute-corona-ctu-s30az2/before-units", from: "2026-12-18", album: "2026-12-17-ecocute-corona", n: "01", region: [60, 80, 820, 1230] },
+  { key: "ecocute-corona-ctu-s30az2/after-units", from: "2026-12-18", album: "2026-12-17-ecocute-corona", n: "08", region: [210, 170, 650, 1150] },
+  { key: "ecocute-corona-ctu-s30az2/before-heatpump", from: "2026-12-18", album: "2026-12-17-ecocute-corona", n: "04", region: [0, 30, 1300, 975] },
+  { key: "ecocute-corona-ctu-s30az2/after-heatpump", from: "2026-12-18", album: "2026-12-17-ecocute-corona", n: "09", region: [40, 30, 1300, 975] },
+  { key: "ecocute-corona-ctu-s30az2/process-piping", from: "2026-12-18", album: "2026-12-17-ecocute-corona", n: "05", region: [0, 0, 1477, 1108] },
+  { key: "ecocute-corona-ctu-s30az2/process-removed", from: "2026-12-18", album: "2026-12-17-ecocute-corona", n: "07", region: [285, 560, 535, 440] },
+  { key: "ecocute-corona-ctu-s30az2/after-label", from: "2026-12-18", album: "2026-12-17-ecocute-corona", n: "10", region: [190, 390, 755, 425], masks: MASK_CORONA_10 },
+  { key: "ecocute-corona-ctu-s30az2/after-remote-kitchen", from: "2026-12-18", album: "2026-12-17-ecocute-corona", n: "12", region: [400, 180, 800, 600], masks: MASK_CORONA_12 },
+  { key: "ecocute-corona-ctu-s30az2/after-remote-bath", from: "2026-12-18", album: "2026-12-17-ecocute-corona", n: "13", region: [330, 180, 980, 735] },
+  { key: "ecocute-corona-ctu-s30az2/cover", from: "2026-12-18", album: "2026-12-17-ecocute-corona", n: "09", region: [40, 30, 1300, 975] },
+  // 2026-12-18 TES取替（東京ガスの TES の熱源機 → ノーリツ。外廊下に面したパイプシャフトの中）。地域は分からない。
+  // 左の外廊下（ほかのお宅の門扉）、下のガスメーター・水道のメーター、右の扉の養生の布を外す。
+  // 使わない：02（古い機器の銘板。型番を読むのにだけ使った）、03（下の配管。ガスメーターの表示が写る）、07（機器の中の基板）
+  { key: "tes-noritz-gth-2454saw3h/before-unit", from: "2026-12-18", album: "2026-12-18-tes", n: "01", region: [330, 40, 520, 830] },
+  { key: "tes-noritz-gth-2454saw3h/after-unit", from: "2026-12-18", album: "2026-12-18-tes", n: "04", region: [380, 100, 540, 990] },
+  { key: "tes-noritz-gth-2454saw3h/after-label", from: "2026-12-18", album: "2026-12-18-tes", n: "08", region: [150, 460, 700, 395], masks: MASK_GTH_08 },
+  { key: "tes-noritz-gth-2454saw3h/after-remote-kitchen", from: "2026-12-18", album: "2026-12-18-tes", n: "06", region: [300, 320, 740, 780] },
+  { key: "tes-noritz-gth-2454saw3h/after-remote-bath", from: "2026-12-18", album: "2026-12-18-tes", n: "05", region: [180, 220, 940, 560] },
+  { key: "tes-noritz-gth-2454saw3h/cover", from: "2026-12-18", album: "2026-12-18-tes", n: "04", region: [230, 380, 680, 510] },
   // ---- 2026-12-14 に受け取ったアルバム（from: "2026-12-14"）----
   // 2026-12-12 エコキュート2台同時取替（ナショナル → パナソニック）。01 だけが昼の交換前、02〜08 は夜の交換後。
   // 02 の右の柵の向こうの車のナンバー、05 の上の建物の窓、03・04（建物の外廊下）を外す
