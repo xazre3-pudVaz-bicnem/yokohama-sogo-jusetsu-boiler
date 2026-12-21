@@ -162,7 +162,7 @@ content/blog/        コラムの記事（自動投稿で増える）
 4. `docs/IMAGE_SOURCES.md` の「6.」に、使った写真と切り落としたものを書く。施工事例の件数は事実シートに入るので `npm run blog:facts`。
 5. `npm run check`（本番と同じ出力を見るときは、`NEXT_PUBLIC_SITE_URL=https://www.yokoju-boiler.com` を付けてビルドし、`site:check`・`seo:audit` も同じ値で）。
 
-載せるのは、お客様の掲載の了承を得た事例だけです（2026-12-07 の5件は、了承を得ている）。施工した地域は、会社に確かめてから直します（`docs/TODO.md`）。
+載せるのは、お客様の掲載の了承を得た事例だけです（いまの10件は、すべて了承を得ている。`docs/IMAGE_SOURCES.md` の「6.」）。施工した地域は、会社に確かめてから直します（`docs/TODO.md`）。
 
 ## 11. 写真の差し替え
 
