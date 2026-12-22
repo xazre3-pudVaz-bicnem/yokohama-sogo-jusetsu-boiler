@@ -3,6 +3,7 @@ import Link from "next/link";
 import { PageHero } from "@/components/ui/PageHero";
 import { buildMetadata, formatDateJa } from "@/lib/seo";
 import { siteConfig, primaryPhone, officeAddressWithPostal, corporateLink } from "@/lib/site";
+import { Phrase } from "@/components/ui/Phrase";
 
 /**
  * プライバシーポリシー
@@ -174,7 +175,9 @@ export default function PrivacyPage() {
           <div className="prose-jp">
             {sections.map((s) => (
               <section key={s.title}>
-                <h2>{s.title}</h2>
+                <h2>
+                  <Phrase>{s.title}</Phrase>
+                </h2>
                 {s.body}
               </section>
             ))}

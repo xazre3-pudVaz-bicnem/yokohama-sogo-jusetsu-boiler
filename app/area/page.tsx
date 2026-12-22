@@ -11,6 +11,7 @@ import { reveal } from "@/lib/reveal";
 import { itemListSchema } from "@/lib/schema";
 import { buildMetadata } from "@/lib/seo";
 import { officeAddressWithPostal, officeMapUrl, siteConfig } from "@/lib/site";
+import { Phrase } from "@/components/ui/Phrase";
 
 const PATH = "/area";
 
@@ -34,7 +35,9 @@ function stationNames(a: Area): string {
 function AreaCard({ a }: { a: Area }) {
   return (
     <Link href={`/area/${a.slug}`} className="card card-line group flex h-full flex-col px-5 py-5">
-      <span className="font-heading text-[1.0625rem] font-black text-navy-900 group-hover:text-brand-700">{a.shortName}</span>
+      <span className="font-heading text-[1.0625rem] font-black text-navy-900 group-hover:text-brand-700">
+        <Phrase>{a.shortName}</Phrase>
+      </span>
       <span className="mt-2 text-[0.8125rem] leading-[1.8] text-ink-mute">
         一戸建て <span className="num font-semibold text-ink">{a.stats.detachedPercent.toFixed(1)}%</span>・共同住宅 <span className="num font-semibold text-ink">{a.stats.apartmentPercent.toFixed(1)}%</span>
       </span>

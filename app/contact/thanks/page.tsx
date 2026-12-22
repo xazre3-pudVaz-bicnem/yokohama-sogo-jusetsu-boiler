@@ -6,6 +6,7 @@ import { LineIcon } from "@/components/ui/LineIcon";
 import { Illust } from "@/components/ui/Photo";
 import { buildMetadata } from "@/lib/seo";
 import { siteConfig, primaryPhone, telHref, lineUrl, receptionHours } from "@/lib/site";
+import { Phrase } from "@/components/ui/Phrase";
 
 /** 送信完了の画面。検索結果には出さない（noindex）。フォームの送信後に、ここへ移る */
 export const metadata: Metadata = buildMetadata({
@@ -30,7 +31,9 @@ export default function ThanksPage() {
               <p className="mb-5 flex">
                 <span className="pill">送信が完了しました</span>
               </p>
-              <h1 className="h-page">お見積もりのご依頼を受け付けました</h1>
+              <h1 className="h-page">
+                <Phrase>お見積もりのご依頼を受け付けました</Phrase>
+              </h1>
               <p className="mt-5 text-[0.9688rem] leading-[2]">{siteConfig.contact.formNote}お急ぎの場合は、お電話でもご連絡ください。</p>
             </div>
             <Illust image="illust/pose-ok" width={112} className="hidden h-auto w-28 shrink-0 sm:block" />
@@ -58,7 +61,7 @@ export default function ThanksPage() {
             {line && (
               <a href={line} target="_blank" rel="noopener noreferrer" className="btn btn-outline" data-cv="line">
                 <LineIcon className="size-6" />
-                追加の写真を LINE で送る
+                <span><Phrase>追加の写真を LINE で送る</Phrase></span>
               </a>
             )}
             {phone && (
@@ -72,15 +75,15 @@ export default function ThanksPage() {
 
           <p className="mt-9 flex flex-wrap gap-x-7 gap-y-2 border-t-2 border-dotted border-silver-300 pt-6">
             <Link href="/" className="link-arrow">
-              トップページへ
+              <span><Phrase>トップページへ</Phrase></span>
               <Icon name="arrowRight" className="size-4" />
             </Link>
             <Link href="/subsidy" className="link-arrow">
-              補助金を確かめる
+              <span><Phrase>補助金を確かめる</Phrase></span>
               <Icon name="arrowRight" className="size-4" />
             </Link>
             <Link href="/flow" className="link-arrow">
-              交換工事の流れ
+              <span><Phrase>交換工事の流れ</Phrase></span>
               <Icon name="arrowRight" className="size-4" />
             </Link>
           </p>

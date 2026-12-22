@@ -14,6 +14,7 @@ import { reveal } from "@/lib/reveal";
 import { serviceSchema } from "@/lib/schema";
 import { buildMetadata, formatDateJa } from "@/lib/seo";
 import { manYen } from "@/lib/subsidy";
+import { Phrase } from "@/components/ui/Phrase";
 
 const PATH = "/eco-jozu";
 const CHECKED = "2026-10-14";
@@ -119,7 +120,7 @@ export default function EcoJozuPage() {
                 </li>
               </ul>
               <Link href="/subsidy/mirai-eco-jutaku" className="link-arrow">
-                制度の条件の違い
+                <span><Phrase>制度の条件の違い</Phrase></span>
                 <Icon name="arrowRight" className="size-4" />
               </Link>
             </div>

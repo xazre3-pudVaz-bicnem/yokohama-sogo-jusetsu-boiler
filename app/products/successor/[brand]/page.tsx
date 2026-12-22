@@ -20,6 +20,7 @@ import {
   successorViews,
   successorsUpdatedAt,
 } from "@/lib/successors";
+import { Phrase } from "@/components/ui/Phrase";
 
 /**
  * メーカーごとの、古い型番 → メーカーが案内している機種の一覧（/products/successor/<メーカー>）。
@@ -154,12 +155,12 @@ export default async function SuccessorBrandPage({ params }: Params) {
 
           <p className="mt-8 flex flex-wrap gap-x-6 gap-y-2">
             <Link href="/guide/model-label" className="link-arrow">
-              型番の調べ方（銘板の場所と読み方）
+              <span><Phrase>型番の調べ方（銘板の場所と読み方）</Phrase></span>
               <Icon name="arrowRight" className="size-4" />
             </Link>
             {hasProducts && (
               <Link href={`/products/${brandId}`} className="link-arrow">
-                {b.name}の機種の一覧
+                <span><Phrase>{b.name}の機種の一覧</Phrase></span>
                 <Icon name="arrowRight" className="size-4" />
               </Link>
             )}

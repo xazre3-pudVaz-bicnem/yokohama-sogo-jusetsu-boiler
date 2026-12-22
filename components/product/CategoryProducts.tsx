@@ -4,6 +4,7 @@ import { ProductCard } from "@/components/product/ProductCard";
 import { Icon } from "@/components/ui/Icon";
 import type { CategoryId } from "@/data/products/types";
 import { activeBrands, productsByCategory, toCard } from "@/lib/products";
+import { Phrase } from "@/components/ui/Phrase";
 
 /**
  * 種類のページに置く、掲載機種の一覧（メーカーごとにまとめる）。
@@ -41,7 +42,7 @@ export function CategoryProducts({ categories, filterHref }: { categories: Categ
       ))}
       <p>
         <Link href={filterHref} className="btn btn-navy">
-          条件を絞り込んで探す
+          <span><Phrase>条件を絞り込んで探す</Phrase></span>
           <Icon name="arrowRight" className="btn-arrow size-4" />
         </Link>
       </p>

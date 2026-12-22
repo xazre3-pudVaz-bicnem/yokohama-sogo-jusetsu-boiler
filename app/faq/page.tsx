@@ -9,6 +9,7 @@ import { SectionHeading } from "@/components/ui/SectionHeading";
 import { faqGroups, markupFaqs } from "@/data/faq";
 import { faqSchema } from "@/lib/schema";
 import { buildMetadata } from "@/lib/seo";
+import { Phrase } from "@/components/ui/Phrase";
 
 const PATH = "/faq";
 
@@ -55,7 +56,7 @@ export default function FaqPage() {
                   <span className="text-[0.8125rem] font-bold text-ink-mute">くわしいページ</span>
                   {g.related.map((r) => (
                     <Link key={r.href} href={r.href} className="link-arrow">
-                      {r.label}
+                      <span><Phrase>{r.label}</Phrase></span>
                       <Icon name="arrowRight" className="size-4" />
                     </Link>
                   ))}

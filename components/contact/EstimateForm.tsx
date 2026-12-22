@@ -8,6 +8,7 @@ import { ProductContextNote, readComparePurpose, readProductContext } from "@/co
 import { Icon } from "@/components/ui/Icon";
 import { desiredTypeKey, forgetLead, rememberLead } from "@/lib/analytics";
 import { COMPARE_REASON, estimateLabels, estimateOptions, initialEstimateState, PHOTO_RULES, type EstimateField, type EstimateSelectField } from "@/lib/contact-fields";
+import { Chunks } from "@/components/ui/Chunks";
 
 /**
  * お見積もりフォーム（画面側）。
@@ -257,7 +258,9 @@ export function EstimateForm({ note, preview = false, lineUrl }: { note: string;
         <details open={detailsOpen} className="group">
           <summary className="flex items-center justify-between gap-4 rounded-2xl border-2 border-silver-300 bg-paper-2 px-5 py-4 transition-colors hover:border-brand-300">
             <span className="min-w-0">
-              <span className="block font-heading text-[1rem] font-black text-navy-900">いまの給湯器・ご希望も伝える（任意）</span>
+              <span className="block font-heading text-[1rem] font-black text-navy-900">
+                <Chunks parts={["いまの", "給湯器・", "ご希望も", "伝える", "（任意）"]} />
+              </span>
               <span className="mt-1 block text-[0.8125rem] leading-[1.8] text-ink-mute">型番・写真・ご希望の機種や時期など。分かる範囲で入力できます。</span>
             </span>
             <Icon name="chevronDown" className="size-5 shrink-0 text-navy-900 transition-transform group-open:rotate-180" />

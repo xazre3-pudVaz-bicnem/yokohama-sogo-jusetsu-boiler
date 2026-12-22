@@ -84,7 +84,7 @@ export function WorkScenes({ scenes }: { scenes: { slug: string; image: ImageKey
                 </span>
               )}
               <Link href={`/works/${work.slug}`} className="text-link mt-1 inline-block">
-                施工事例：{work.title}
+                <Phrase>{`施工事例：${work.title}`}</Phrase>
               </Link>
             </figcaption>
           </figure>

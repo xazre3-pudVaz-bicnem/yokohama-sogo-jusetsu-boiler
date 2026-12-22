@@ -13,6 +13,7 @@ import { ERROR_CODES_PATH, errorCodeBrands, errorCodeSourcesOf, errorCodeViews, 
 import { productsByBrand } from "@/lib/products";
 import { buildMetadata, fitDescription, formatDateJa } from "@/lib/seo";
 import { successorBrandPath, successorBrands } from "@/lib/successors";
+import { Phrase } from "@/components/ui/Phrase";
 
 /**
  * メーカーごとの、給湯器・エコキュートのエラーコードの一覧（/trouble/error-codes/<メーカー>）。
@@ -128,7 +129,11 @@ export default async function ErrorCodesBrandPage({ params }: Params) {
               <li key={v.anchor} id={v.anchor} data-q={v.search} className="scroll-mt-24 py-5">
                 <h2 className="flex flex-wrap items-baseline gap-x-3 gap-y-1 font-heading text-[1.0625rem] font-black leading-[1.6] text-navy-900">
                   <span className="num rounded-md bg-navy-900 px-2.5 py-0.5 text-white">{v.code}</span>
-                  {v.title && <span>{v.title}</span>}
+                  {v.title && (
+                    <span>
+                      <Phrase>{v.title}</Phrase>
+                    </span>
+                  )}
                 </h2>
                 {v.appliesTo && <p className="mt-1.5 text-xs text-ink-mute">対象：{v.appliesTo}</p>}
                 <p className="mt-2 text-[0.9375rem] leading-[1.9]">{v.meaning}</p>
@@ -195,7 +200,7 @@ export default async function ErrorCodesBrandPage({ params }: Params) {
             ].map((l) => (
               <li key={l.href}>
                 <Link href={l.href} className="link-arrow">
-                  {l.label}
+                  <span><Phrase>{l.label}</Phrase></span>
                   <Icon name="arrowRight" className="size-4" />
                 </Link>
               </li>

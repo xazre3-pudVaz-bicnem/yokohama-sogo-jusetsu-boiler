@@ -14,6 +14,7 @@ import { reveal } from "@/lib/reveal";
 import { itemListSchema } from "@/lib/schema";
 import { buildMetadata } from "@/lib/seo";
 import { fillTokens } from "@/lib/tokens";
+import { Phrase } from "@/components/ui/Phrase";
 
 const PATH = "/guide";
 
@@ -73,7 +74,9 @@ export default function GuideIndexPage() {
             {categories.map((c) => (
               <li key={c.id}>
                 <Link href={c.path} className="card card-line group flex h-full flex-col px-5 py-5">
-                  <span className="font-heading text-[1rem] font-black text-navy-900 group-hover:text-brand-700">{c.name}</span>
+                  <span className="font-heading text-[1rem] font-black text-navy-900 group-hover:text-brand-700">
+                    <Phrase>{c.name}</Phrase>
+                  </span>
                   <span className="mt-2 text-[0.8125rem] leading-[1.8] text-ink-mute">{c.summary}</span>
                   <span className="mt-auto flex justify-end pt-3">
                     <span className="arrow-dot">
@@ -86,11 +89,11 @@ export default function GuideIndexPage() {
           </ul>
           <p className="mt-8 flex flex-wrap gap-x-7 gap-y-2">
             <Link href="/products" className="link-arrow">
-              条件から機種を探す
+              <span><Phrase>条件から機種を探す</Phrase></span>
               <Icon name="arrowRight" className="size-4" />
             </Link>
             <Link href="/compare" className="link-arrow">
-              機種を比較する
+              <span><Phrase>機種を比較する</Phrase></span>
               <Icon name="arrowRight" className="size-4" />
             </Link>
           </p>

@@ -9,6 +9,7 @@ import { SectionHeading } from "@/components/ui/SectionHeading";
 import type { SourceRef } from "@/data/content-types";
 import { faqSchema } from "@/lib/schema";
 import { formatDateJa } from "@/lib/seo";
+import { Phrase } from "@/components/ui/Phrase";
 
 /**
  * 種類のページ（ガス給湯器・エコジョーズ・エコキュート・ハイブリッド・エネファーム）の、末尾の共通部分。
@@ -56,7 +57,9 @@ export function PageFooterBlocks({
                   <li key={l.href}>
                     <Link href={l.href} className="group flex min-h-16 items-center justify-between gap-4 py-3">
                       <span>
-                        <span className="block font-heading text-[0.9688rem] font-bold leading-snug text-navy-900 transition-colors group-hover:text-brand-700">{l.label}</span>
+                        <span className="block font-heading text-[0.9688rem] font-bold leading-snug text-navy-900 transition-colors group-hover:text-brand-700">
+                          <Phrase>{l.label}</Phrase>
+                        </span>
                         {l.note && <span className="mt-0.5 block text-[0.8125rem] leading-relaxed text-ink-mute">{l.note}</span>}
                       </span>
                       <span className="arrow-dot">

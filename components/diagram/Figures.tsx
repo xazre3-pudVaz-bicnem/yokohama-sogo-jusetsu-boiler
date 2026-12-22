@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { TypeFigure, type FigureKind } from "@/components/diagram/TypeFigure";
 import type { FigureName } from "@/data/content-types";
 import { reveal } from "@/lib/reveal";
+import { Phrase } from "@/components/ui/Phrase";
 
 /**
  * 本文に入れる図（コードで描いたもの）。写真の代わりではなく、仕組み・順番・内訳を伝えるための図。
@@ -147,7 +148,9 @@ function InstallTypesFigure({ caption }: { caption?: string }) {
             <div className="product-visual">
               <TypeFigure kind={f.kind} className="h-full w-full p-3" />
             </div>
-            <p className="mt-3 font-heading text-[0.9688rem] font-black text-navy-900">{f.name}</p>
+            <p className="mt-3 font-heading text-[0.9688rem] font-black text-navy-900">
+              <Phrase>{f.name}</Phrase>
+            </p>
             <p className="mt-1 text-[0.8125rem] leading-[1.8]">{f.where}</p>
           </li>
         ))}
@@ -389,7 +392,9 @@ function PriceBreakdownFigure({ caption }: { caption?: string }) {
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         {PRICE_PARTS.map((p, i) => (
           <div key={p.name} className="relative rounded-2xl bg-mist px-4 py-4">
-            <p className="font-heading text-base font-black text-navy-900">{p.name}</p>
+            <p className="font-heading text-base font-black text-navy-900">
+              <Phrase>{p.name}</Phrase>
+            </p>
             <p className="mt-1 text-[0.8125rem] leading-[1.75]">{p.text}</p>
             {i < PRICE_PARTS.length - 1 && (
               <span className="absolute -bottom-3 left-1/2 z-10 grid size-6 -translate-x-1/2 place-items-center rounded-full bg-navy-900 text-sm font-bold leading-none text-white sm:hidden" aria-hidden="true">
@@ -408,7 +413,9 @@ function PriceBreakdownFigure({ caption }: { caption?: string }) {
         <ul className="mt-2 flex flex-wrap gap-2">
           {PRICE_EXTRAS.map((e) => (
             <li key={e} className="badge badge-sun !whitespace-normal">
-              {e}
+              <span>
+                <Phrase>{e}</Phrase>
+              </span>
             </li>
           ))}
         </ul>
@@ -439,7 +446,9 @@ function SubsidyFlowFigure({ caption }: { caption?: string }) {
               {i + 1}
             </span>
             <div>
-              <p className="font-heading text-[0.9688rem] font-black leading-[1.5] text-navy-900">{s.title}</p>
+              <p className="font-heading text-[0.9688rem] font-black leading-[1.5] text-navy-900">
+                <Phrase>{s.title}</Phrase>
+              </p>
               <p className="mt-1">
                 <span className={`badge ${s.who === "事業者" ? "badge-blue" : "badge-sun"}`}>{s.who}</span>
               </p>

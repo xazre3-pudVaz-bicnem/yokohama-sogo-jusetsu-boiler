@@ -47,6 +47,7 @@
 - 動かないフォームへ誘導しない。メール送信の設定（RESEND_API_KEY・CONTACT_TO_EMAIL）が無い本番では、フォームの代わりに LINE と電話の案内を出す。
 - アクセス解析は GA4（「ヨコジュウ 給湯器」`G-TJW5PWD3NB`。2026-12-15 から。`lib/analytics.ts`・[docs/analytics.md](docs/analytics.md)）。電話・LINE・`/contact`・`/contact/photo` へのリンクのクリックは `components/layout/AnalyticsEvents.tsx` がリンク先で判定して送る（ボタンを足しても計測は書き足さない）。固定の枠を足したら `data-ga-location` を付ける。送るデータを増やしたら、プライバシーポリシーの「8.」と docs/analytics.md も直す。入力された内容は送らない。公式サイト（総合）のプロパティ `G-XLGT6KPCQL` は入れない。
 - よくある質問の答えは、構造化データにもそのまま入るので、リンクや強調の記号を使わない。同じ質問を2か所でマークアップしない。
+- 見出し・カードの題名・ボタン・リンク・目次・札など、短い文字は `components/ui/Phrase.tsx`（BudouX）で文節の塊にして、語の途中で折り返さないようにする（2026-12-22。`word-break: auto-phrase` は Chrome だけで、Safari では「見積／もり」のように折れていた）。`.btn`・`.link-arrow` のような flex の箱の中は `<span><Phrase>…</Phrase></span>`。Phrase はサーバー専用なので、`"use client"` の部品（とそこから読み込まれる `ProductCard` など）では `components/ui/Chunks.tsx` に区切った文字を渡す（商品カードの商品名は、`toCard()` がサーバー側で区切った `nameParts`。機能の札は、カードが狭いと3列）。塊は inline-block なので、下線のあるリンクの中では塊にも下線を引く（`.text-link`・`.link-arrow` は `app/globals.css` で対応済み。`hover:underline` には `hover:[&_.ib]:underline` を足す）。見出しと商品カードの型番は `ModelNumberFit`（`components/product/ModelNumber.tsx`。見出しか外側の箱に `@container`）で、型番だけを幅に合わせて小さくする（型番を途中で割らない。表の中の型番は `ModelNumber`）。区画の見出し（`SectionHeading`）は、いちばん長い文節が幅に収まらないときだけ文字が小さくなる（`--fit`。幅はいちばん近い `@container` で測る。`SectionSplit` の左の列は `@container`）。本文・出典のリンク・仕様の表の見出しには使わない。`npx tsx scripts/phrase-check.ts --show` で区切りを見る。
 
 ## 確かめ方
 

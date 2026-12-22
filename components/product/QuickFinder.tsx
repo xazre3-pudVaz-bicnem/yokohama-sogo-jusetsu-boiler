@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useMemo, useState } from "react";
+import { Chunks } from "@/components/ui/Chunks";
 
 /** かんたん診断で使う、機種ごとの最小限の情報（サーバー側で作って渡す） */
 export type FinderItem = { cat: string; housing: string[]; gou: number | null; tank: number | null; func: string };
@@ -76,7 +77,7 @@ export function QuickFinder({ items }: { items: FinderItem[] }) {
     <div className="rounded-xl border border-silver-200 bg-white px-5 py-5 sm:px-7 sm:py-6">
       <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
         <h2 id="finder-title" className="h-sub">
-          かんたん診断：合いそうな機種を探す
+          <Chunks parts={["かんたん診断：", "合いそうな", "機種を", "探す"]} />
         </h2>
         <p className="text-[0.8125rem] text-ink-mute">分かるところだけ選んでください</p>
       </div>

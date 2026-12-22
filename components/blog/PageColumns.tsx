@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { getPostsByPage, type Post } from "@/lib/blog";
 import { formatDateDot } from "@/lib/seo";
+import { Phrase } from "@/components/ui/Phrase";
 
 /**
  * 固定のページから、そのページを親にしているコラム（と、そのページへリンクしている記事）への入口。
@@ -21,7 +22,9 @@ function ColumnsNav({ posts }: { posts: Post[] }) {
               <time dateTime={p.publishedAt} className="num shrink-0 text-[0.8125rem] text-ink-mute">
                 {formatDateDot(p.publishedAt)}
               </time>
-              <span className="font-heading text-[0.9688rem] font-bold leading-snug text-ink group-hover:text-cta-700">{p.title}</span>
+              <span className="font-heading text-[0.9688rem] font-bold leading-snug text-ink group-hover:text-cta-700">
+                <Phrase>{p.title}</Phrase>
+              </span>
             </Link>
           </li>
         ))}

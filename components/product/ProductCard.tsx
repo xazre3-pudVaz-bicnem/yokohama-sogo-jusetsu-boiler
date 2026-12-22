@@ -1,10 +1,11 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { MakerLogo } from "@/components/brand/MakerLogo";
-import { ModelNumber } from "@/components/product/ModelNumber";
+import { ModelNumberFit } from "@/components/product/ModelNumber";
 import { OffBadge } from "@/components/product/OffBadge";
 import { ProductImage } from "@/components/product/ProductImage";
 import type { ProductCardData } from "@/lib/products";
+import { Chunks } from "@/components/ui/Chunks";
 
 /**
  * 機能の札（給湯・追いだき・フルオート・暖房・省エネ）。商品データの機能の区分から決める（推測で足さない）。
@@ -25,15 +26,24 @@ export function featureFlags(item: Pick<ProductCardData, "functionKey" | "heatin
   ];
 }
 
+/** 札の文字の区切り（札が狭いとき、語の途中ではなく、ここで折り返す） */
+const CHIP_PARTS: Record<string, string[]> = { 追いだき: ["追い", "だき"], フルオート: ["フル", "オート"] };
+
+/**
+ * 機能の札。幅の狭いカード（トップの横に送る並び・4列の一覧）では、5つ並べると札が狭すぎて「フルオー／ト」「省エ／ネ」と
+ * 語の途中で折れるので、3列にする（カードの中身の幅が 13rem 未満のとき。外側の箱に @container を付ける。2026-12-22）。
+ */
 export function FeatureChips({ item, className = "" }: { item: Pick<ProductCardData, "functionKey" | "heating" | "category">; className?: string }) {
   return (
-    <ul className={`grid grid-cols-5 gap-1 ${className}`} aria-label="機能">
+    <ul className={`grid grid-cols-5 gap-1 @max-[13rem]:grid-cols-3 ${className}`} aria-label="機能">
       {featureFlags(item).map((f) => (
         <li
           key={f.label}
           className={`grid min-h-9 place-items-center rounded-md px-0.5 text-center text-[0.6563rem] font-bold leading-tight ${f.on ? "bg-[var(--cat-deep,#2b2b2b)] text-white" : "bg-silver-100 text-silver-600"}`}
         >
-          {f.label}
+          <span>
+            <Chunks parts={CHIP_PARTS[f.label] ?? [f.label]} />
+          </span>
           <span className="sr-only">{f.on ? "：あり" : "：なし"}</span>
         </li>
       ))}
@@ -73,15 +83,15 @@ export function ProductCard({
   return (
     <article className="pcard" data-cat={item.category}>
       <div className="pcard-head">
-        <span className="inline-flex min-h-8 items-center rounded-md bg-white px-2 py-1">
+        <span className="inline-flex min-h-8 min-w-0 items-center rounded-md bg-white px-2 py-1">
           <MakerLogo logo={item.brandLogo} name={item.brandName} height={17} />
         </span>
-        <span className="font-heading text-[0.8125rem] font-black tracking-wider text-white">{item.categoryName}</span>
+        <span className="shrink-0 whitespace-nowrap font-heading text-[0.8125rem] font-black tracking-wider text-white">{item.categoryName}</span>
       </div>
       <Link href={item.href} tabIndex={-1} aria-hidden="true" className="mx-3 mt-3 block">
         <ProductImage image={item.image} shared={item.imageShared} category={item.category} installKey={item.installKey} sizes={sizes} priority={priority} />
       </Link>
-      <div className="flex flex-1 flex-col px-4 pb-4 pt-3">
+      <div className="@container flex flex-1 flex-col px-4 pb-4 pt-3">
         <FeatureChips item={item} />
         {item.subsidyBadge && (
           <p className="mt-3">
@@ -90,16 +100,20 @@ export function ProductCard({
         )}
         <Heading className="mt-2">
           <Link href={item.href} className="num block text-[1.1875rem] font-bold leading-[1.3] tracking-wide text-navy-900 hover:text-cta-700">
-            <ModelNumber value={item.modelNumber} />
+            {/* 型番は途中で割らず、カードの幅に収まる大きさまで小さくする（外側の箱の @container の幅で測る） */}
+            <ModelNumberFit value={item.modelNumber} />
           </Link>
         </Heading>
-        {/* 商品名は、カードでは2行まで（全文は機種のページと、title で読める） */}
+        {/* 商品名は、カードでは2行まで（全文は機種のページと、title で読める）。文節（サーバー側で区切った nameParts）の間で折り返す */}
         <p className="mt-1 line-clamp-2 text-[0.8125rem] leading-[1.65] text-ink-mute" title={item.name}>
-          {item.name}
+          {item.nameParts.length > 1 ? <Chunks parts={item.nameParts} /> : item.name}
         </p>
         <ul className="mt-2.5 flex flex-wrap gap-1.5" aria-label="主な仕様">
           {item.capacity && <li className="badge">{item.capacity}</li>}
-          <li className="badge !whitespace-normal">{item.installGroup}</li>
+          <li className="badge !whitespace-normal">
+            {/* 「PS標準・アルコーブ設置」などは「・」「（」の前後で折り返す（語の途中で切らない。画面側の一覧からも使うので Phrase は使わない） */}
+            <span><Chunks parts={item.installGroup.split(/(?<=・)|(?=（)/)} /></span>
+          </li>
         </ul>
 
         {/* 価格とボタンは、カードの下端にそろえる（説明の行数がカードごとに違っても、横に並んだときに位置がそろう） */}
@@ -133,7 +147,7 @@ export function ProductCard({
             {item.discount && <p className="text-[0.6875rem] leading-relaxed text-ink-mute">※割合は工事費込みの総額で計算</p>}
           </div>
           <Link href={item.quoteHref} className="btn btn-cta btn-xs mt-3 w-full">
-            この商品で見積もり
+            <span><Chunks parts={["この商品で", "見積もり"]} /></span>
           </Link>
           <div className="mt-2 flex items-center justify-between gap-2">
             <Link href={item.href} className="inline-flex min-h-11 items-center gap-1 text-[0.8125rem] font-bold text-ink underline-offset-4 hover:text-cta-700 hover:underline">

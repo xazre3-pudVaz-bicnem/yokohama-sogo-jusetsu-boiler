@@ -5,6 +5,7 @@ import { CategoryIcon } from "@/components/ui/CategoryIcon";
 import { Icon } from "@/components/ui/Icon";
 import type { BrandLogo, CategoryId, InstallationKey } from "@/data/products/types";
 import { img } from "@/lib/images";
+import { Phrase } from "@/components/ui/Phrase";
 
 export type HeroShowcase = {
   /** 種類の名前（ガス給湯器・エコキュート・ハイブリッド給湯器） */
@@ -86,9 +87,10 @@ export function Hero({ showcase }: { showcase: HeroShowcase[] }) {
         <p className="font-heading text-[clamp(1rem,0.82rem+0.9vw,1.5rem)] font-bold tracking-[0.3em] text-ink">お湯のこと、困ったら</p>
         <h1 id="hero-title" className="mt-3">
           <span className="block font-heading text-[clamp(1.0625rem,0.9rem+0.8vw,1.5rem)] font-black tracking-[0.1em] text-ink">横浜市・戸塚区の給湯器交換なら</span>
-          <span className="mt-2 inline-flex items-center gap-[0.18em] font-heading text-[clamp(3.25rem,2.1rem+5.4vw,6rem)] font-black leading-none tracking-[0.04em] text-ink">
+          {/* 幅 392px 未満では、マークと「ヨコジュウ」が1行に収まる大きさまで小さくする（語の途中で折り返さない） */}
+          <span className="mt-2 inline-flex items-center gap-[0.18em] font-heading text-[min(clamp(3.25rem,2.1rem+5.4vw,6rem),calc(15.6vw-0.4rem))] font-black leading-none tracking-[0.04em] text-ink">
             <Image src={mark.src} width={mark.width} height={mark.height} alt="" sizes="96px" className="h-[0.95em] w-auto" />
-            ヨコジュウ
+            <span className="whitespace-nowrap">ヨコジュウ</span>
           </span>
         </h1>
         <p className="mt-6 inline-flex flex-col items-center gap-2 font-heading text-[clamp(1.0625rem,0.86rem+1vw,1.625rem)] font-black tracking-[0.14em] text-cta-700">
@@ -129,7 +131,7 @@ export function Hero({ showcase }: { showcase: HeroShowcase[] }) {
           <p className="mt-9" data-hero-cta data-ga-location="hero">
             <Link href="/contact/photo" className="btn btn-yellow btn-lg">
               <CategoryIcon kind="camera" className="size-6" />
-              写真を送ってかんたん見積もり
+              <span><Phrase>写真を送ってかんたん見積もり</Phrase></span>
               <Icon name="arrowRight" className="btn-arrow size-4" />
             </Link>
           </p>

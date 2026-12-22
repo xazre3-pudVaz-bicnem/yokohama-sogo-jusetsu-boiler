@@ -195,7 +195,9 @@ export default async function HomePage() {
               <Image src={bannerSubsidy.src} alt="" fill sizes="(min-width: 768px) 672px, 86vw" quality={75} className="object-cover" />
               <span className="relative flex max-w-[64%] flex-col justify-center px-5 py-4 sm:px-7">
                 <span className="w-fit rounded-full bg-eco-700 px-3 py-0.5 text-xs font-bold text-white">国の補助金</span>
-                <span className="mt-2 font-heading text-[clamp(1.25rem,0.9rem+1.6vw,2rem)] font-black leading-tight text-ink">{k.name}</span>
+                <span className="mt-2 font-heading text-[clamp(1.25rem,0.9rem+1.6vw,2rem)] font-black leading-tight text-ink">
+                  <Phrase>{k.name}</Phrase>
+                </span>
                 <span className="mt-2 text-[0.8125rem] font-bold leading-relaxed text-ink sm:text-[0.9375rem]">
                   {/* 金額の途中で折り返さないよう、区切りごとにまとめる */}
                   <span className="ib">エコキュート {manYen(k.base.ecocute)}</span>
@@ -213,9 +215,9 @@ export default async function HomePage() {
               <span className="relative flex max-w-[60%] flex-col justify-center px-5 py-4 sm:px-7">
                 <span className="w-fit rounded-full bg-cta-700 px-3 py-0.5 text-xs font-bold text-white">見積もり無料</span>
                 <span className="mt-2 font-heading text-[clamp(1.25rem,0.9rem+1.6vw,2rem)] font-black leading-tight text-ink">
-                  写真を送るだけ
+                  <Phrase>写真を送るだけ</Phrase>
                   <br />
-                  かんたん見積もり
+                  <Phrase>かんたん見積もり</Phrase>
                 </span>
                 <span className="mt-2 text-[0.8125rem] font-bold leading-relaxed text-ink sm:text-[0.9375rem]">型番のシールと、給湯器の全体の写真で、合う機種と費用の目安をお伝えします。</span>
               </span>
@@ -226,9 +228,9 @@ export default async function HomePage() {
                 <span className="relative z-10 flex max-w-[58%] flex-col justify-center px-5 py-4 sm:px-7">
                   <span className="w-fit rounded-full bg-hybrid-700 px-3 py-0.5 text-xs font-bold text-white">ハイブリッド給湯器</span>
                   <span className="mt-2 font-heading text-[clamp(1.25rem,0.9rem+1.6vw,2rem)] font-black leading-tight text-ink">
-                    電気でためて
+                    <Phrase>電気でためて</Phrase>
                     <br />
-                    足りない分はガスで
+                    <Phrase>足りない分はガスで</Phrase>
                   </span>
                   <span className="mt-2 text-[0.8125rem] font-bold leading-relaxed text-ink sm:text-[0.9375rem]">
                     リンナイ・ノーリツ・パロマの <span className="num">{hybridCount}</span> 構成を、型番で比べられます。
@@ -289,11 +291,17 @@ export default async function HomePage() {
         <div className="container-x section grid items-center gap-x-14 gap-y-8 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
           <div {...reveal()}>
             <h2 id="about-site" className="font-heading text-[clamp(1.125rem,0.95rem+0.9vw,1.625rem)] font-black leading-[2.2] tracking-[0.12em] text-ink">
-              <span className="dotted-under">横浜市戸塚区にオフィスを置く、</span>
+              <span className="dotted-under">
+                <Phrase>横浜市戸塚区にオフィスを置く、</Phrase>
+              </span>
               <br />
-              <span className="dotted-under">住まいの設備のヨコジュウが運営する、</span>
+              <span className="dotted-under">
+                <Phrase>住まいの設備のヨコジュウが運営する、</Phrase>
+              </span>
               <br />
-              <span className="dotted-under">給湯器交換の専門サイトです。</span>
+              <span className="dotted-under">
+                <Phrase>給湯器交換の専門サイトです。</Phrase>
+              </span>
             </h2>
             <p className="mt-5 text-[0.8125rem] text-ink-mute">{siteConfig.name}（{siteConfig.nickname}）。所在地：{officeAddressWithPostal("totsuka")}</p>
           </div>
@@ -320,7 +328,11 @@ export default async function HomePage() {
             <h2 id="one-window" className="font-heading text-[clamp(1.25rem,1rem+1.2vw,1.875rem)] font-black leading-snug tracking-[0.08em] text-ink">
               機種選びから工事まで
               <span className="mt-2 block text-[clamp(2rem,1.4rem+2.8vw,3.375rem)] leading-tight text-[#e06800]">
-                ひとつの窓口<span className="text-[0.55em] text-ink">で承ります</span>
+                {/* 「で承ります」が行の頭に来ないよう、「窓口」とまとめる */}
+                <span className="ib">ひとつの</span>
+                <span className="ib">
+                  窓口<span className="text-[0.55em] text-ink">で承ります</span>
+                </span>
               </span>
             </h2>
             <p className="mx-auto mt-6 max-w-[30rem] text-[0.9375rem] leading-[2.1] text-ink-body">
@@ -362,7 +374,9 @@ export default async function HomePage() {
               <li key={s.title} className="rounded-[1.25rem] border-2 border-[#ececec] bg-white px-5 py-5">
                 <p className="flex items-center gap-2">
                   <span className="num grid size-8 shrink-0 place-items-center rounded-full bg-cta-700 text-sm font-bold text-white">{i + 1}</span>
-                  <span className="font-heading text-[1rem] font-black leading-snug text-ink">{s.title}</span>
+                  <span className="font-heading text-[1rem] font-black leading-snug text-ink">
+                    <Phrase>{s.title}</Phrase>
+                  </span>
                 </p>
                 <p className="mt-2 text-[0.875rem] leading-[1.9]">{s.body}</p>
               </li>
@@ -403,7 +417,7 @@ export default async function HomePage() {
                     </span>
                   </div>
                   <h3 id={g.id} className="text-center font-heading text-[1.125rem] font-black text-ink sm:text-[1.25rem]">
-                    {g.title}
+                    <Phrase>{g.title}</Phrase>
                   </h3>
                   <p className="mt-1 text-center text-[0.8125rem] text-ink-mute">{g.note}</p>
                   <ul className={`scroller mx-auto mt-6 gap-5 sm:grid sm:grid-cols-2 ${g.items.length >= 4 ? "lg:grid-cols-4" : "lg:max-w-[52rem] lg:grid-cols-3"}`} aria-labelledby={g.id}>
@@ -415,7 +429,7 @@ export default async function HomePage() {
                   </ul>
                   <p className="mt-7 text-center">
                     <Link href={g.href} className={`btn ${tone.button} btn-lg w-full max-w-md`}>
-                      {g.more}
+                      <span><Phrase>{g.more}</Phrase></span>
                       <Icon name="arrowRight" className="btn-arrow size-4" />
                     </Link>
                   </p>
@@ -425,7 +439,7 @@ export default async function HomePage() {
           </div>
           <p className="mt-12 text-center">
             <Link href="/products" className="btn btn-navy btn-lg">
-              すべての機種を条件で絞り込む
+              <span><Phrase>すべての機種を条件で絞り込む</Phrase></span>
               <Icon name="arrowRight" className="btn-arrow size-4" />
             </Link>
           </p>
@@ -522,7 +536,7 @@ export default async function HomePage() {
                   <PhotoSlotFigure slot={slot} className="h-auto w-full" />
                   <p className="mt-1.5 font-heading text-[0.8125rem] font-black text-ink sm:text-[0.875rem]">
                     <span className="num mr-1 text-cta-700">{i + 1}</span>
-                    {title}
+                    <Phrase>{title}</Phrase>
                   </p>
                 </li>
               ))}
@@ -530,13 +544,13 @@ export default async function HomePage() {
             <div className="mt-7 flex flex-wrap gap-3">
               <Link href="/contact/photo" className="btn btn-yellow btn-lg">
                 <CategoryIcon kind="camera" className="size-6" />
-                写真でかんたん見積もり
+                <span><Phrase>写真でかんたん見積もり</Phrase></span>
                 <Icon name="arrowRight" className="btn-arrow size-4" />
               </Link>
               {line && (
                 <a href={line} target="_blank" rel="noopener noreferrer" className="btn btn-line btn-lg" data-cv="line">
                   <LineIcon className="size-5" />
-                  LINE で写真を送る
+                  <span><Phrase>LINE で写真を送る</Phrase></span>
                 </a>
               )}
             </div>
@@ -551,7 +565,10 @@ export default async function HomePage() {
       <section aria-labelledby="hybrid" className="cv bg-white">
         <div className="container-x section">
           <Heading id="hybrid" eyebrow="ハイブリッド給湯器" lead={`ヒートポンプで沸かしたお湯をタンクにため、足りないときはガスで沸かします。国の補助金は1台${manYen(k.base.hybrid)}、性能加算の要件を満たす機種は${hybridMax}です。`}>
-            電気でためて、<span className="em-red">足りない分はガスで</span>
+            <Phrase>電気でためて、</Phrase>
+            <span className="em-red">
+              <Phrase>足りない分はガスで</Phrase>
+            </span>
           </Heading>
           <ul className="mx-auto mt-10 grid max-w-5xl gap-5 sm:grid-cols-3">
             {hybrids.map(({ b, list }) => {
@@ -585,11 +602,11 @@ export default async function HomePage() {
           <p className="mt-8 flex flex-wrap justify-center gap-x-8 gap-y-2">
             <Link href="/hybrid" className="link-arrow">
               <Icon name="arrowRight" className="size-4" />
-              ハイブリッド給湯器の特集を見る
+              <span><Phrase>ハイブリッド給湯器の特集を見る</Phrase></span>
             </Link>
             <Link href="/hybrid#compare-ecocute" className="link-arrow">
               <Icon name="arrowRight" className="size-4" />
-              エコキュートとの比較
+              <span><Phrase>エコキュートとの比較</Phrase></span>
             </Link>
           </p>
         </div>
@@ -599,7 +616,8 @@ export default async function HomePage() {
       <section aria-labelledby="subsidy" className="cv band band-pink section">
         <div className="container-x">
           <Heading id="subsidy" eyebrow="補助金" lead="国のリストに登録されたエコキュート・ハイブリッド給湯器・エネファームが対象です。ガス給湯器とエコジョーズは対象ではありません。予算の上限に達すると、期限の前でも受付が終わります。">
-            {k.name}の<span className="em-red">補助金</span>
+            <Phrase>{`${k.name}の`}</Phrase>
+            <span className="ib em-red">補助金</span>
           </Heading>
           <div className="mx-auto mt-9 max-w-4xl space-y-6 rounded-[2rem] bg-white px-4 py-6 shadow-[var(--shadow-card)] sm:px-8 sm:py-8" {...reveal()}>
             <BudgetMeter compact />
@@ -608,15 +626,15 @@ export default async function HomePage() {
             <p className="flex flex-wrap gap-x-7 gap-y-2">
               <Link href="/subsidy" className="link-arrow">
                 <Icon name="arrowRight" className="size-4" />
-                補助金の一覧と、申請の流れ
+                <span><Phrase>補助金の一覧と、申請の流れ</Phrase></span>
               </Link>
               <Link href="/products?subsidy=1" className="link-arrow">
                 <Icon name="arrowRight" className="size-4" />
-                補助金の対象を確認済みの機種
+                <span><Phrase>補助金の対象を確認済みの機種</Phrase></span>
               </Link>
               <Link href="/subsidy/yokohama" className="link-arrow">
                 <Icon name="arrowRight" className="size-4" />
-                横浜市で使える制度
+                <span><Phrase>横浜市で使える制度</Phrase></span>
               </Link>
             </p>
           </div>
@@ -627,7 +645,11 @@ export default async function HomePage() {
       <section aria-labelledby="cost" className="cv bg-white">
         <div className="container-x section">
           <Heading id="cost" eyebrow="交換費用" lead="当社の工事費込みの価格は、機種のページに載せています（載せていない機種は、設置の条件を確かめてからのお見積もりです）。参考に、メーカーの希望小売価格の幅を並べます。">
-            交換の費用は、<span className="em-red">5つの内訳</span>で決まる
+            {/* 「で決まる」が行の頭に来ないよう、「5つの内訳」とまとめる */}
+            <span className="ib">交換の費用は、</span>
+            <span className="ib">
+              <span className="em-red">5つの内訳</span>で決まる
+            </span>
           </Heading>
           <div className="mx-auto mt-9 max-w-4xl">
             <Figure name="price-breakdown" />
@@ -658,7 +680,7 @@ export default async function HomePage() {
             <p className="mt-5 text-center">
               <Link href="/guide/cost" className="link-arrow">
                 <Icon name="arrowRight" className="size-4" />
-                交換費用の内訳と、金額が変わる条件
+                <span><Phrase>交換費用の内訳と、金額が変わる条件</Phrase></span>
               </Link>
             </p>
           </div>
@@ -670,14 +692,18 @@ export default async function HomePage() {
         <div className="container-x">
           <div className="text-center" {...reveal()}>
             <Image src={mascotPoint.src} width={mascotPoint.width} height={mascotPoint.height} alt="" sizes="96px" className="mx-auto h-auto w-20" />
-            <h2 id="flow" className="h-section mt-2">工事完了までの、かんたんな流れ</h2>
+            <h2 id="flow" className="h-section mt-2">
+              <Phrase>工事完了までの、かんたんな流れ</Phrase>
+            </h2>
             <p className="mt-2 font-heading text-[0.9375rem] font-black tracking-[0.08em] text-cta-700">ご相談から、お引き渡しまで</p>
           </div>
           <ol className="scroller mx-auto mt-10 max-w-6xl gap-x-3 gap-y-8 sm:grid sm:grid-cols-2 lg:grid-cols-5" tabIndex={0} aria-label="工事完了までの流れ（横に送れます）">
             {FLOW.map((s, i) => (
               <li key={s.title} className="relative mx-auto flex aspect-square w-full max-w-[13.5rem] flex-col items-center justify-center rounded-full bg-[#ededed] px-5 text-center">
                 <span className="num absolute left-1 top-1 grid size-12 place-items-center rounded-full bg-cta-700 text-2xl font-bold text-white">{i + 1}</span>
-                <h3 className="font-heading text-[1rem] font-black text-ink">{s.title}</h3>
+                <h3 className="font-heading text-[1rem] font-black text-ink">
+                  <Phrase>{s.title}</Phrase>
+                </h3>
                 <p className="mt-1.5 text-[0.75rem] leading-[1.75] text-ink-body">{s.body}</p>
               </li>
             ))}
@@ -685,11 +711,11 @@ export default async function HomePage() {
           <p className="mt-9 flex flex-wrap justify-center gap-x-8 gap-y-2">
             <Link href="/contact/photo" className="link-arrow">
               <Icon name="arrowRight" className="size-4" />
-              写真でかんたん見積もり
+              <span><Phrase>写真でかんたん見積もり</Phrase></span>
             </Link>
             <Link href="/flow" className="link-arrow">
               <Icon name="arrowRight" className="size-4" />
-              交換工事の流れをくわしく
+              <span><Phrase>交換工事の流れをくわしく</Phrase></span>
             </Link>
           </p>
         </div>
@@ -701,7 +727,9 @@ export default async function HomePage() {
           <Heading id="area" eyebrow="対応エリア" lead="区ごとに住まいの形が違うので、地域のページでは、公的な統計から交換のときに確かめることをまとめました。">
             <span className="inline-flex items-center gap-2">
               <CategoryIcon kind="area" className="size-9" />
-              {neighbors.length ? "戸塚区を中心に、横浜市と周辺の市へ伺います" : "戸塚区を中心に、横浜市内へ伺います"}
+              <span>
+                <Phrase>{neighbors.length ? "戸塚区を中心に、横浜市と周辺の市へ伺います" : "戸塚区を中心に、横浜市内へ伺います"}</Phrase>
+              </span>
             </span>
           </Heading>
           <ul className="mx-auto mt-8 flex max-w-4xl flex-wrap justify-center gap-2.5" {...reveal()}>
@@ -729,7 +757,7 @@ export default async function HomePage() {
           <p className="mt-3 text-center">
             <Link href="/area" className="link-arrow">
               <Icon name="arrowRight" className="size-4" />
-              対応エリアと、区ごとの住まいの違い
+              <span><Phrase>対応エリアと、区ごとの住まいの違い</Phrase></span>
             </Link>
           </p>
         </div>
@@ -752,7 +780,7 @@ export default async function HomePage() {
             <p className="mt-6 text-right">
               <Link href="/works" className="link-arrow">
                 <Icon name="arrowRight" className="size-4" />
-                施工事例の一覧（{works.length}件）
+                <span><Phrase>施工事例の一覧（{works.length}件）</Phrase></span>
               </Link>
             </p>
           </div>
@@ -777,7 +805,7 @@ export default async function HomePage() {
           <p className="mt-6 text-right">
             <Link href="/faq" className="link-arrow">
               <Icon name="arrowRight" className="size-4" />
-              よくある質問をすべて見る
+              <span><Phrase>よくある質問をすべて見る</Phrase></span>
             </Link>
           </p>
         </div>
@@ -787,14 +815,14 @@ export default async function HomePage() {
       <section aria-labelledby="guide" className="cv bg-white">
         <div className="container-x section">
           <Heading id="guide" eyebrow="給湯器の選び方">
-            交換の前に、確かめておきたいこと
+            <Phrase>交換の前に、確かめておきたいこと</Phrase>
           </Heading>
           <div className="mx-auto mt-8 max-w-5xl">
             <PageLinkRows pages={guides} />
             <p className="mt-6 text-right">
               <Link href="/trouble" className="link-arrow">
                 <Icon name="arrowRight" className="size-4" />
-                故障・トラブルのときに確かめること
+                <span><Phrase>故障・トラブルのときに確かめること</Phrase></span>
               </Link>
             </p>
             {posts.length > 0 && (
@@ -809,7 +837,9 @@ export default async function HomePage() {
                         <time dateTime={p.publishedAt} className="num shrink-0 text-[0.8125rem] text-ink-mute">
                           {formatDateDot(p.publishedAt)}
                         </time>
-                        <span className="font-heading text-[0.9688rem] font-bold leading-snug text-ink group-hover:text-cta-700">{p.title}</span>
+                        <span className="font-heading text-[0.9688rem] font-bold leading-snug text-ink group-hover:text-cta-700">
+                          <Phrase>{p.title}</Phrase>
+                        </span>
                       </Link>
                     </li>
                   ))}
@@ -817,7 +847,7 @@ export default async function HomePage() {
                 <p className="mt-6 text-right">
                   <Link href="/blog" className="link-arrow">
                     <Icon name="arrowRight" className="size-4" />
-                    コラムの一覧
+                    <span><Phrase>コラムの一覧</Phrase></span>
                   </Link>
                 </p>
               </div>
@@ -858,11 +888,11 @@ export default async function HomePage() {
           <p className="mt-6 flex flex-wrap justify-center gap-x-8 gap-y-1">
             <Link href="/company" className="link-arrow">
               <Icon name="arrowRight" className="size-4" />
-              運営会社について
+              <span><Phrase>運営会社について</Phrase></span>
             </Link>
             <a href={siteConfig.corporateUrl} className="link-arrow" target="_blank" rel="noopener">
               <Icon name="external" className="size-4" />
-              コーポレートサイト
+              <span><Phrase>コーポレートサイト</Phrase></span>
             </a>
           </p>
         </div>

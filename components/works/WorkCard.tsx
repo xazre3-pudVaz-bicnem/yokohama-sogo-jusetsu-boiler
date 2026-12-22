@@ -4,6 +4,7 @@ import { PhotoFill } from "@/components/ui/Photo";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { WorkTitle } from "@/components/works/WorkTitle";
 import type { Work } from "@/data/works";
+import { Phrase } from "@/components/ui/Phrase";
 
 /**
  * 施工事例の札（一覧・トップ・種類やメーカーのページ）。写真は当社の現場の写真（4:3 に切り出した cover）。
@@ -70,7 +71,7 @@ export function WorksSection({
         </ul>
         <p className="mt-6 text-right">
           <Link href="/works" className="link-arrow">
-            給湯器の施工事例の一覧
+            <span><Phrase>給湯器の施工事例の一覧</Phrase></span>
             <Icon name="arrowRight" className="size-4" />
           </Link>
         </p>

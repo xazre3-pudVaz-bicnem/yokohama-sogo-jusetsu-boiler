@@ -6,6 +6,7 @@ import { Icon } from "@/components/ui/Icon";
 import { RichText } from "@/components/ui/RichText";
 import type { Block } from "@/data/content-types";
 import { fillTokens } from "@/lib/tokens";
+import { Phrase } from "@/components/ui/Phrase";
 
 /**
  * 解説のページの本文の部品（data/content-types.ts の Block）を表示する。
@@ -46,7 +47,9 @@ function BlockView({ block: b }: { block: Block }) {
         <ol className="steps">
           {b.items.map((s) => (
             <li key={s.title}>
-              <h3 className="pt-1.5 text-[1.0625rem] font-bold leading-[1.6]">{fillTokens(s.title)}</h3>
+              <h3 className="pt-1.5 text-[1.0625rem] font-bold leading-[1.6]">
+                <Phrase>{fillTokens(s.title)}</Phrase>
+              </h3>
               <p className="mt-1.5 text-[0.9375rem] leading-[1.95]">
                 <RichText>{s.text}</RichText>
               </p>
@@ -102,7 +105,11 @@ function BlockView({ block: b }: { block: Block }) {
       const tone = b.tone === "caution" ? "callout-caution" : b.tone === "plain" ? "callout-plain" : "";
       return (
         <div className={`callout ${tone}`} role={b.tone === "caution" ? "note" : undefined}>
-          {b.title && <p className="font-heading font-bold text-navy-900">{fillTokens(b.title)}</p>}
+          {b.title && (
+            <p className="font-heading font-bold text-navy-900">
+              <Phrase>{fillTokens(b.title)}</Phrase>
+            </p>
+          )}
           <p>
             <RichText>{b.text}</RichText>
           </p>
@@ -115,7 +122,9 @@ function BlockView({ block: b }: { block: Block }) {
         <dl className="dl-spec card card-line px-5 sm:px-7">
           {b.items.map((it) => (
             <div key={it.term}>
-              <dt>{fillTokens(it.term)}</dt>
+              <dt>
+                <Phrase>{fillTokens(it.term)}</Phrase>
+              </dt>
               <dd className="text-[0.9375rem] leading-[1.95]">
                 <RichText>{it.desc}</RichText>
               </dd>
@@ -131,7 +140,9 @@ function BlockView({ block: b }: { block: Block }) {
             <li key={l.href}>
               <Link href={l.href} className="group flex min-h-14 items-center justify-between gap-4 py-3">
                 <span>
-                  <span className="block font-heading text-[0.9688rem] font-bold leading-snug text-navy-900 transition-colors group-hover:text-brand-700">{l.label}</span>
+                  <span className="block font-heading text-[0.9688rem] font-bold leading-snug text-navy-900 transition-colors group-hover:text-brand-700">
+                    <Phrase>{l.label}</Phrase>
+                  </span>
                   {l.note && <span className="mt-0.5 block text-[0.8125rem] leading-relaxed text-ink-mute">{l.note}</span>}
                 </span>
                 <span className="arrow-dot">

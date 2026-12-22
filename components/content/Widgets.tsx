@@ -14,6 +14,7 @@ import { formatDateJa } from "@/lib/seo";
 import { lineUrl } from "@/lib/site";
 import { manYen, operatorStatement } from "@/lib/subsidy";
 import { ModelNumber } from "@/components/product/ModelNumber";
+import { Phrase } from "@/components/ui/Phrase";
 
 /**
  * 本文の中に入れる、データから作る部品（data/content-types.ts の WidgetName）。
@@ -66,8 +67,12 @@ function ErrorCodeMakers() {
         <li key={b.id}>
           <Link href={errorCodesBrandPath(b.id)} className="card card-line group flex h-full items-center justify-between gap-3 px-5 py-4">
             <span>
-              <span className="block font-heading font-black text-navy-900 group-hover:text-brand-700">{b.name}の{b.ecocuteOnly ? "エコキュート" : "給湯器"}</span>
-              <span className="mt-0.5 block text-[0.8125rem] text-ink-mute">エラーコード {b.count}件（番号で絞り込めます）</span>
+              <span className="block font-heading font-black text-navy-900 group-hover:text-brand-700">
+                <Phrase>{`${b.name}の${b.ecocuteOnly ? "エコキュート" : "給湯器"}`}</Phrase>
+              </span>
+              <span className="mt-0.5 block text-[0.8125rem] text-ink-mute">
+                <Phrase>{`エラーコード ${b.count}件（番号で絞り込めます）`}</Phrase>
+              </span>
             </span>
             <span className="arrow-dot shrink-0">
               <Icon name="arrowRight" className="size-3.5" />
@@ -364,7 +369,7 @@ export function HybridCompare() {
               <th scope="row" className="!whitespace-normal min-w-[15rem]">
                 <Link href={productPath(p)} className="text-link">
                   <span className="block text-xs font-normal text-ink-mute">
-                    {getBrand(p.brand).name}・{p.series}
+                    <Phrase>{`${getBrand(p.brand).name}・${p.series}`}</Phrase>
                   </span>
                   <span className="num block text-[0.875rem] leading-snug">
                     <ModelNumber value={p.modelNumber} />
@@ -460,7 +465,7 @@ export function YgrepSummary() {
   return (
     <div className="card card-line px-5 py-5 sm:px-7 sm:py-6">
       <p className="font-heading text-base font-black text-navy-900">
-        {y.name}（{y.fiscal}）
+        <Phrase>{`${y.name}（${y.fiscal}）`}</Phrase>
       </p>
       <p className="mt-1 text-[0.8125rem] text-ink-mute">{y.kind}</p>
       <dl className="dl-spec mt-2">
@@ -518,7 +523,9 @@ export function ContactPhotoGuide() {
   ];
   return (
     <div className="card card-line px-5 py-6 sm:px-7">
-      <p className="font-heading text-base font-black text-navy-900">写真を3枚送っていただくと、機種の候補を絞れます</p>
+      <p className="font-heading text-base font-black text-navy-900">
+        <Phrase>写真を3枚送っていただくと、機種の候補を絞れます</Phrase>
+      </p>
       <ol className="mt-4 grid gap-4 sm:grid-cols-3">
         {shots.map((s, i) => (
           <li key={s.title} className="flex gap-3 sm:block">
@@ -536,12 +543,12 @@ export function ContactPhotoGuide() {
         {line && (
           <a href={line} target="_blank" rel="noopener noreferrer" className="btn btn-outline btn-sm" data-cv="line">
             <LineIcon className="size-5" />
-            LINE で写真を送る
+            <span><Phrase>LINE で写真を送る</Phrase></span>
           </a>
         )}
         {form && (
           <Link href="/contact" className="btn btn-outline btn-sm">
-            フォームに写真を添える
+            <span><Phrase>フォームに写真を添える</Phrase></span>
             <Icon name="arrowRight" className="btn-arrow size-4" />
           </Link>
         )}

@@ -115,7 +115,9 @@ export default async function AreaPage({ params }: { params: Promise<{ slug: str
             <dl className="grid grid-cols-2 gap-3 sm:grid-cols-3" {...reveal()}>
               {statRows.map(([label, value]) => (
                 <div key={label} className="card card-line px-4 py-4">
-                  <dt className="text-[0.75rem] font-bold leading-snug text-ink-mute">{label}</dt>
+                  <dt className="text-[0.75rem] font-bold leading-snug text-ink-mute">
+                    <Phrase>{label}</Phrase>
+                  </dt>
                   <dd className="num mt-1.5 text-[1.375rem] font-semibold leading-none text-navy-900">{value}</dd>
                 </div>
               ))}
@@ -144,7 +146,9 @@ export default async function AreaPage({ params }: { params: Promise<{ slug: str
             {[...categories.map((c) => ({ href: c.path, label: c.name, note: c.summary })), { href: "/ene-farm", label: "エネファームからの交換", note: "温水暖房と置き場所を確かめて、替える先を選びます。" }].map((l) => (
               <li key={l.href}>
                 <Link href={l.href} className="card card-line group flex h-full flex-col px-5 py-5">
-                  <span className="font-heading text-[0.9688rem] font-black leading-snug text-navy-900 group-hover:text-brand-700">{l.label}</span>
+                  <span className="font-heading text-[0.9688rem] font-black leading-snug text-navy-900 group-hover:text-brand-700">
+                    <Phrase>{l.label}</Phrase>
+                  </span>
                   <span className="mt-2 text-[0.8125rem] leading-[1.8] text-ink-mute">{l.note}</span>
                   <span className="mt-auto flex justify-end pt-3">
                     <span className="arrow-dot">
@@ -177,7 +181,7 @@ export default async function AreaPage({ params }: { params: Promise<{ slug: str
             </ul>
             <p className="mt-8 text-right">
               <Link href={a.productFocus.housing ? `/products?housing=${a.productFocus.housing}` : "/products"} className="link-arrow">
-                商品の一覧で絞り込む
+                <span><Phrase>商品の一覧で絞り込む</Phrase></span>
                 <Icon name="arrowRight" className="size-4" />
               </Link>
             </p>
@@ -193,7 +197,9 @@ export default async function AreaPage({ params }: { params: Promise<{ slug: str
               {works.map((w) => (
                 <li key={w.slug}>
                   <Link href={`/works/${w.slug}`} className="text-link flex min-h-14 items-center py-3">
-                    {w.title}
+                    <span>
+                      <Phrase>{w.title}</Phrase>
+                    </span>
                   </Link>
                 </li>
               ))}

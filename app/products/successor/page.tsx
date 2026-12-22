@@ -10,6 +10,7 @@ import { reveal } from "@/lib/reveal";
 import { faqSchema, itemListSchema } from "@/lib/schema";
 import { buildMetadata, formatDateJa } from "@/lib/seo";
 import { SUCCESSOR_PATH, successorBrandPath, successorBrands, successorOldModelCount, successorsUpdatedAt } from "@/lib/successors";
+import { Phrase } from "@/components/ui/Phrase";
 
 /**
  * 古い型番から、メーカーが案内している機種を探すページの入口（/products/successor）。
@@ -66,7 +67,9 @@ export default function SuccessorHubPage() {
             {list.map((b) => (
               <li key={b.id}>
                 <Link href={successorBrandPath(b.id)} className="card card-line group flex h-full flex-col px-5 py-5">
-                  <span className="font-heading text-[1.0625rem] font-black text-navy-900 group-hover:text-brand-700">{b.name}</span>
+                  <span className="font-heading text-[1.0625rem] font-black text-navy-900 group-hover:text-brand-700">
+                    <Phrase>{b.name}</Phrase>
+                  </span>
                   <span className="mt-2 text-[0.8125rem] leading-[1.8] text-ink-mute">
                     古い型番 <span className="num font-semibold text-ink">{b.oldModels.toLocaleString("ja-JP")}</span>件
                   </span>
@@ -82,7 +85,7 @@ export default function SuccessorHubPage() {
           </ul>
           <p className="mt-8">
             <Link href="/guide/model-label" className="link-arrow">
-              型番の調べ方（銘板の場所と読み方）
+              <span><Phrase>型番の調べ方（銘板の場所と読み方）</Phrase></span>
               <Icon name="arrowRight" className="size-4" />
             </Link>
           </p>

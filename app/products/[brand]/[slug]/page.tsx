@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { MakerLogo } from "@/components/brand/MakerLogo";
 import { CompareToggle } from "@/components/product/CompareControls";
-import { ModelNumber } from "@/components/product/ModelNumber";
+import { ModelNumber, ModelNumberFit } from "@/components/product/ModelNumber";
 import { OffBadge } from "@/components/product/OffBadge";
 import { ProductCard } from "@/components/product/ProductCard";
 import { ProductGallery } from "@/components/product/ProductGallery";
@@ -254,13 +254,14 @@ export default async function ProductPage({ params }: Params) {
                   {cat.name}
                 </Link>
               </div>
-              <h1 className="mt-3">
-                {/* 組み合わせの型番（ハイブリッド）は長いので、1つの型番が途中で割れないよう、少し小さくする */}
+              <h1 className="@container mt-3">
+                {/* 組み合わせの型番（ハイブリッド）は長いので、1つの型番が途中で割れないよう、少し小さくする。
+                    それでも収まらない型番（768px の2列で「GT-CV2072SAW-T-1 BL」など）は、ModelNumberFit で h1 の幅まで小さくする */}
                 <span className={`num block ${p.modelNumber.includes(" + ") ? "text-[clamp(1.5rem,1rem+2vw,2.125rem)]" : "text-[clamp(1.75rem,1.2rem+2.4vw,2.5rem)]"} font-semibold leading-[1.2] tracking-wide text-navy-900`}>
-                  <ModelNumber value={p.modelNumber} />
+                  <ModelNumberFit value={p.modelNumber} />
                 </span>
                 <span className="mt-2 block text-[1.0625rem] font-bold leading-[1.6] text-navy-900">
-                  {brand.name} {p.name}
+                  <Phrase>{`${brand.name} ${p.name}`}</Phrase>
                 </span>
               </h1>
 
@@ -304,8 +305,11 @@ export default async function ProductPage({ params }: Params) {
               {sub.eligible && sub.amount && !ended && (
                 <div className="callout callout-eco mt-5 !text-[0.875rem]">
                   <p className="font-heading font-bold text-eco-800">
-                    国の補助金（{k.name}）の対象機種：1台 <span className="num text-base">{manYen(sub.amount)}</span>
-                    {p.subsidyEligibility === "bonus" ? "（性能加算を含む）" : ""}
+                    <Phrase>{`国の補助金（${k.name}）の対象機種：`}</Phrase>
+                    <span className="whitespace-nowrap">
+                      1台 <span className="num text-base">{manYen(sub.amount)}</span>
+                    </span>
+                    {p.subsidyEligibility === "bonus" ? <Phrase>（性能加算を含む）</Phrase> : ""}
                   </p>
                   <p className="text-ink-body">
                     国の対象製品リストで確かめた機種です。補助金を受けるには、申請の条件を満たす必要があり、予算の上限に達すると受付が終わります。
@@ -362,14 +366,14 @@ export default async function ProductPage({ params }: Params) {
                 </p>
                 <div className="mt-4 grid gap-2.5">
                   <Link href={quote} className="btn btn-cta btn-lg w-full">
-                    この商品で見積もりを依頼する
+                    <span><Phrase>この商品で見積もりを依頼する</Phrase></span>
                     <Icon name="arrowRight" className="btn-arrow size-4" />
                   </Link>
                   <div className={`grid gap-2.5 ${line && phone ? "sm:grid-cols-2 md:grid-cols-1 lg:grid-cols-2" : ""}`}>
                     {line && (
                       <a href={line} target="_blank" rel="noopener noreferrer" className="btn btn-line" data-cv="line">
                         <LineIcon className="size-5" />
-                        LINE で相談
+                        <span><Phrase>LINE で相談</Phrase></span>
                       </a>
                     )}
                     {phone && (
@@ -417,7 +421,7 @@ export default async function ProductPage({ params }: Params) {
                 {notes.merits.length > 0 && (
                   <>
                     <h3 className="mt-6 text-[0.9375rem] font-bold text-navy-900">
-                      {cat.shortName}・{p.functions.label}とは
+                      <Phrase>{`${cat.shortName}・${p.functions.label}とは`}</Phrase>
                     </h3>
                     <ul className="dash-list mt-2 space-y-2 text-[0.875rem] leading-[1.9] text-ink-body">
                       {notes.merits.map((t) => (
@@ -491,7 +495,7 @@ export default async function ProductPage({ params }: Params) {
               <p className="mt-4 text-[0.8125rem] leading-[1.85] text-ink-mute">配管の位置やリモコンの種類によって、使う部材や工事が変わることがあります。現地調査で確かめます。</p>
               <p className="mt-2">
                 <Link href={successorBrandPath(p.brand)} className="link-arrow !text-sm">
-                  {brand.name}のほかの古い型番から探す
+                  <span><Phrase>{brand.name}のほかの古い型番から探す</Phrase></span>
                   <Icon name="arrowRight" className="size-4" />
                 </Link>
               </p>
@@ -513,7 +517,18 @@ export default async function ProductPage({ params }: Params) {
 
           {/* 仕様 */}
           <section aria-labelledby="spec" className="cv">
-            <SectionHeading id="spec" eyebrow="仕様" title={`${p.modelNumber}の仕様`} className="mb-6" />
+            {/* 型番が途中で割れないよう、型番だけを見出しの幅に合わせる（ModelNumberFit） */}
+            <SectionHeading
+              id="spec"
+              eyebrow="仕様"
+              title={
+                <>
+                  <ModelNumberFit value={p.modelNumber} suffix="の" />
+                  <span className="ib">仕様</span>
+                </>
+              }
+              className="mb-6 @container"
+            />
             <div className="table-wrap border border-silver-200" tabIndex={0} role="region" aria-label="仕様の一覧">
               <table className="table-spec">
                 <tbody>
@@ -731,7 +746,7 @@ export default async function ProductPage({ params }: Params) {
               <FaqList faqs={faqs} />
               <p className="mt-4 text-right">
                 <Link href="/faq" className="link-arrow">
-                  よくある質問をすべて見る
+                  <span><Phrase>よくある質問をすべて見る</Phrase></span>
                   <Icon name="arrowRight" className="size-4" />
                 </Link>
               </p>
@@ -747,7 +762,9 @@ export default async function ProductPage({ params }: Params) {
               {guides.map((g) => (
                 <li key={g.href}>
                   <Link href={g.href} className="group flex min-h-14 items-center justify-between gap-4 py-3 text-[0.9375rem] font-bold text-navy-900">
-                    <span className="group-hover:text-brand-700">{g.label}</span>
+                    <span className="group-hover:text-brand-700">
+                      <Phrase>{g.label}</Phrase>
+                    </span>
                     <span className="arrow-dot">
                       <Icon name="arrowRight" className="size-3.5" />
                     </span>
@@ -811,11 +828,11 @@ export default async function ProductPage({ params }: Params) {
             </ul>
             <p className="mt-6 flex flex-wrap gap-x-7 gap-y-2">
               <Link href={`/compare?ids=${[p.id, ...related.slice(0, 3).map((r) => r.id)].map(encodeURIComponent).join(",")}`} className="link-arrow">
-                この機種と並べて、仕様を比較する
+                <span><Phrase>この機種と並べて、仕様を比較する</Phrase></span>
                 <Icon name="arrowRight" className="size-4" />
               </Link>
               <Link href={cat.path} className="link-arrow">
-                {cat.name}のページ
+                <span><Phrase>{cat.name}のページ</Phrase></span>
                 <Icon name="arrowRight" className="size-4" />
               </Link>
             </p>
@@ -823,7 +840,16 @@ export default async function ProductPage({ params }: Params) {
         </section>
       )}
 
-      <CtaBand id="cta-product" title={`${p.modelNumber}のお見積もり`} query={quote.split("?")[1]} />
+      <CtaBand
+        id="cta-product"
+        title={
+          <>
+            <ModelNumberFit value={p.modelNumber} suffix="の" />
+            <span className="ib">お見積もり</span>
+          </>
+        }
+        query={quote.split("?")[1]}
+      />
 
       <JsonLd data={productSchema(p, { brandName: brand.name, brandCompany: brand.company, categoryName: cat.name, description: describe(p), path, totalInTax: price.totalInTax })} />
     </>

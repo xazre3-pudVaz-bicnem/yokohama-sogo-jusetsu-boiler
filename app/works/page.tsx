@@ -59,11 +59,11 @@ export default function WorksPage() {
               <p className="mt-3 text-[0.9375rem] leading-[1.95]">施工した現場から、順に載せていきます。交換の進め方は、工事の流れのページでご覧いただけます。</p>
               <p className="mt-6 flex flex-wrap justify-center gap-x-7 gap-y-2">
                 <Link href="/flow" className="link-arrow">
-                  交換工事の流れ
+                  <span><Phrase>交換工事の流れ</Phrase></span>
                   <Icon name="arrowRight" className="size-4" />
                 </Link>
                 <Link href="/guide/cost" className="link-arrow">
-                  交換費用の考え方
+                  <span><Phrase>交換費用の考え方</Phrase></span>
                   <Icon name="arrowRight" className="size-4" />
                 </Link>
               </p>
@@ -86,7 +86,7 @@ export default function WorksPage() {
               </ul>
               <p className="mt-6 text-right">
                 <Link href={g.href} className="link-arrow">
-                  {g.link}
+                  <span><Phrase>{g.link}</Phrase></span>
                   <Icon name="arrowRight" className="size-4" />
                 </Link>
               </p>

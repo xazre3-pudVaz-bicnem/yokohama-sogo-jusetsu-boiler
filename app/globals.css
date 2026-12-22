@@ -462,7 +462,8 @@
     letter-spacing: 0.06em;
   }
   .h-section {
-    font-size: clamp(1.5rem, 1.15rem + 1.5vw, 2.25rem);
+    /* --fit：いちばん長い文節が幅に収まる大きさ（SectionHeading が、長い文節のある見出しにだけ付ける。cqi は、いちばん近い @container の幅） */
+    font-size: min(clamp(1.5rem, 1.15rem + 1.5vw, 2.25rem), var(--fit, 100vw));
     line-height: 1.45;
     font-weight: 900;
     letter-spacing: 0.08em;
@@ -704,6 +705,10 @@
     text-decoration: underline;
     text-underline-offset: 0.3em;
   }
+  /* 文節の塊（.ib・Phrase）は inline-block なので、リンクの下線が届かない。塊にも下線を引く */
+  .link-arrow:hover .ib {
+    text-decoration-line: underline;
+  }
   .link-arrow svg {
     flex: none;
     width: 1.35em;
@@ -734,6 +739,13 @@
     text-decoration-thickness: 1px;
   }
   .text-link:hover {
+    text-decoration-thickness: 2px;
+  }
+  .text-link .ib {
+    text-decoration-line: underline;
+    text-decoration-thickness: 1px;
+  }
+  .text-link:hover .ib {
     text-decoration-thickness: 2px;
   }
   /* 丸いラベルのリンク（ページ内の案内、カテゴリの切り替え） */

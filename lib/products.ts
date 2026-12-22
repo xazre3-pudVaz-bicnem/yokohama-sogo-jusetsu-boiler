@@ -1,3 +1,4 @@
+import { phrases } from "@/components/ui/Phrase";
 import { brands } from "@/data/brands";
 import { categories, functionLabels, getCategory, housingLabels, installationLabels } from "@/data/categories";
 import { products as allData } from "@/data/products";
@@ -289,6 +290,8 @@ export type ProductCardData = {
   categoryName: string;
   modelNumber: string;
   name: string;
+  /** 商品名を文節に区切ったもの（カードで語の途中で折り返さないため。画面側の部品は budoux を読めないので、ここで区切って渡す） */
+  nameParts: string[];
   series: string;
   capacity: string;
   gou: number | null;
@@ -331,6 +334,7 @@ export function toCard(p: Product): ProductCardData {
     categoryName: c.shortName,
     modelNumber: p.modelNumber,
     name: p.name,
+    nameParts: phrases(p.name),
     series: p.series,
     capacity: capacityLabel(p),
     gou: p.capacity.gou,

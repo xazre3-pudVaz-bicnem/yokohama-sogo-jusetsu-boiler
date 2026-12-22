@@ -12,6 +12,7 @@ import { categories, functionLabels, functionOrder, gouOptions, housingLabels, i
 import { activeBrands, products, productPath, toCard } from "@/lib/products";
 import { itemListSchema } from "@/lib/schema";
 import { buildMetadata, formatDateJa } from "@/lib/seo";
+import { Phrase } from "@/components/ui/Phrase";
 
 const PATH = "/products";
 
@@ -86,7 +87,7 @@ export default function ProductsPage() {
             </h2>
             <p className="mt-2 text-[0.9063rem] leading-[1.95]">工事費込みの価格は、本体・リモコン・標準工事・既存の機器の撤去と処分を含む総額（税込）です。価格を載せていない機種と、追加の工事が要るときは、設置の条件を確かめてからお見積もりでお出しします。「本体〇％OFF」は、メーカーが公表している希望小売価格（税込）と、工事費込みの総額を比べた割合です（小数点以下は切り捨て）。</p>
             <Link href="/guide/cost" className="link-arrow mt-2 !text-sm">
-              交換費用の考え方
+              <span><Phrase>交換費用の考え方</Phrase></span>
               <Icon name="arrowRight" className="size-4" />
             </Link>
           </div>
@@ -99,11 +100,11 @@ export default function ProductsPage() {
             <p className="mt-2 text-[0.9063rem] leading-[1.95]">ここに載せているのは代表的な機種です。いまお使いの給湯器の型番をお知らせいただければ、同じ場所に収まる機種をお調べします。</p>
             <p className="mt-2 flex flex-col items-start gap-1">
               <Link href="/products/successor" className="link-arrow !text-sm">
-                古い型番から後継機種を探す
+                <span><Phrase>古い型番から後継機種を探す</Phrase></span>
                 <Icon name="arrowRight" className="size-4" />
               </Link>
               <Link href="/guide/model-label" className="link-arrow !text-sm">
-                型番の調べ方
+                <span><Phrase>型番の調べ方</Phrase></span>
                 <Icon name="arrowRight" className="size-4" />
               </Link>
             </p>

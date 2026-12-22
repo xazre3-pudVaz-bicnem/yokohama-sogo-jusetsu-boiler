@@ -7,6 +7,7 @@ import { PageHero } from "@/components/ui/PageHero";
 import { activeClusters, BLOG_NAME, getAllPosts, pageCount, paginate } from "@/lib/blog";
 import type { BlogCluster } from "@/lib/blog-clusters";
 import { itemListSchema } from "@/lib/schema";
+import { Phrase } from "@/components/ui/Phrase";
 
 /**
  * 給湯器コラムの一覧（全体／カテゴリ別）。1ページ目と2ページ目以降で同じ見た目を使う。
@@ -30,7 +31,9 @@ export async function BlogIndexView({ page, cluster }: { page: number; cluster?:
         title={
           cluster ? (
             <>
-              「{cluster.name}」のコラム{pageNote}
+              {/* 「〜ページ目」の札が付くと Phrase が文字だけを受け取れないので、題名の文字だけを区切る */}
+              <Phrase>{`「${cluster.name}」のコラム`}</Phrase>
+              {pageNote}
             </>
           ) : (
             <>
@@ -49,7 +52,7 @@ export async function BlogIndexView({ page, cluster }: { page: number; cluster?:
         {cluster && (
           <p className="mt-6">
             <Link href={cluster.pillar.href} className="link-arrow">
-              {cluster.pillar.label}
+              <span><Phrase>{cluster.pillar.label}</Phrase></span>
               <Icon name="arrowRight" className="size-4" />
             </Link>
           </p>

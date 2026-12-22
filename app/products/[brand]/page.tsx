@@ -17,6 +17,7 @@ import { productPath, productsByBrand, toCard } from "@/lib/products";
 import { itemListSchema } from "@/lib/schema";
 import { buildMetadata, fitDescription, formatDateJa } from "@/lib/seo";
 import { successorBrandPath, successorBrands } from "@/lib/successors";
+import { Phrase } from "@/components/ui/Phrase";
 
 /**
  * メーカー別のページ（/products/<メーカー>）。そのメーカーの掲載機種を、種類ごとに並べる。
@@ -90,12 +91,12 @@ export default async function BrandPage({ params }: Params) {
       >
         <p className="mt-5 flex flex-wrap gap-x-6 gap-y-2">
           <a href={b.url} target="_blank" rel="noopener noreferrer" className="link-arrow !text-sm">
-            {b.name}の公式サイト
+            <span><Phrase>{b.name}の公式サイト</Phrase></span>
             <Icon name="external" className="size-4" />
           </a>
           {successorBrands().some((x) => x.id === b.id) && (
             <Link href={successorBrandPath(b.id)} className="link-arrow !text-sm">
-              {b.name}の古い型番から探す
+              <span><Phrase>{b.name}の古い型番から探す</Phrase></span>
               <Icon name="arrowRight" className="size-4" />
             </Link>
           )}
@@ -124,7 +125,7 @@ export default async function BrandPage({ params }: Params) {
             </ul>
             <p className="mt-6">
               <Link href={g.c.path} className="link-arrow">
-                {g.c.name}の選び方と、ほかのメーカーの機種
+                <span><Phrase>{g.c.name}の選び方と、ほかのメーカーの機種</Phrase></span>
                 <Icon name="arrowRight" className="size-4" />
               </Link>
             </p>

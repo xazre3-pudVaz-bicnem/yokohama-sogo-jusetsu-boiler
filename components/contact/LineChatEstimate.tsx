@@ -6,6 +6,7 @@ import { BotSay, OptionLabel, QuestionCard, Remaining, type Mascot } from "@/com
 import { readProductContext } from "@/components/contact/ProductContext";
 import { LineIcon } from "@/components/ui/LineIcon";
 import { photoEstimateLabels, photoEstimateOptions } from "@/lib/contact-fields";
+import { Chunks } from "@/components/ui/Chunks";
 
 type ChoiceField = "condition" | "gasType" | "housing" | "desiredType";
 const QUESTIONS: { field: ChoiceField; say: string; cols: string }[] = [
@@ -108,7 +109,9 @@ export function LineChatEstimate({ mascot, lineUrl, lineId, phone, hours, qr }: 
             {(lineId || lineUrl) && (
               <a href={lineHref} target="_blank" rel="noopener noreferrer" className="btn btn-line btn-xl w-full" data-cv="line">
                 <LineIcon className="size-7" />
-                この内容を LINE で送る
+                <span>
+                  <Chunks parts={["この内容を ", "LINE で送る"]} />
+                </span>
               </a>
             )}
             {/* QR コードはパソコンの幅だけ。スマホでは、LINE が開かないときの ID 検索を案内する */}

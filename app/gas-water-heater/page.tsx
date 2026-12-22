@@ -13,6 +13,7 @@ import { productsByCategory } from "@/lib/products";
 import { reveal } from "@/lib/reveal";
 import { serviceSchema } from "@/lib/schema";
 import { buildMetadata } from "@/lib/seo";
+import { Phrase } from "@/components/ui/Phrase";
 
 const PATH = "/gas-water-heater";
 const CHECKED = "2026-10-14";
@@ -91,7 +92,7 @@ export default function GasWaterHeaterPage() {
             </div>
             <p className="mt-5">
               <Link href="/eco-jozu" className="link-arrow">
-                エコジョーズの仕組みと、ドレン排水の決まり
+                <span><Phrase>エコジョーズの仕組みと、ドレン排水の決まり</Phrase></span>
                 <Icon name="arrowRight" className="size-4" />
               </Link>
             </p>
@@ -105,7 +106,7 @@ export default function GasWaterHeaterPage() {
           <Figure name="function-types" />
           <p className="mt-6 text-right">
             <Link href="/guide/auto-fullauto" className="link-arrow">
-              オートとフルオートの違い
+              <span><Phrase>オートとフルオートの違い</Phrase></span>
               <Icon name="arrowRight" className="size-4" />
             </Link>
           </p>
@@ -118,7 +119,7 @@ export default function GasWaterHeaterPage() {
             <Figure name="gou" />
             <p className="mt-5 text-right">
               <Link href="/guide/capacity" className="link-arrow">
-                号数の選び方
+                <span><Phrase>号数の選び方</Phrase></span>
                 <Icon name="arrowRight" className="size-4" />
               </Link>
             </p>
@@ -132,7 +133,7 @@ export default function GasWaterHeaterPage() {
           <Figure name="install-types" />
           <p className="mt-6 text-right">
             <Link href="/guide/installation-types" className="link-arrow">
-              設置方式の見分け方
+              <span><Phrase>設置方式の見分け方</Phrase></span>
               <Icon name="arrowRight" className="size-4" />
             </Link>
           </p>
@@ -147,11 +148,11 @@ export default function GasWaterHeaterPage() {
             <P>ガス給湯器から、エコキュートやハイブリッド給湯器に替えることもできます。どちらも、国のリストに登録された機種は国の補助金の対象ですが、タンクを置く場所と、電源の工事が要ります。</P>
             <p className="flex flex-wrap gap-x-7 gap-y-2">
               <Link href="/hybrid" className="link-arrow">
-                ハイブリッド給湯器
+                <span><Phrase>ハイブリッド給湯器</Phrase></span>
                 <Icon name="arrowRight" className="size-4" />
               </Link>
               <Link href="/ecocute" className="link-arrow">
-                エコキュート
+                <span><Phrase>エコキュート</Phrase></span>
                 <Icon name="arrowRight" className="size-4" />
               </Link>
             </p>

@@ -180,7 +180,9 @@ export default async function WorkPage({ params }: { params: Promise<{ slug: str
                 {product && (
                   <li>
                     <Link href={productPath(product)} className="group flex min-h-16 items-center justify-between gap-4 py-3">
-                      <span className="block font-heading text-[0.9688rem] font-bold leading-snug text-navy-900 transition-colors group-hover:text-brand-700">取り付けた機種（{product.modelNumber}）</span>
+                      <span className="block font-heading text-[0.9688rem] font-bold leading-snug text-navy-900 transition-colors group-hover:text-brand-700">
+                        <Phrase>{`取り付けた機種（${product.modelNumber}）`}</Phrase>
+                      </span>
                       <span className="arrow-dot">
                         <Icon name="arrowRight" className="size-3.5" />
                       </span>
@@ -242,7 +244,7 @@ export default async function WorkPage({ params }: { params: Promise<{ slug: str
             </ul>
             <p className="mt-6 text-right">
               <Link href="/works" className="link-arrow">
-                給湯器の施工事例の一覧
+                <span><Phrase>給湯器の施工事例の一覧</Phrase></span>
                 <Icon name="arrowRight" className="size-4" />
               </Link>
             </p>

@@ -48,7 +48,7 @@ function EmptyState({ cluster }: { cluster?: BlogCluster }) {
         {links.map((l) => (
           <li key={l.href}>
             <Link href={l.href} className="link-arrow">
-              {l.label}
+              <span><Phrase>{l.label}</Phrase></span>
               <Icon name="arrowRight" className="size-4" />
             </Link>
           </li>
@@ -85,14 +85,14 @@ export function PostGrid({ posts, cluster }: { posts: Post[]; cluster?: BlogClus
             <span className="tag tag-blue">{first.cluster.name}</span>
           </p>
           <h2 className="h-sub mt-3">
-            <Link href={`/blog/${first.slug}`} className="underline-offset-4 hover:underline">
+            <Link href={`/blog/${first.slug}`} className="underline-offset-4 hover:underline hover:[&_.ib]:underline">
               <Phrase>{first.title}</Phrase>
             </Link>
           </h2>
           <p className="mt-3 text-[0.9375rem] leading-[1.95]">{first.description}</p>
           <p className="mt-5">
             <Link href={`/blog/${first.slug}`} className="btn btn-navy btn-sm">
-              この記事を読む
+              <span><Phrase>この記事を読む</Phrase></span>
               <Icon name="arrowRight" className="btn-arrow size-4" />
             </Link>
           </p>

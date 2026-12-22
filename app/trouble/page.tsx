@@ -12,6 +12,7 @@ import { contentPagePath, contentPages } from "@/lib/content";
 import { itemListSchema } from "@/lib/schema";
 import { buildMetadata } from "@/lib/seo";
 import { fillTokens } from "@/lib/tokens";
+import { Phrase } from "@/components/ui/Phrase";
 
 const PATH = "/trouble";
 
@@ -78,11 +79,11 @@ export default function TroubleIndexPage() {
           <p className="text-[0.9688rem] leading-[2.05]">10年前後使っている給湯器の故障は、修理と交換の両方を比べて考えます。型番と、本体まわりの写真をお送りいただければ、交換のお見積もりをお出しします。</p>
           <p className="mt-5 flex flex-wrap gap-x-7 gap-y-2">
             <Link href="/guide/timing" className="link-arrow">
-              交換時期の目安
+              <span><Phrase>交換時期の目安</Phrase></span>
               <Icon name="arrowRight" className="size-4" />
             </Link>
             <Link href="/guide/model-label" className="link-arrow">
-              型番の調べ方
+              <span><Phrase>型番の調べ方</Phrase></span>
               <Icon name="arrowRight" className="size-4" />
             </Link>
           </p>

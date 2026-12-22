@@ -15,6 +15,7 @@ import type { ImageKey } from "@/lib/images";
 import { reveal } from "@/lib/reveal";
 import { faqSchema } from "@/lib/schema";
 import { buildMetadata } from "@/lib/seo";
+import { Phrase } from "@/components/ui/Phrase";
 
 const PATH = "/flow";
 
@@ -148,7 +149,7 @@ export default function FlowPage() {
                 <WorkScenes scenes={SCENES} />
                 <p className="mt-6 text-right">
                   <Link href="/works" className="link-arrow">
-                    給湯器の施工事例の一覧
+                    <span><Phrase>給湯器の施工事例の一覧</Phrase></span>
                     <Icon name="arrowRight" className="size-4" />
                   </Link>
                 </p>
@@ -168,7 +169,7 @@ export default function FlowPage() {
             </div>
             <p className="mt-5 text-right">
               <Link href="/guide/model-label" className="link-arrow">
-                型番の書いてある場所
+                <span><Phrase>型番の書いてある場所</Phrase></span>
                 <Icon name="arrowRight" className="size-4" />
               </Link>
             </p>
@@ -197,7 +198,7 @@ export default function FlowPage() {
           </FieldNote>
           <p className="mt-6 text-right">
             <Link href="/subsidy/application" className="link-arrow">
-              補助金の申請の流れ
+              <span><Phrase>補助金の申請の流れ</Phrase></span>
               <Icon name="arrowRight" className="size-4" />
             </Link>
           </p>

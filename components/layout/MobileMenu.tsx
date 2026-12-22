@@ -4,10 +4,22 @@ import Link from "next/link";
 import { useEffect, useState, type MouseEvent } from "react";
 import { MakerLogo } from "@/components/brand/MakerLogo";
 import { CategoryIcon } from "@/components/ui/CategoryIcon";
+import { Chunks } from "@/components/ui/Chunks";
 import { LineIcon } from "@/components/ui/LineIcon";
 import type { BrandLogo } from "@/data/products/types";
 
-type LinkItem = { href: string; label: string; long?: string };
+/** parts は、表示する文字（long があれば long）を文節に区切ったもの（Header で phrases() から作る。語の途中で折り返さないため） */
+type LinkItem = { href: string; label: string; long?: string; parts?: string[] };
+
+function LinkText({ l }: { l: LinkItem }) {
+  return l.parts ? (
+    <span>
+      <Chunks parts={l.parts} />
+    </span>
+  ) : (
+    <>{l.long ?? l.label}</>
+  );
+}
 
 /**
  * スマホ・タブレット用のメニュー（1024px 未満）。
@@ -93,7 +105,9 @@ export function MobileMenu({
           {/* 連絡先 */}
           <Link prefetch={false} href="/contact/photo" className="btn btn-yellow btn-lg mb-3 w-full">
             <CategoryIcon kind="camera" className="size-6" />
-            写真を送ってかんたん見積もり
+            <span>
+              <Chunks parts={["写真を送って", "かんたん", "見積もり"]} />
+            </span>
           </Link>
           <div className="grid grid-cols-2 gap-3">
             {phone && (
@@ -109,7 +123,9 @@ export function MobileMenu({
             {line && (
               <a href={line} target="_blank" rel="noopener noreferrer" className="btn btn-line btn-sm col-span-2" data-cv="line">
                 <LineIcon className="size-5" />
-                LINE で写真を送って相談する
+                <span>
+                  <Chunks parts={["LINE で", "写真を送って", "相談する"]} />
+                </span>
               </a>
             )}
           </div>
@@ -137,7 +153,7 @@ export function MobileMenu({
             {main.map((l) => (
               <li key={l.href} className="border-b border-silver-200">
                 <Link prefetch={false} href={l.href} className="flex min-h-12 items-center py-2 text-[0.9375rem] font-bold leading-snug text-navy-900 text-balance">
-                  {l.long ?? l.label}
+                  <LinkText l={l} />
                 </Link>
               </li>
             ))}
@@ -169,7 +185,7 @@ export function MobileMenu({
                   {g.links.map((l) => (
                     <li key={l.href} className="border-b border-silver-200">
                       <Link prefetch={false} href={l.href} className="flex min-h-12 items-center py-2 text-[0.9375rem] font-bold leading-snug text-navy-900 text-balance">
-                        {l.label}
+                        <LinkText l={l} />
                       </Link>
                     </li>
                   ))}
@@ -187,7 +203,7 @@ export function MobileMenu({
             {sub.map((l) => (
               <li key={l.href} className="border-b border-silver-200">
                 <Link prefetch={false} href={l.href} className="flex min-h-12 items-center py-2 text-[0.9375rem] font-bold leading-snug text-navy-900 text-balance">
-                  {l.label}
+                  <LinkText l={l} />
                 </Link>
               </li>
             ))}

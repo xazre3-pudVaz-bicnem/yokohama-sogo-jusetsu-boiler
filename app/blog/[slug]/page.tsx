@@ -143,7 +143,10 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
                     <li key={h.id} className="border-b-2 border-dotted border-silver-300 last:border-b-0">
                       <a href={`#${h.id}`} className="group flex min-h-11 items-center gap-3.5 py-2 text-[0.9375rem] leading-relaxed text-ink hover:text-brand-700">
                         <span className="num w-4 shrink-0 text-ink-mute">{i + 1}</span>
-                        <span className="underline-offset-4 group-hover:underline">{h.text}</span>
+                        {/* 文節の塊（.ib）は inline-block なので、下線は塊にも引く */}
+                        <span className="underline-offset-4 group-hover:underline group-hover:[&_.ib]:underline">
+                          <Phrase>{h.text}</Phrase>
+                        </span>
                       </a>
                     </li>
                   ))}
@@ -219,7 +222,9 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
                   {relatedPages.map((l) => (
                     <li key={l.href}>
                       <Link href={l.href} className="group flex min-h-16 items-center justify-between gap-4 py-3">
-                        <span className="block font-heading text-[0.9688rem] font-bold leading-snug text-navy-900 transition-colors group-hover:text-brand-700">{l.label}</span>
+                        <span className="block font-heading text-[0.9688rem] font-bold leading-snug text-navy-900 transition-colors group-hover:text-brand-700">
+                          <Phrase>{l.label}</Phrase>
+                        </span>
                         <span className="arrow-dot">
                           <Icon name="arrowRight" className="size-3.5" />
                         </span>
@@ -240,7 +245,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
             <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-4">
               <SectionHeading id="post-products" title={listed.length ? "この記事に出てくる機種" : "記事に関係する種類の機種"} lead={listed.length ? undefined : "メーカーごとに1つずつ並べています。人気や販売の順位ではありません。"} />
               <Link href="/products" className="link-arrow shrink-0" {...reveal(80)}>
-                商品一覧
+                <span><Phrase>商品一覧</Phrase></span>
                 <Icon name="arrowRight" className="size-4" />
               </Link>
             </div>
@@ -269,7 +274,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
               </ul>
               <p className="mt-7">
                 <Link href={`/blog/category/${p.category}`} className="link-arrow">
-                  「{p.cluster.name}」のコラム一覧
+                  <span><Phrase>「{p.cluster.name}」のコラム一覧</Phrase></span>
                   <Icon name="arrowRight" className="size-4" />
                 </Link>
               </p>

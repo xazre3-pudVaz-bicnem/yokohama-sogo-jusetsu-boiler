@@ -7,6 +7,7 @@ import { getCategory, housingLabels } from "@/data/categories";
 import type { Product } from "@/data/products/types";
 import { discountView, getBrand, manufacturerPriceLabel, priceView, products, subsidyView, toCard } from "@/lib/products";
 import { buildMetadata, formatDateJa, formatYen } from "@/lib/seo";
+import { Phrase } from "@/components/ui/Phrase";
 
 const PATH = "/compare";
 
@@ -77,11 +78,11 @@ export default function ComparePage() {
           <CompareView items={items} rowLabels={[...ROWS]} accentRows={["当社の価格"]} />
           <p className="mt-8 flex flex-wrap gap-x-7 gap-y-2">
             <Link href="/products" className="link-arrow">
-              商品の一覧から、機種を選ぶ
+              <span><Phrase>商品の一覧から、機種を選ぶ</Phrase></span>
               <Icon name="arrowRight" className="size-4" />
             </Link>
             <Link href="/hybrid#models" className="link-arrow">
-              ハイブリッド給湯器の全機種を1つの表で比べる
+              <span><Phrase>ハイブリッド給湯器の全機種を1つの表で比べる</Phrase></span>
               <Icon name="arrowRight" className="size-4" />
             </Link>
           </p>

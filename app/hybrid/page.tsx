@@ -19,6 +19,7 @@ import { reveal } from "@/lib/reveal";
 import { itemListSchema, serviceSchema } from "@/lib/schema";
 import { buildMetadata, formatYen } from "@/lib/seo";
 import { manYen } from "@/lib/subsidy";
+import { Phrase } from "@/components/ui/Phrase";
 
 const PATH = "/hybrid";
 const CHECKED = "2026-10-14";
@@ -181,7 +182,9 @@ export default function HybridPage() {
                   <div className="flex h-8 items-center">
                     <MakerLogo logo={brand.logo} name={brand.name} height={24} />
                   </div>
-                  <h3 className="mt-3 font-heading text-[1.0625rem] font-black leading-snug text-navy-900 lg:min-h-[2.75em]">{s.name}</h3>
+                  <h3 className="mt-3 font-heading text-[1.0625rem] font-black leading-snug text-navy-900 lg:min-h-[2.75em]">
+                    <Phrase>{s.name}</Phrase>
+                  </h3>
                   {pictured && card && (
                     <figure className="mt-4 max-w-md lg:max-w-none">
                       <Link href={productPath(pictured)} tabIndex={-1} aria-hidden="true" className="block">
@@ -199,7 +202,7 @@ export default function HybridPage() {
                   </ul>
                   <p className="mt-auto pt-5">
                     <Link href={`/products?cat=hybrid&brand=${s.brand}`} className="link-arrow">
-                      {getBrand(s.brand).name}の機種（{count}件）
+                      <span><Phrase>{getBrand(s.brand).name}の機種（{count}件）</Phrase></span>
                       <Icon name="arrowRight" className="size-4" />
                     </Link>
                   </p>
@@ -284,7 +287,7 @@ export default function HybridPage() {
               </P>
               <p>
                 <Link href="/guide/cost" className="link-arrow">
-                  交換費用の内訳と、金額が変わる条件
+                  <span><Phrase>交換費用の内訳と、金額が変わる条件</Phrase></span>
                   <Icon name="arrowRight" className="size-4" />
                 </Link>
               </p>
@@ -399,7 +402,7 @@ export default function HybridPage() {
               <P>ガスをコンロや暖房でも使い続ける家、タンクを置く場所が限られる家、お湯をまとめて使うことが多い家は、ハイブリッド給湯器が候補になります。ガスの契約をやめて電気にまとめたい家、大きなタンクを置ける家は、エコキュートが候補です。</P>
               <p>
                 <Link href="/ecocute" className="link-arrow">
-                  エコキュートの設置条件と機種
+                  <span><Phrase>エコキュートの設置条件と機種</Phrase></span>
                   <Icon name="arrowRight" className="size-4" />
                 </Link>
               </p>
@@ -415,18 +418,20 @@ export default function HybridPage() {
               <P>エネファーム（家庭用燃料電池）は、都市ガスやLPガスから水素をつくり、空気中の酸素との化学反応で発電する機器です。発電のときに出る熱を回収して、お湯をつくります（給湯省エネ2026事業の対象機器の説明）。</P>
               <P>ハイブリッド給湯器は発電をしない給湯器で、電気は使う側です。エネファームからの交換では、発電する機器を続けるか、給湯だけの機器に替えるかで、選ぶ機種と工事が変わります。</P>
               <div className="callout callout-plain">
-                <p className="font-heading font-bold text-navy-900">国の補助額（給湯省エネ2026事業）</p>
+                <p className="font-heading font-bold text-navy-900">
+                  <Phrase>国の補助額（給湯省エネ2026事業）</Phrase>
+                </p>
                 <p>
                   エネファームは1台{manYen(k.base.enefarm)}、ハイブリッド給湯器は{manYen(k.base.hybrid)}〜{manYen(hybridMax)}です。
                 </p>
               </div>
               <p className="flex flex-wrap gap-x-7 gap-y-2">
                 <Link href="/ene-farm" className="link-arrow">
-                  エネファームからの交換
+                  <span><Phrase>エネファームからの交換</Phrase></span>
                   <Icon name="arrowRight" className="size-4" />
                 </Link>
                 <Link href="/subsidy/ene-farm" className="link-arrow">
-                  エネファームから替えるときの補助金
+                  <span><Phrase>エネファームから替えるときの補助金</Phrase></span>
                   <Icon name="arrowRight" className="size-4" />
                 </Link>
               </p>
@@ -465,11 +470,11 @@ export default function HybridPage() {
               <RegisteredTable category="hybrid" />
               <p className="flex flex-wrap gap-x-7 gap-y-2">
                 <Link href="/subsidy/hybrid" className="link-arrow">
-                  ハイブリッド給湯器の補助金
+                  <span><Phrase>ハイブリッド給湯器の補助金</Phrase></span>
                   <Icon name="arrowRight" className="size-4" />
                 </Link>
                 <Link href="/subsidy/eco-one" className="link-arrow">
-                  ECO ONE の補助金
+                  <span><Phrase>ECO ONE の補助金</Phrase></span>
                   <Icon name="arrowRight" className="size-4" />
                 </Link>
               </p>
@@ -537,11 +542,11 @@ export default function HybridPage() {
           {/* 機種のカードは並べない（表で全機種を比べられる。カードを18枚並べると、ページが重くなる）。カードと絞り込みは一覧のページで */}
           <p className="mt-8 flex flex-wrap gap-x-7 gap-y-2">
             <Link href="/products?cat=hybrid" className="link-arrow">
-              ハイブリッド給湯器の機種を、条件で絞り込む
+              <span><Phrase>ハイブリッド給湯器の機種を、条件で絞り込む</Phrase></span>
               <Icon name="arrowRight" className="size-4" />
             </Link>
             <Link href="/compare" className="link-arrow">
-              気になる機種を並べて比べる
+              <span><Phrase>気になる機種を並べて比べる</Phrase></span>
               <Icon name="arrowRight" className="size-4" />
             </Link>
           </p>

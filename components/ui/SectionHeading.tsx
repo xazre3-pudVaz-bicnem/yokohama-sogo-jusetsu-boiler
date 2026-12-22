@@ -1,5 +1,5 @@
-import type { ReactNode } from "react";
-import { Phrase } from "@/components/ui/Phrase";
+import type { CSSProperties, ReactNode } from "react";
+import { longestPhraseEm, Phrase } from "@/components/ui/Phrase";
 import { reveal } from "@/lib/reveal";
 
 /**
@@ -54,6 +54,12 @@ export function SectionHeading({
   mark?: string;
 }) {
   const center = align === "center";
+  // いちばん長い文節が見出しの幅に収まらないとき（SectionSplit の左の列。1024px 以上で幅 280〜340px）だけ、見出しの文字を小さくする。
+  // 2026-12-22：「ガス給湯器（エコジョーズ）と比べると」が「（エコジョー／ズ）と」と折れていた。
+  // 幅は、いちばん近い @container の箱で測る（--fit。app/globals.css の .h-section）。長い文節（8em 超）のある見出しだけ。
+  // 見積もりの幅ちょうどにすると、端数で折れる（Safari）ので、6% の余裕を見る
+  const em = typeof title === "string" ? longestPhraseEm(title, 0.08) : 0;
+  const fit = em > 8 ? ({ "--fit": `${(100 / (em * 1.06)).toFixed(2)}cqi` } as CSSProperties) : undefined;
   return (
     <div className={`${center ? "mx-auto max-w-3xl text-center" : ""} ${className}`} {...reveal()}>
       {eyebrow && (
@@ -61,7 +67,7 @@ export function SectionHeading({
           <span className={`pill ${center ? "pill-center" : ""} ${PILL[onDark && color === "blue" ? "white" : color]}`}>{eyebrow}</span>
         </p>
       )}
-      <Tag id={id} className={`h-section text-balance ${onDark ? "!text-white" : ""}`}>
+      <Tag id={id} className={`h-section text-balance ${onDark ? "!text-white" : ""}`} style={fit}>
         <Title title={title} mark={mark} />
       </Tag>
       {lead && <p className={`lead mt-4 text-pretty ${center ? "mx-auto" : ""} ${onDark ? "text-silver-100" : ""}`}>{lead}</p>}
@@ -79,7 +85,7 @@ export function SectionSplit({ heading, children, className = "" }: { heading: R
   // 見出しや本文が右で切れる（帯の overflow で隠れるので、ページの横あふれとしては出てこない）
   return (
     <div className={`grid grid-cols-1 gap-x-12 gap-y-7 lg:grid-cols-12 ${className}`}>
-      <div className="min-w-0 lg:col-span-4">{heading}</div>
+      <div className="@container min-w-0 lg:col-span-4">{heading}</div>
       <div className="min-w-0 lg:col-span-8">{children}</div>
     </div>
   );

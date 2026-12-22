@@ -14,6 +14,7 @@ import { serviceSchema } from "@/lib/schema";
 import { buildMetadata } from "@/lib/seo";
 import { manYen } from "@/lib/subsidy";
 import { fillTokens } from "@/lib/tokens";
+import { Phrase } from "@/components/ui/Phrase";
 
 const PATH = "/ene-farm";
 const CHECKED = "2026-10-14";
@@ -131,7 +132,7 @@ export default function EneFarmPage() {
           <p className="mt-3 text-[0.8125rem] leading-[1.9] text-ink-mute">{fillTokens("{{bothVerifiedAt}}")}に確認。どちらも、条件を満たす機種・手続きの場合です。くわしくは、補助金のページをご覧ください。</p>
           <p className="mt-5">
             <Link href="/subsidy/ene-farm" className="link-arrow">
-              エネファームから替えるときの補助金
+              <span><Phrase>エネファームから替えるときの補助金</Phrase></span>
               <Icon name="arrowRight" className="size-4" />
             </Link>
           </p>

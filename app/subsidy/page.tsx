@@ -17,6 +17,7 @@ import { reveal } from "@/lib/reveal";
 import { faqSchema, itemListSchema } from "@/lib/schema";
 import { buildMetadata, formatDateJa } from "@/lib/seo";
 import { kyutouPhase, manYen } from "@/lib/subsidy";
+import { Phrase } from "@/components/ui/Phrase";
 
 const PATH = "/subsidy";
 
@@ -89,7 +90,7 @@ export default function SubsidyIndexPage() {
               </div>
               <p className="text-right">
                 <Link href="/subsidy/kyutou-shoene-2026" className="link-arrow">
-                  対象になる人・住宅・工事の条件
+                  <span><Phrase>対象になる人・住宅・工事の条件</Phrase></span>
                   <Icon name="arrowRight" className="size-4" />
                 </Link>
               </p>
@@ -144,7 +145,7 @@ export default function SubsidyIndexPage() {
             </div>
             <p className="mt-5 text-right">
               <Link href="/subsidy/yokohama" className="link-arrow">
-                横浜市で使える制度と、申請の順番
+                <span><Phrase>横浜市で使える制度と、申請の順番</Phrase></span>
                 <Icon name="arrowRight" className="size-4" />
               </Link>
             </p>
@@ -158,7 +159,7 @@ export default function SubsidyIndexPage() {
           <div className="card card-line grid items-center gap-6 px-6 py-8 sm:px-10 lg:grid-cols-[1fr_auto]">
             <div>
               <h2 id="subsidy-products" className="h-sub">
-                補助金の対象機種を、商品一覧で見る
+                <Phrase>補助金の対象機種を、商品一覧で見る</Phrase>
               </h2>
               <p className="mt-2 text-[0.9375rem] leading-[1.95]">
                 国の「補助対象製品の検索」で登録を確かめた機種だけを、絞り込んで表示できます。基本額は、ハイブリッド給湯器が{manYen(k.base.hybrid)}、エコキュートが{manYen(k.base.ecocute)}です。
@@ -166,11 +167,11 @@ export default function SubsidyIndexPage() {
             </div>
             <div className="flex flex-wrap gap-3">
               <Link href="/products?subsidy=1" className="btn btn-navy">
-                対象機種の一覧
+                <span><Phrase>対象機種の一覧</Phrase></span>
                 <Icon name="arrowRight" className="btn-arrow size-4" />
               </Link>
               <Link href="/hybrid" className="btn btn-outline">
-                ハイブリッド給湯器
+                <span><Phrase>ハイブリッド給湯器</Phrase></span>
               </Link>
             </div>
           </div>

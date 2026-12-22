@@ -4,6 +4,7 @@ import { kyutouShoene2026 as k } from "@/data/subsidy/programs";
 import { formatDateJa } from "@/lib/seo";
 import { BUDGET_STALE_DAYS, budgetStatus, kyutouPhase, phaseLabel } from "@/lib/subsidy";
 import { loadBudget } from "@/lib/subsidy-budget";
+import { Phrase } from "@/components/ui/Phrase";
 
 /**
  * 給湯省エネ2026事業の、いまの受付の状態と、予算に対する申請額の割合。
@@ -48,7 +49,11 @@ export async function BudgetMeter({ compact = false }: { compact?: boolean }) {
     <div className={`rounded-2xl border border-silver-200 bg-white ${compact ? "px-5 py-4" : "px-5 py-5 sm:px-7 sm:py-6"}`}>
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
         <p className="font-heading text-[0.9375rem] font-black text-navy-900">予算に対する申請額の割合</p>
-        <span className="badge badge-blue !whitespace-normal">{phaseLabel(phase)}</span>
+        <span className="badge badge-blue !whitespace-normal">
+          <span>
+            <Phrase>{phaseLabel(phase)}</Phrase>
+          </span>
+        </span>
       </div>
       {b.percent === null ? (
         <div className="mt-3">{noNumber}</div>

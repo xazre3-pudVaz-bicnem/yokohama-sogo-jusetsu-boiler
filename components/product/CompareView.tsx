@@ -7,6 +7,7 @@ import { MakerLogo } from "@/components/brand/MakerLogo";
 import { ModelNumber } from "@/components/product/ModelNumber";
 import { ProductImage, type CardImage } from "@/components/product/ProductImage";
 import type { BrandLogo, CategoryId, InstallationKey } from "@/data/products/types";
+import { Chunks } from "@/components/ui/Chunks";
 
 /** 比較の表に出す1機種ぶんの値（サーバー側で組み立てて渡す） */
 export type CompareItem = {
@@ -61,11 +62,15 @@ export function CompareView({ items, rowLabels, accentRows = [] }: { items: Comp
   if (!selected.length) {
     return (
       <div className="card card-line px-6 py-8 text-center">
-        <p className="font-heading text-[1.0625rem] font-black text-navy-900">比べる機種がまだ選ばれていません</p>
+        <p className="font-heading text-[1.0625rem] font-black text-navy-900">
+          <Chunks parts={["比べる", "機種が", "まだ", "選ばれて", "いません"]} />
+        </p>
         <p className="mx-auto mt-3 max-w-xl text-[0.9375rem] leading-[1.9]">商品の一覧や機種のページで「比較に追加」を押すと、ここに並びます。{MAX_COMPARE}機種まで選べます。</p>
         <p className="mt-6">
           <Link href="/products" className="btn btn-navy">
-            商品の一覧から選ぶ
+            <span>
+              <Chunks parts={["商品の", "一覧から", "選ぶ"]} />
+            </span>
           </Link>
         </p>
       </div>

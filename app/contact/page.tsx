@@ -17,6 +17,7 @@ import { img } from "@/lib/images";
 import { faqSchema } from "@/lib/schema";
 import { buildMetadata } from "@/lib/seo";
 import { siteConfig, primaryPhone, telHref, lineUrl, receptionHours } from "@/lib/site";
+import { Phrase } from "@/components/ui/Phrase";
 
 const PATH = "/contact";
 
@@ -113,7 +114,7 @@ export default function ContactPage() {
                   <Image src={qr.src} width={104} height={104} alt="LINE 公式アカウントの友だち追加の QR コード" sizes="104px" className="hidden size-[6.5rem] rounded-lg border border-silver-200 lg:block" />
                   <div>
                     <a href={line} target="_blank" rel="noopener noreferrer" className="btn btn-outline btn-sm" data-cv="line">
-                      友だちに追加する
+                      <span><Phrase>友だちに追加する</Phrase></span>
                     </a>
                     {siteConfig.social.lineId && (
                       <p className="mt-2 text-xs text-ink-mute">
@@ -150,7 +151,7 @@ export default function ContactPage() {
                 </li>
               </ol>
               <Link href="/flow" className="link-arrow mt-3 !text-sm">
-                交換工事の流れ
+                <span><Phrase>交換工事の流れ</Phrase></span>
                 <Icon name="arrowRight" className="size-4" />
               </Link>
             </div>

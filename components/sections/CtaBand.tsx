@@ -71,7 +71,7 @@ export function CtaBand({
         <p className="relative mx-auto inline-block rounded-full border-2 border-white px-5 py-1.5 font-heading text-[0.9375rem] font-black tracking-[0.06em] sm:text-[1.0625rem]">
           <span className="ib">横浜市・戸塚区 ／</span> <span className="ib">見積もり・現地調査は無料</span>
         </p>
-        <h2 id={`${id}-title`} className="mx-auto mt-5 max-w-3xl border-y-2 border-white/70 py-3 font-heading text-[clamp(2rem,1.3rem+3.2vw,3.75rem)] font-black leading-tight tracking-[0.06em] !text-white">
+        <h2 id={`${id}-title`} className="@container mx-auto mt-5 max-w-3xl border-y-2 border-white/70 py-3 font-heading text-[clamp(2rem,1.3rem+3.2vw,3.75rem)] font-black leading-tight tracking-[0.06em] !text-white">
           <Phrase>{title}</Phrase>
         </h2>
         <p className="mx-auto mt-5 max-w-[40rem] text-[0.9375rem] leading-[2] text-white/95">{lead}</p>
@@ -79,7 +79,7 @@ export function CtaBand({
         <div data-cta-zone className="mx-auto mt-7 flex max-w-xl flex-col gap-3">
           <Link href={`/contact/photo${q}`} className="btn btn-yellow btn-xl w-full">
             <CategoryIcon kind="camera" className="size-7" />
-            写真を撮ってかんたん見積もり
+            <span><Phrase>写真を撮ってかんたん見積もり</Phrase></span>
             <Icon name="arrowRight" className="btn-arrow size-4" />
           </Link>
           {line && (
@@ -95,7 +95,7 @@ export function CtaBand({
           )}
           {form && (
             <Link href={`/contact${q}`} className="btn btn-white w-full">
-              項目を入力して見積もりを依頼
+              <span><Phrase>項目を入力して見積もりを依頼</Phrase></span>
             </Link>
           )}
         </div>

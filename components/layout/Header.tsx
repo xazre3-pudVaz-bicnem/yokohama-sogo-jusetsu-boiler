@@ -12,6 +12,7 @@ import { isContactFormShown } from "@/lib/contact";
 import { brandNav, categoryNav, finderNav, guideNav, installNav, mainNav, subNav } from "@/lib/nav";
 import { activeBrands, productsByBrand } from "@/lib/products";
 import { primaryPhone, telHref, lineUrl, receptionHours } from "@/lib/site";
+import { Phrase, phrases } from "@/components/ui/Phrase";
 
 /** 上段の種類のタブ（色つきの絵と名前）。section は、ページの印（data-section）と合わせる */
 const TABS: { href: string; label: string; icon: CategoryIconKind; section: string }[] = [
@@ -98,10 +99,14 @@ export function Header() {
                 <CategoryIcon kind="phone" className="size-5" />
               </a>
             )}
+            {/* メニューの文字は、ここで文節に区切って渡す（MobileMenu は画面側の部品なので、Phrase を使えない） */}
             <MobileMenu
-              main={mainNav}
-              sub={[...guideNav, ...subNav]}
-              groups={[{ name: "種類から探す", links: categoryNav }, { name: "設置方式から探す", links: installNav }]}
+              main={mainNav.map((l) => ({ ...l, parts: phrases(l.long ?? l.label) }))}
+              sub={[...guideNav, ...subNav].map((l) => ({ ...l, parts: phrases(l.label) }))}
+              groups={[
+                { name: "種類から探す", links: categoryNav.map((l) => ({ ...l, parts: phrases(l.label) })) },
+                { name: "設置方式から探す", links: installNav.map((l) => ({ ...l, parts: phrases(l.label) })) },
+              ]}
               makers={makers.map((b) => ({ href: `/products/${b.id}`, name: b.name, logo: b.logo }))}
               phone={phone}
               telHref={telHref(phone)}
@@ -155,7 +160,7 @@ export function Header() {
                         </div>
                         <p className="mt-5 flex justify-end">
                           <Link prefetch={false} href="/products" className="link-arrow !text-[0.8125rem]">
-                            すべての機種を条件で絞り込む
+                            <span><Phrase>すべての機種を条件で絞り込む</Phrase></span>
                             <Icon name="arrowRight" className="size-3.5" />
                           </Link>
                         </p>
@@ -208,7 +213,7 @@ export function Header() {
                 （Windows のスクロールバーの分、約17px 狭くなっても収まること。2026-10-16 に 1024〜1920px で測った）。
               */}
               <Link prefetch={false} href="/contact/photo" className="btn btn-yellow btn-xs !min-h-9 !shadow-none">
-                写真で見積もり
+                <span><Phrase>写真で見積もり</Phrase></span>
               </Link>
             </div>
             {line && (
@@ -234,7 +239,9 @@ function MegaColumn({ title, links }: { title: string; links: { href: string; la
           <li key={l.href}>
             <Link prefetch={false} href={l.href} className="flex min-h-10 items-center gap-1.5 text-[0.875rem] font-bold text-ink hover:text-cta-700">
               <Icon name="chevronRight" className="size-3.5 text-cta-700" />
-              {l.label}
+              <span>
+                <Phrase>{l.label}</Phrase>
+              </span>
             </Link>
           </li>
         ))}

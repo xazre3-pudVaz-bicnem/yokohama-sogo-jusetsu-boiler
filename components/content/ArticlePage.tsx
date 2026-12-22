@@ -67,7 +67,9 @@ export function ArticlePage({ page }: { page: ContentPage }) {
                 <li key={s.id} className="border-b-2 border-dotted border-silver-300">
                   <a href={`#${s.id}`} className="flex min-h-11 items-center gap-2 py-2 text-[0.9063rem] font-bold leading-snug text-navy-900 hover:text-brand-700">
                     <Icon name="chevronRight" className="size-3.5 shrink-0 text-brand-500" />
-                    {fillTokens(s.heading)}
+                    <span>
+                      <Phrase>{fillTokens(s.heading)}</Phrase>
+                    </span>
                   </a>
                 </li>
               ))}
@@ -110,7 +112,9 @@ export function ArticlePage({ page }: { page: ContentPage }) {
                   <li key={l.href}>
                     <Link href={l.href} className="group flex min-h-16 items-center justify-between gap-4 py-3">
                       <span>
-                        <span className="block font-heading text-[0.9688rem] font-bold leading-snug text-navy-900 transition-colors group-hover:text-brand-700">{l.label}</span>
+                        <span className="block font-heading text-[0.9688rem] font-bold leading-snug text-navy-900 transition-colors group-hover:text-brand-700">
+                          <Phrase>{l.label}</Phrase>
+                        </span>
                         {l.note && <span className="mt-0.5 block text-[0.8125rem] leading-relaxed text-ink-mute">{l.note}</span>}
                       </span>
                       <span className="arrow-dot">
