@@ -57,6 +57,12 @@ export const siteConfig = {
   /** コーポレートサイト（会社全体の紹介・給湯器以外の工事）。相互リンクと、構造化データの会社の URL に使う */
   corporateUrl: "https://www.yokohama-sogo-jusetsu.com",
 
+  /**
+   * 同じ会社の、横浜市の太陽光発電・蓄電池の専門サイト（2026-12-22 に依頼者が「給湯器のサイトのやつもやって」→ エコキュートのページから案内する）。
+   * 横浜市のポイント還元は、エコキュートでは太陽光発電があることが条件のひとつのため。太陽光・蓄電池のしくみ・制度・費用は、このサイトに書き足さない。
+   */
+  solarSite: { name: "横浜太陽光相談センター", url: "https://www.yokoju-solar.com" },
+
   /** 最重要エリア（Local SEO の軸。data/areas.ts と一致させる） */
   primaryArea: {
     prefecture: "神奈川県",

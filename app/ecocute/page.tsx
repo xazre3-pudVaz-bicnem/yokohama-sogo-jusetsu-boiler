@@ -8,6 +8,7 @@ import { JsonLd } from "@/components/seo/JsonLd";
 import { FieldNote } from "@/components/ui/FieldNote";
 import { Icon } from "@/components/ui/Icon";
 import { PageHero } from "@/components/ui/PageHero";
+import { Phrase } from "@/components/ui/Phrase";
 import { SectionHeading, SectionSplit } from "@/components/ui/SectionHeading";
 import { WorksSection } from "@/components/works/WorkCard";
 import { worksOfGroup } from "@/data/works";
@@ -15,6 +16,7 @@ import { getBrand, productsByCategory } from "@/lib/products";
 import { reveal } from "@/lib/reveal";
 import { serviceSchema } from "@/lib/schema";
 import { buildMetadata } from "@/lib/seo";
+import { siteConfig } from "@/lib/site";
 
 const PATH = "/ecocute";
 const CHECKED = "2026-10-14";
@@ -127,9 +129,35 @@ export default function EcocutePage() {
               <KyutouAmounts />
               <YgrepSummary />
               <Link href="/subsidy/ecocute" className="link-arrow">
-                エコキュートの補助金の条件と、対象の機種
+                <span>
+                  <Phrase>エコキュートの補助金の条件と、対象の機種</Phrase>
+                </span>
                 <Icon name="arrowRight" className="size-4" />
               </Link>
+              {/* 同じ会社の太陽光発電・蓄電池の専門サイトへの案内（2026-12-22。依頼者「給湯器のサイトのやつもやって」） */}
+              <div className="card card-line px-5 py-5 sm:px-7 sm:py-6">
+                <p className="font-heading text-base font-black text-navy-900">
+                  <Phrase>太陽光発電のご相談は、同じ会社の専門サイトで</Phrase>
+                </p>
+                <p className="mt-2 text-[0.9063rem] leading-[1.9]">
+                  エコキュートの横浜市のポイント還元は、太陽光発電があることが条件のひとつです。太陽光発電を新しく載せる、すでにある太陽光に蓄電池を足す、パワコンを交換する、といったご相談は、同じ会社が運営する太陽光発電・蓄電池の専門サイト「{siteConfig.solarSite.name}」でご案内しています。
+                </p>
+                <p className="mt-3 flex flex-wrap gap-x-8 gap-y-1">
+                  <a href={siteConfig.solarSite.url} className="link-arrow" target="_blank" rel="noopener">
+                    <Icon name="external" className="size-4" />
+                    {/* .link-arrow は flex なので、文節の区切りを span で1つにまとめる（Safari は word-break: auto-phrase が効かず、語の途中で折れる） */}
+                    <span>
+                      <Phrase>{`${siteConfig.solarSite.name}（太陽光発電・蓄電池）`}</Phrase>
+                    </span>
+                  </a>
+                  <a href={`${siteConfig.solarSite.url}/battery-retrofit`} className="link-arrow" target="_blank" rel="noopener">
+                    <Icon name="external" className="size-4" />
+                    <span>
+                      <Phrase>すでにある太陽光への蓄電池の後付け</Phrase>
+                    </span>
+                  </a>
+                </p>
+              </div>
             </div>
           </SectionSplit>
         </div>
