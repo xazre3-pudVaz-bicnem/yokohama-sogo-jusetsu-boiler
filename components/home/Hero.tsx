@@ -94,8 +94,8 @@ export function Hero({ showcase }: { showcase: HeroShowcase[] }) {
           </span>
         </h1>
         <p className="mt-6 inline-flex flex-col items-center gap-2 font-heading text-[clamp(1.0625rem,0.86rem+1vw,1.625rem)] font-black tracking-[0.14em] text-cta-700">
-          <span className="dotted-under">ガス給湯器・エコキュートの交換と</span>
-          <span className="dotted-under">写真でかんたん無料見積もり</span>
+          <span className="dotted-under"><Phrase>ガス給湯器・エコキュートの交換と</Phrase></span>
+          <span className="dotted-under"><Phrase>写真でかんたん無料見積もり</Phrase></span>
         </p>
 
         <div>
@@ -106,10 +106,10 @@ export function Hero({ showcase }: { showcase: HeroShowcase[] }) {
                 <li key={s.href}>
                   <Link
                     href={s.href}
-                    className={`group relative flex h-full items-center gap-4 rounded-[1.75rem] border-4 py-4 pl-[7.5rem] pr-4 text-white transition-transform hover:translate-y-0.5 sm:flex-col sm:gap-1.5 sm:px-4 sm:pb-5 sm:pt-[5.25rem] ${tone.box}`}
+                    className={`group relative flex h-full items-center gap-4 rounded-[1.75rem] border-4 py-4 pl-[7.5rem] pr-4 text-white max-[359px]:gap-2 max-[359px]:pl-24 max-[359px]:pr-3 transition-transform hover:translate-y-0.5 sm:flex-col sm:gap-1.5 sm:px-4 sm:pb-5 sm:pt-[5.25rem] ${tone.box}`}
                   >
                     {/* 公式の製品写真（白い窓に入れる。メーカーの写真は白い地のものが多いため） */}
-                    <span className="absolute left-3 top-1/2 grid size-[6.25rem] -translate-y-1/2 place-items-center overflow-hidden rounded-2xl border-4 border-white bg-white sm:left-1/2 sm:top-0 sm:size-[7.5rem] sm:-translate-x-1/2 sm:-translate-y-1/2">
+                    <span className="absolute left-3 top-1/2 grid size-[6.25rem] -translate-y-1/2 place-items-center overflow-hidden rounded-2xl border-4 border-white bg-white max-[359px]:size-20 sm:left-1/2 sm:top-0 sm:size-[7.5rem] sm:-translate-x-1/2 sm:-translate-y-1/2">
                       {s.image ? (
                         <Image src={s.image.src} alt={s.image.alt} width={s.image.width} height={s.image.height} sizes="120px" quality={75} className="h-[88%] w-[88%] object-contain" />
                       ) : (
@@ -117,8 +117,8 @@ export function Hero({ showcase }: { showcase: HeroShowcase[] }) {
                       )}
                     </span>
                     <span className="min-w-0 flex-1 font-heading font-black leading-tight sm:flex-none">
-                      <span className="block text-[1.375rem] tracking-[0.04em] sm:text-[1.5rem]">{s.label.replace("ハイブリッド給湯器", "ハイブリッド")}</span>
-                      <span className="mt-0.5 block text-[1rem] tracking-[0.08em]">の交換はこちら</span>
+                      <span className="block text-[1.375rem] tracking-[0.04em] max-[359px]:text-[1.1875rem] sm:text-[1.5rem]">{s.label.replace("ハイブリッド給湯器", "ハイブリッド")}</span>
+                      <span className="mt-0.5 block text-[1rem] tracking-[0.08em] max-[359px]:text-[0.9375rem]">の交換はこちら</span>
                     </span>
                     <span className={`grid size-8 shrink-0 place-items-center rounded-full bg-white ${tone.arrow}`} aria-hidden="true">
                       <Icon name="arrowRight" className="size-4" />

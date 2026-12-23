@@ -2,8 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { PageHero } from "@/components/ui/PageHero";
 import { buildMetadata, formatDateJa } from "@/lib/seo";
-import { siteConfig, primaryPhone, officeAddressWithPostal, corporateLink } from "@/lib/site";
+import { siteConfig, primaryPhone, corporateLink } from "@/lib/site";
 import { Phrase } from "@/components/ui/Phrase";
+import { OfficeAddress } from "@/components/ui/OfficeAddress";
 
 /**
  * プライバシーポリシー
@@ -149,7 +150,7 @@ export default function PrivacyPage() {
           <p>個人情報の取り扱いについてのお問い合わせは、次の窓口までお願いします。</p>
           <dl className="not-prose mt-4 rounded-2xl bg-paper-2 p-5 text-[0.9375rem] leading-[1.9]">
             <dt className="font-bold text-ink">{siteConfig.name}</dt>
-            <dd>{officeAddressWithPostal("head")}</dd>
+            <dd><OfficeAddress office="head" /></dd>
             {phone && <dd className="num">電話：{phone}</dd>}
             {email && <dd>メール：{email}</dd>}
             <dd>

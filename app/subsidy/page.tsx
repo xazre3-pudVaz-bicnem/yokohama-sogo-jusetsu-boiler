@@ -189,7 +189,7 @@ export default function SubsidyIndexPage() {
               {[...subsidySources.kyutouShoene, ...subsidySources.yokohama].map((s) => (
                 <li key={s.url} className="flex gap-2">
                   <Icon name="external" className="mt-1 size-3.5 shrink-0 text-ink-mute" />
-                  <a href={s.url} target="_blank" rel="noopener noreferrer" className="text-link !font-normal break-all">
+                  <a href={s.url} target="_blank" rel="noopener noreferrer" className="text-link !font-normal [overflow-wrap:anywhere]">
                     {s.label}
                   </a>
                 </li>

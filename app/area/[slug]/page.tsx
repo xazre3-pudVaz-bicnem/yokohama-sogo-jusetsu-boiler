@@ -20,8 +20,9 @@ import { products, toCard } from "@/lib/products";
 import { reveal } from "@/lib/reveal";
 import { faqSchema, plainText, serviceSchema } from "@/lib/schema";
 import { buildMetadata, formatDateJa } from "@/lib/seo";
-import { officeAddressWithPostal, officeMapUrl, receptionHours, siteConfig } from "@/lib/site";
+import { officeMapUrl, receptionHours, siteConfig } from "@/lib/site";
 import { fillTokens } from "@/lib/tokens";
+import { OfficeAddress } from "@/components/ui/OfficeAddress";
 
 export const dynamicParams = false;
 
@@ -215,9 +216,9 @@ export default async function AreaPage({ params }: { params: Promise<{ slug: str
           </h2>
           <div className="card card-line px-5 py-5 sm:px-7">
             <p className="font-heading font-bold text-navy-900">
-              {siteConfig.name} 戸塚オフィス
+              <Phrase>{siteConfig.name} 戸塚オフィス</Phrase>
             </p>
-            <p className="mt-1 text-[0.9375rem] leading-[1.9]">{officeAddressWithPostal("totsuka")}</p>
+            <p className="mt-1 text-[0.9375rem] leading-[1.9]"><OfficeAddress office="totsuka" /></p>
             {receptionHours() && <p className="text-[0.9375rem] leading-[1.9]">受付：{receptionHours()}</p>}
             <p className="mt-0.5">
               <a href={officeMapUrl("totsuka")} target="_blank" rel="noopener noreferrer" className="text-link inline-flex min-h-11 items-center">
@@ -265,7 +266,7 @@ export default async function AreaPage({ params }: { params: Promise<{ slug: str
               {[...statSources, ...a.sources].map((src) => (
                 <li key={src.url} className="flex gap-2">
                   <Icon name="external" className="mt-1 size-3.5 shrink-0 text-ink-mute" />
-                  <a href={src.url} target="_blank" rel="noopener noreferrer" className="text-link !font-normal break-all">
+                  <a href={src.url} target="_blank" rel="noopener noreferrer" className="text-link !font-normal [overflow-wrap:anywhere]">
                     {src.label}
                   </a>
                 </li>

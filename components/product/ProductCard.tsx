@@ -122,7 +122,7 @@ export function ProductCard({
             {/* 札・見出し・金額の並びは、枠の幅で変わる（app/globals.css の .price-box-main） */}
             <div className="price-box-main">
               {item.discount && <OffBadge discount={item.discount} />}
-              <p className="price-box-label text-[0.6875rem] font-bold leading-snug text-ink-body">{item.total !== null ? "工事費込み・税込" : "工事費込み価格"}</p>
+              <p className="price-box-label text-[0.6875rem] font-bold leading-snug text-ink-body"><Chunks parts={item.total !== null ? ["工事費込み・", "税込"] : ["工事費込み", "価格"]} /></p>
               <p className="price-box-amount whitespace-nowrap font-heading font-black leading-none text-cta-700">
                 {item.total !== null ? (
                   <>
@@ -144,7 +144,7 @@ export function ProductCard({
                 <dd className="num ml-auto whitespace-nowrap">{item.msrp}</dd>
               </dl>
             )}
-            {item.discount && <p className="text-[0.6875rem] leading-relaxed text-ink-mute">※割合は工事費込みの総額で計算</p>}
+            {item.discount && <p className="text-[0.6875rem] leading-relaxed text-ink-mute"><Chunks parts={["※割合は", "工事費込みの", "総額で", "計算"]} /></p>}
           </div>
           <Link href={item.quoteHref} className="btn btn-cta btn-xs mt-3 w-full">
             <span><Chunks parts={["この商品で", "見積もり"]} /></span>

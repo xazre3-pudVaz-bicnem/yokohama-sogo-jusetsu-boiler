@@ -10,8 +10,9 @@ import { AREA_STAT_SOURCES, getArea, neighborAreas, wardAreas, type Area } from 
 import { reveal } from "@/lib/reveal";
 import { itemListSchema } from "@/lib/schema";
 import { buildMetadata } from "@/lib/seo";
-import { officeAddressWithPostal, officeMapUrl, siteConfig } from "@/lib/site";
+import { officeMapUrl, siteConfig } from "@/lib/site";
 import { Phrase } from "@/components/ui/Phrase";
+import { OfficeAddress } from "@/components/ui/OfficeAddress";
 
 const PATH = "/area";
 
@@ -41,7 +42,7 @@ function AreaCard({ a }: { a: Area }) {
       <span className="mt-2 text-[0.8125rem] leading-[1.8] text-ink-mute">
         一戸建て <span className="num font-semibold text-ink">{a.stats.detachedPercent.toFixed(1)}%</span>・共同住宅 <span className="num font-semibold text-ink">{a.stats.apartmentPercent.toFixed(1)}%</span>
       </span>
-      {a.stations.length > 0 && <span className="mt-1 text-[0.8125rem] leading-[1.8] text-ink-mute">{stationNames(a)}など</span>}
+      {a.stations.length > 0 && <span className="mt-1 text-[0.8125rem] leading-[1.8] text-ink-mute"><Phrase>{stationNames(a)}など</Phrase></span>}
       <span className="mt-auto flex justify-end pt-3">
         <span className="arrow-dot">
           <Icon name="arrowRight" className="size-3.5" />
@@ -120,7 +121,7 @@ export default function AreaHubPage() {
             {AREA_STAT_SOURCES.map((s) => (
               <li key={s.url} className="flex gap-2">
                 <Icon name="external" className="mt-1 size-3.5 shrink-0 text-ink-mute" />
-                <a href={s.url} target="_blank" rel="noopener noreferrer" className="text-link !font-normal break-all">
+                <a href={s.url} target="_blank" rel="noopener noreferrer" className="text-link !font-normal [overflow-wrap:anywhere]">
                   {s.label}
                 </a>
               </li>
@@ -136,7 +137,7 @@ export default function AreaHubPage() {
           </h2>
           <div className="card card-line px-5 py-5 sm:px-7">
             <p className="font-heading font-bold text-navy-900">{siteConfig.name}</p>
-            <p className="mt-1 text-[0.9375rem] leading-[1.9]">{officeAddressWithPostal("totsuka")}</p>
+            <p className="mt-1 text-[0.9375rem] leading-[1.9]"><OfficeAddress office="totsuka" /></p>
             <p className="mt-0.5">
               <a href={officeMapUrl("totsuka")} target="_blank" rel="noopener noreferrer" className="text-link inline-flex min-h-11 items-center">
                 地図を開く（Googleマップ）

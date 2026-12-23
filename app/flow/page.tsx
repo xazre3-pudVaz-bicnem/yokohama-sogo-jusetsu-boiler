@@ -144,7 +144,7 @@ export default function FlowPage() {
             </ol>
             {works.length > 0 && (
               <div className="mt-12 border-t-2 border-dotted border-silver-300 pt-8">
-                <h3 className="font-heading text-[1.0313rem] font-black text-navy-900">工事の日の写真（当社が施工した現場から）</h3>
+                <h3 className="font-heading text-[1.0313rem] font-black text-navy-900"><Phrase>工事の日の写真（当社が施工した現場から）</Phrase></h3>
                 <p className="mt-2 mb-5 text-[0.9063rem] leading-[1.9]">古い機器を外し、新しい機器に配管をつなぎ、試運転の完了を確かめるまでの場面です。</p>
                 <WorkScenes scenes={SCENES} />
                 <p className="mt-6 text-right">

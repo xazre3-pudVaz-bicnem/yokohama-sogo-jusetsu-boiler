@@ -73,7 +73,7 @@ export default function SuccessorHubPage() {
                   <span className="mt-2 text-[0.8125rem] leading-[1.8] text-ink-mute">
                     古い型番 <span className="num font-semibold text-ink">{b.oldModels.toLocaleString("ja-JP")}</span>件
                   </span>
-                  <span className="mt-1 text-[0.8125rem] leading-[1.8] text-ink-mute">型番の頭：{b.prefixes.slice(0, 6).join("・")}など</span>
+                  <span className="mt-1 text-[0.8125rem] leading-[1.8] text-ink-mute"><Phrase>型番の頭：{b.prefixes.slice(0, 6).join("・")}など</Phrase></span>
                   <span className="mt-auto flex justify-end pt-3">
                     <span className="arrow-dot">
                       <Icon name="arrowRight" className="size-3.5" />

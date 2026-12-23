@@ -115,7 +115,7 @@ export function ArticlePage({ page }: { page: ContentPage }) {
                         <span className="block font-heading text-[0.9688rem] font-bold leading-snug text-navy-900 transition-colors group-hover:text-brand-700">
                           <Phrase>{l.label}</Phrase>
                         </span>
-                        {l.note && <span className="mt-0.5 block text-[0.8125rem] leading-relaxed text-ink-mute">{l.note}</span>}
+                        {l.note && <span className="mt-0.5 block text-[0.8125rem] leading-relaxed text-ink-mute"><Phrase>{l.note}</Phrase></span>}
                       </span>
                       <span className="arrow-dot">
                         <Icon name="arrowRight" className="size-3.5" />
@@ -139,7 +139,7 @@ export function ArticlePage({ page }: { page: ContentPage }) {
                 {page.sources.map((s) => (
                   <li key={s.url} className="flex gap-2">
                     <Icon name="external" className="mt-1 size-3.5 shrink-0 text-ink-mute" />
-                    <a href={s.url} target="_blank" rel="noopener noreferrer" className="text-link !font-normal break-all">
+                    <a href={s.url} target="_blank" rel="noopener noreferrer" className="text-link !font-normal [overflow-wrap:anywhere]">
                       {s.label}
                     </a>
                   </li>

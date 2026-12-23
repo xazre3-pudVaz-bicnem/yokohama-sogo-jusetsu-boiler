@@ -1,5 +1,6 @@
 import Image from "next/image";
 import type { ReactNode } from "react";
+import { Chunks } from "@/components/ui/Chunks";
 
 /**
  * チャットの形の見積もり（写真でかんたん見積もり・LINE で送る見積もり）で使う、見た目の部品。
@@ -37,7 +38,9 @@ export function OptionLabel({ text }: { text: string }) {
   return (
     <>
       <span>{text.slice(0, at)}</span>
-      <small>{text.slice(at)}</small>
+      <small>
+        <Chunks parts={text.slice(at).split(/(?<=・)/)} />
+      </small>
     </>
   );
 }

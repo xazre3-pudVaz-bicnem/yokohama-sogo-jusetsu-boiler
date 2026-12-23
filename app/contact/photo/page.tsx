@@ -13,6 +13,7 @@ import { img } from "@/lib/images";
 import { faqSchema } from "@/lib/schema";
 import { buildMetadata } from "@/lib/seo";
 import { lineUrl, primaryPhone, receptionHours, siteConfig, telHref } from "@/lib/site";
+import { Phrase } from "@/components/ui/Phrase";
 
 const PATH = "/contact/photo";
 
@@ -170,7 +171,7 @@ export default function PhotoEstimatePage() {
                 <p className="mt-1 text-[0.8125rem] leading-[1.85]">合う機種の候補と、費用の目安を、{shown ? "お電話かメール" : "LINE のトークかお電話"}でお伝えします。</p>
               </li>
               <li>
-                <p className="pt-1.5 text-[0.9063rem] font-bold leading-[1.6] text-ink">現地調査（無料）・正式なお見積もり</p>
+                <p className="pt-1.5 text-[0.9063rem] font-bold leading-[1.6] text-ink"><Phrase>現地調査（無料）・正式なお見積もり</Phrase></p>
                 <p className="mt-1 text-[0.8125rem] leading-[1.85]">配管・排気の向き・搬入の経路を確かめ、内訳の分かる見積書をお出しします。</p>
               </li>
             </ol>

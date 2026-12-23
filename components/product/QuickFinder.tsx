@@ -106,7 +106,7 @@ export function QuickFinder({ items }: { items: FinderItem[] }) {
       <div className="mt-6 flex flex-col gap-3 border-t border-dotted border-silver-300 pt-5 sm:flex-row sm:items-center sm:justify-between">
         <p className="text-[0.9063rem] font-bold text-navy-900" aria-live="polite">
           {answered === 0 ? (
-            "選ぶと、候補の機種の数がここに出ます"
+            <Chunks parts={["選ぶと、", "候補の", "機種の数が", "ここに", "出ます"]} />
           ) : (
             <>
               候補の機種：<span className="num text-xl font-semibold">{count}</span> 機種

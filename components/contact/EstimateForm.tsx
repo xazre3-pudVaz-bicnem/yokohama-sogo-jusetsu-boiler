@@ -284,7 +284,9 @@ export function EstimateForm({ note, preview = false, lineUrl }: { note: string;
               {/* 写真 */}
               <div>
                 <p className="text-[0.9375rem] font-bold text-ink">
-                  写真<span className="ml-2 text-xs font-normal text-ink-mute">型番のシール・本体の全体・リモコン・ほかの会社の見積書（{PHOTO_RULES.maxFiles}枚まで）</span>
+                  写真<span className="ml-2 text-xs font-normal text-ink-mute">
+                    <Chunks parts={["型番のシール・", "本体の全体・", "リモコン・", "ほかの会社の", "見積書", `（${PHOTO_RULES.maxFiles}枚まで）`]} />
+                  </span>
                 </p>
                 <div className="mt-2 rounded-2xl border-2 border-dashed border-silver-300 bg-paper-2 px-4 py-4">
                   <label className="btn btn-outline btn-sm cursor-pointer">

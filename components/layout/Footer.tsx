@@ -5,7 +5,8 @@ import { LineIcon } from "@/components/ui/LineIcon";
 import { Phrase } from "@/components/ui/Phrase";
 import { publishedAreas } from "@/data/areas";
 import { brandNav, categoryNav, footerGuideNav, footerNav, subsidyNav, type NavLink } from "@/lib/nav";
-import { siteConfig, primaryPhone, telHref, lineUrl, receptionHours, officeAddressWithPostal, officeMapUrl, corporateLink, type OfficeKey } from "@/lib/site";
+import { siteConfig, primaryPhone, telHref, lineUrl, receptionHours, officeMapUrl, corporateLink, type OfficeKey } from "@/lib/site";
+import { OfficeAddress } from "@/components/ui/OfficeAddress";
 
 /**
  * フッター。運営会社の名前・所在地・電話番号（NAP）は lib/site.ts から出す。表記を全ページ・コーポレートサイトとそろえるため、ここに直接書かない。
@@ -41,8 +42,8 @@ export function Footer() {
               <div key={key} className="flex gap-3">
                 <dt className="w-[5.5rem] shrink-0 font-bold text-ink">{siteConfig.offices[key].label}</dt>
                 <dd>
-                  <a href={officeMapUrl(key)} target="_blank" rel="noopener noreferrer" className="leading-relaxed underline-offset-4 hover:text-cta-700 hover:underline">
-                    {officeAddressWithPostal(key)}
+                  <a href={officeMapUrl(key)} target="_blank" rel="noopener noreferrer" className="leading-relaxed underline-offset-4 hover:text-cta-700 hover:underline hover:[&_.ib]:underline">
+                    <OfficeAddress office={key} />
                   </a>
                 </dd>
               </div>
@@ -54,7 +55,7 @@ export function Footer() {
                   <a href={telHref(phone)} className="num text-xl font-bold tracking-wider text-cta-700 hover:text-cta-800" data-cv="tel">
                     {phone}
                   </a>
-                  {hours && <span className="block text-xs text-ink-mute sm:ml-2 sm:inline">受付 {hours}</span>}
+                  {hours && <span className="block text-xs text-ink-mute sm:ml-2 sm:inline-block">受付 {hours}</span>}
                 </dd>
               </div>
             )}

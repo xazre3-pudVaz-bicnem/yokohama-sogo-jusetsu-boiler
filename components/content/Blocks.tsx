@@ -61,7 +61,7 @@ function BlockView({ block: b }: { block: Block }) {
     case "table":
       return (
         <figure>
-          {b.caption && <figcaption className="mb-2.5 text-sm font-bold text-navy-900">{fillTokens(b.caption)}</figcaption>}
+          {b.caption && <figcaption className="mb-2.5 text-sm font-bold text-navy-900"><Phrase>{fillTokens(b.caption)}</Phrase></figcaption>}
           {/* 幅が足りないときは、枠ごと横にスクロールする。キーボードでも送れるように tabIndex を付ける */}
           <div className="table-wrap border border-silver-200" tabIndex={0} role="region" aria-label={b.caption ? fillTokens(b.caption) : "表"}>
             <table className="table-spec">
@@ -143,7 +143,7 @@ function BlockView({ block: b }: { block: Block }) {
                   <span className="block font-heading text-[0.9688rem] font-bold leading-snug text-navy-900 transition-colors group-hover:text-brand-700">
                     <Phrase>{l.label}</Phrase>
                   </span>
-                  {l.note && <span className="mt-0.5 block text-[0.8125rem] leading-relaxed text-ink-mute">{l.note}</span>}
+                  {l.note && <span className="mt-0.5 block text-[0.8125rem] leading-relaxed text-ink-mute"><Phrase>{l.note}</Phrase></span>}
                 </span>
                 <span className="arrow-dot">
                   <Icon name="arrowRight" className="size-3.5" />

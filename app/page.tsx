@@ -32,8 +32,9 @@ import { img } from "@/lib/images";
 import { activeBrands, getBrand, productPath, products, productsByCategory, subsidyView, toCard } from "@/lib/products";
 import { reveal } from "@/lib/reveal";
 import { buildMetadata, formatDateDot, formatYen } from "@/lib/seo";
-import { lineUrl, officeAddressWithPostal, primaryPhone, receptionHours, siteConfig, telHref } from "@/lib/site";
+import { lineUrl, primaryPhone, receptionHours, siteConfig, telHref } from "@/lib/site";
 import { manYen, operatorStatement } from "@/lib/subsidy";
+import { OfficeAddress } from "@/components/ui/OfficeAddress";
 
 export const metadata: Metadata = buildMetadata({
   title: "横浜市・戸塚区の給湯器交換ならヨコジュウ｜ガス給湯器・エコキュート・ハイブリッド",
@@ -226,7 +227,7 @@ export default async function HomePage() {
             {hybridPhoto && (
               <Link href="/hybrid" className="group relative flex h-full min-h-[13.5rem] overflow-hidden sm:h-auto sm:aspect-[16/8] rounded-[1.5rem] border-4 border-hybrid-100 bg-gradient-to-br from-hybrid-50 to-hybrid-100">
                 <span className="relative z-10 flex max-w-[58%] flex-col justify-center px-5 py-4 sm:px-7">
-                  <span className="w-fit rounded-full bg-hybrid-700 px-3 py-0.5 text-xs font-bold text-white">ハイブリッド給湯器</span>
+                  <span className="w-fit whitespace-nowrap rounded-full bg-hybrid-700 px-3 max-[359px]:px-2 py-0.5 text-xs font-bold text-white max-[359px]:text-[0.6875rem]">ハイブリッド給湯器</span>
                   <span className="mt-2 font-heading text-[clamp(1.25rem,0.9rem+1.6vw,2rem)] font-black leading-tight text-ink">
                     <Phrase>電気でためて</Phrase>
                     <br />
@@ -251,7 +252,10 @@ export default async function HomePage() {
                   <span className="mt-2 font-heading text-[clamp(1.25rem,0.9rem+1.6vw,2rem)] font-black leading-tight text-ink">
                     <span className="num">{ecocuteBrands}</span>メーカー
                     <br />
-                    <span className="num">{ecocutes.length}</span>機種を掲載
+                    <span className="ib">
+                      <span className="num">{ecocutes.length}</span>機種を
+                    </span>
+                    <span className="ib">掲載</span>
                   </span>
                   <span className="mt-2 text-[0.8125rem] font-bold leading-relaxed text-ink sm:text-[0.9375rem]">タンクの容量と、置き場所の形から選べます。</span>
                 </span>
@@ -303,7 +307,7 @@ export default async function HomePage() {
                 <Phrase>給湯器交換の専門サイトです。</Phrase>
               </span>
             </h2>
-            <p className="mt-5 text-[0.8125rem] text-ink-mute">{siteConfig.name}（{siteConfig.nickname}）。所在地：{officeAddressWithPostal("totsuka")}</p>
+            <p className="mt-5 text-[0.8125rem] text-ink-mute">{siteConfig.name}（{siteConfig.nickname}）。所在地：<OfficeAddress office="totsuka" /></p>
           </div>
           <div className="text-center lg:text-left" {...reveal()}>
             <p className="font-heading text-[1.125rem] font-black tracking-[0.1em] text-cta-700">掲載している機種</p>
@@ -326,7 +330,7 @@ export default async function HomePage() {
           <div className="relative mx-auto flex max-w-[42rem] flex-col items-center justify-center rounded-[3rem] border-[10px] border-[#ffe795] bg-white px-6 pb-20 pt-24 text-center outline-2 outline-dashed outline-offset-[-22px] outline-[#ffe795] sm:aspect-square sm:rounded-full sm:px-20 sm:pb-16 sm:pt-16">
             <Image src={mascotPoint.src} width={mascotPoint.width} height={mascotPoint.height} alt="" sizes="140px" className="absolute -top-14 left-1/2 h-auto w-[8.5rem] -translate-x-1/2" />
             <h2 id="one-window" className="font-heading text-[clamp(1.25rem,1rem+1.2vw,1.875rem)] font-black leading-snug tracking-[0.08em] text-ink">
-              機種選びから工事まで
+              <Phrase>機種選びから工事まで</Phrase>
               <span className="mt-2 block text-[clamp(2rem,1.4rem+2.8vw,3.375rem)] leading-tight text-[#e06800]">
                 {/* 「で承ります」が行の頭に来ないよう、「窓口」とまとめる */}
                 <span className="ib">ひとつの</span>
@@ -419,7 +423,7 @@ export default async function HomePage() {
                   <h3 id={g.id} className="text-center font-heading text-[1.125rem] font-black text-ink sm:text-[1.25rem]">
                     <Phrase>{g.title}</Phrase>
                   </h3>
-                  <p className="mt-1 text-center text-[0.8125rem] text-ink-mute">{g.note}</p>
+                  <p className="mt-1 text-center text-[0.8125rem] text-ink-mute"><Phrase>{g.note}</Phrase></p>
                   <ul className={`scroller mx-auto mt-6 gap-5 sm:grid sm:grid-cols-2 ${g.items.length >= 4 ? "lg:grid-cols-4" : "lg:max-w-[52rem] lg:grid-cols-3"}`} aria-labelledby={g.id}>
                     {g.items.map((p) => (
                       <li key={p.id}>
@@ -461,7 +465,7 @@ export default async function HomePage() {
                 <li key={c.id}>
                   <Link href={c.path} className="pcard group" data-cat={c.id}>
                     <div className="pcard-head justify-center">
-                      <span className="font-heading text-[0.8125rem] font-black tracking-wider text-white sm:text-[0.9375rem]">{c.name.replace("ガス給湯器（従来型）", "ガス給湯器")}</span>
+                      <span className="font-heading text-[0.8125rem] font-black tracking-wider text-white sm:text-[0.9375rem]"><Phrase>{c.name.replace("ガス給湯器（従来型）", "ガス給湯器")}</Phrase></span>
                     </div>
                     <div className="px-3 pt-3">
                       <ProductImage image={card?.image ?? null} shared={card?.imageShared} category={c.id} installKey={sample?.installationType.key ?? "wall"} sizes="(min-width: 1024px) 270px, (min-width: 640px) 45vw, 42vw" note={false} />
@@ -485,7 +489,7 @@ export default async function HomePage() {
           </ul>
           <div className="mt-8 grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
             <div className="rounded-[1.25rem] border-2 border-[#ececec] bg-white px-5 py-4">
-              <p className="text-[0.8125rem] font-bold text-ink">ガス給湯器は、号数で絞り込む（リンナイの目安）</p>
+              <p className="text-[0.8125rem] font-bold text-ink"><Phrase>ガス給湯器は、号数で絞り込む（リンナイの目安）</Phrase></p>
               <ul className="mt-2.5 flex flex-wrap gap-2">
                 {[...gouOptions].reverse().map((g) => (
                   <li key={g}>
@@ -868,7 +872,7 @@ export default async function HomePage() {
           <dl className="mx-auto mt-7 grid max-w-xl gap-x-6 gap-y-2 rounded-[1.25rem] bg-white px-5 py-5 text-left text-[0.9063rem] sm:grid-cols-[auto_1fr]">
             {[
               ["運営会社", `${siteConfig.name}（${siteConfig.nickname}）`],
-              ["戸塚オフィス", officeAddressWithPostal("totsuka")],
+              ["戸塚オフィス", ""],
               ...(phone ? [["電話", `${phone}${hours ? `（受付 ${hours}）` : ""}`]] : []),
             ].map(([k2, v]) => (
               <div key={k2} className="contents">
@@ -878,6 +882,8 @@ export default async function HomePage() {
                     <a href={telHref()} className="text-link py-2 !font-normal">
                       {v}
                     </a>
+                  ) : k2 === "戸塚オフィス" ? (
+                    <OfficeAddress office="totsuka" />
                   ) : (
                     v
                   )}

@@ -9,8 +9,9 @@ import { photoCredits } from "@/data/credits";
 import { kyutouShoene2026 } from "@/data/subsidy/programs";
 import { reveal } from "@/lib/reveal";
 import { buildMetadata, formatDateJa } from "@/lib/seo";
-import { siteConfig, primaryPhone, telHref, receptionHours, officeAddressWithPostal, officeMapUrl, corporateLink, lineUrl, type OfficeKey } from "@/lib/site";
+import { siteConfig, primaryPhone, telHref, receptionHours, officeMapUrl, corporateLink, lineUrl, type OfficeKey } from "@/lib/site";
 import { operatorStatement } from "@/lib/subsidy";
+import { OfficeAddress } from "@/components/ui/OfficeAddress";
 
 const PATH = "/company";
 
@@ -37,7 +38,7 @@ export default function CompanyPage() {
         [
           siteConfig.offices[key].label,
           <span key={key}>
-            {officeAddressWithPostal(key)}
+            <OfficeAddress office={key} />
             <a href={officeMapUrl(key)} target="_blank" rel="noopener noreferrer" className="text-link ml-2 inline-flex items-center gap-1 whitespace-nowrap text-[0.8125rem]">
               地図
               <Icon name="external" className="size-3.5" />

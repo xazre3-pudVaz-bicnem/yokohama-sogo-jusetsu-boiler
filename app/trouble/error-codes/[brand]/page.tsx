@@ -162,7 +162,7 @@ export default async function ErrorCodesBrandPage({ params }: Params) {
                       ［{srcNo.get(v.sourceId)}］
                     </a>
                   ) : (
-                    <a href={v.source.url} target="_blank" rel="noopener noreferrer" className="text-link !font-normal break-all">
+                    <a href={v.source.url} target="_blank" rel="noopener noreferrer" className="text-link !font-normal [overflow-wrap:anywhere]">
                       {v.source.label}
                     </a>
                   )}
@@ -223,7 +223,7 @@ export default async function ErrorCodesBrandPage({ params }: Params) {
             {sources.map((s, i) => (
               <li key={s.id} id={`src-${i + 1}`} className="flex scroll-mt-24 gap-2 break-inside-avoid">
                 <span className="num shrink-0 text-ink-mute">［{i + 1}］</span>
-                <a href={s.url} target="_blank" rel="noopener noreferrer" className="text-link !font-normal break-all">
+                <a href={s.url} target="_blank" rel="noopener noreferrer" className="text-link !font-normal [overflow-wrap:anywhere]">
                   {s.label}
                 </a>
               </li>

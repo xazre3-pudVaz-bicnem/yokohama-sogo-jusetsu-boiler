@@ -2,6 +2,7 @@ import Link from "next/link";
 import { MakerLogo } from "@/components/brand/MakerLogo";
 import { getCategory } from "@/data/categories";
 import { activeBrands, productsByBrand } from "@/lib/products";
+import { Phrase } from "@/components/ui/Phrase";
 
 /**
  * 取り扱いメーカーの公式ロゴを並べる（トップのヒーローの直下・商品一覧の上）。
@@ -17,7 +18,7 @@ export function ManufacturerLogoGrid({ headingId, title = "取り扱いメーカ
         <h2 id={headingId} className="font-heading text-[1.0625rem] font-bold text-navy-900">
           {title}
         </h2>
-        <p className="text-[0.8125rem] text-ink-mute">ロゴを押すと、メーカーごとの機種の一覧が開きます</p>
+        <p className="text-[0.8125rem] text-ink-mute"><Phrase>ロゴを押すと、メーカーごとの機種の一覧が開きます</Phrase></p>
       </div>
       <ul className={`grid grid-cols-2 gap-2.5 sm:grid-cols-4 ${compact ? "lg:grid-cols-7" : "lg:grid-cols-7 lg:gap-3"}`}>
         {list.map((b) => {

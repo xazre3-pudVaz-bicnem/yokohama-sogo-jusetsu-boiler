@@ -1515,6 +1515,18 @@
   .price-box .off-badge {
     font-size: 0.875rem;
   }
+  /* いちばん狭い枠（幅 360px 未満の、横に送る一覧）：札の横に見出しが入らず「工事費／込み・／税込」と折れるので、札・見出し・金額を縦に並べる */
+  @container price-box (max-width: 8.25rem) {
+    .price-box-main {
+      grid-template-areas:
+        "badge badge"
+        "label label"
+        "price price";
+    }
+    .price-box-main > .off-badge {
+      justify-self: end;
+    }
+  }
   @container price-box (min-width: 10rem) {
     .price-box-main {
       grid-template-areas:

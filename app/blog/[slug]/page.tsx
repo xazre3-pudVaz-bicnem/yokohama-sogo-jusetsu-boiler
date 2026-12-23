@@ -177,7 +177,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
                     <li key={s.url} className="flex gap-2">
                       <Icon name="external" className="mt-1 size-3.5 shrink-0 text-ink-mute" />
                       <span>
-                        <a href={s.url} target="_blank" rel="noopener noreferrer" className="text-link !font-normal break-all">
+                        <a href={s.url} target="_blank" rel="noopener noreferrer" className="text-link !font-normal [overflow-wrap:anywhere]">
                           {s.title}
                         </a>
                         <span className="ml-2 text-ink-mute">（{formatDateJa(s.checkedAt)}に確認）</span>

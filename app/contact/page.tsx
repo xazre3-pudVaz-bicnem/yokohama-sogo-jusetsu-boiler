@@ -73,7 +73,7 @@ export default function ContactPage() {
               <Link href="/contact/photo" className="card card-line group mb-10 flex items-center gap-5 px-5 py-5 sm:px-7">
                 <PhotoSlotFigure slot="label" className="hidden h-auto w-28 shrink-0 sm:block" />
                 <span className="min-w-0 flex-1">
-                  <span className="block font-heading text-[1.0625rem] font-black text-navy-900 group-hover:text-brand-700">写真でかんたん見積もり</span>
+                  <span className="block font-heading text-[1.0625rem] font-black text-navy-900 group-hover:text-brand-700"><Phrase>写真でかんたん見積もり</Phrase></span>
                   <span className="mt-1 block text-[0.8438rem] leading-[1.85]">型番のシールと給湯器の全体の写真を送るだけ。入力の項目が少なく、スマートフォンならその場で撮って送れます。</span>
                 </span>
                 <span className="arrow-dot">
@@ -128,7 +128,7 @@ export default function ContactPage() {
             {/* ほかの会社の見積書と比べたい方へ（2026-12-15 の依頼）。フォームが出ているときだけ（写真の欄はフォームにある） */}
             {shown && (
               <div className="card card-line px-5 py-5">
-                <p className="font-heading text-[0.9375rem] font-black text-navy-900">ほかの会社の見積書と比べたい方へ</p>
+                <p className="font-heading text-[0.9375rem] font-black text-navy-900"><Phrase>ほかの会社の見積書と比べたい方へ</Phrase></p>
                 <p className="mt-2 text-[0.8125rem] leading-[1.85]">
                   フォームの「交換を考えている理由」で「ほかの会社の見積もりと比べたい」を選び、見積書の写真を添えてお送りください。同じ機種・同じ工事の内容で、内訳の分かる見積書をお出しします。
                 </p>

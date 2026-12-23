@@ -16,6 +16,8 @@ import { Chunks } from "@/components/ui/Chunks";
  * - 文字列・数（と、それだけの並び。<Phrase>{name}の機種（{count}件）</Phrase> など）を区切る。要素が混ざっていれば、そのまま返す。
  */
 const parser = loadDefaultJapaneseParser();
+/** 単語の辞書（Node に標準で入っている）。BudouX の区切りが単語の途中に来ていないかを、これでも確かめる。毎日増えるコラムの題名は、KEEP に語を足して回れないため（2026-12-23） */
+const dictionary = new Intl.Segmenter("ja", { granularity: "word" });
 
 /**
  * 文節に分ける。
@@ -24,6 +26,7 @@ const parser = loadDefaultJapaneseParser();
  * - 数字や英字の途中（「昭和1｜4年」のような誤った区切り）、閉じ括弧・句読点・「/」の手前、開き括弧の後ろでは区切らない
  *   （「【一般地用 / フルオート】」は「【一般地用 /」「フルオート】」。行の頭に「/」を置かない）
  * - 英数字にはさまれた「/」（「P/V」）では区切らない。英数字のすぐ後の短い全角の括弧（「GT-C（P/V）」の「（P/V）」）は、前とひとまとめにする
+ * - 単語の途中（「落と｜して」）と、つながった動詞の途中（「打ち｜替え」）では区切らない（wordRanges・insideCompoundVerb）。辞書でも見分けられない語は、KEEP に足す
  * - 1行に収まらないほど長い文節だけ、決まった語の前（後）で区切る（BREAK_BEFORE_IF_LONG・BREAK_AFTER_IF_LONG）
  */
 export function phrases(text: string): string[] {
@@ -39,7 +42,7 @@ export function phrases(text: string): string[] {
   }
 
   // 途中で区切ってはいけない語の範囲（文字の位置）
-  const keep: [number, number][] = [];
+  const keep = wordRanges(text);
   for (const word of KEEP) {
     for (let at = text.indexOf(word); at !== -1; at = text.indexOf(word, at + 1)) keep.push([at, at + word.length]);
   }
@@ -51,10 +54,11 @@ export function phrases(text: string): string[] {
     if (prev !== undefined) {
       const insideWord = (/[0-9A-Za-z.,]$/.test(prev) && /^[0-9A-Za-z.,%]/.test(c)) || (/[0-9A-Za-z]\/$/.test(prev) && /^[0-9A-Za-z]/.test(c));
       const modelSuffix = /[0-9A-Za-z]$/.test(prev) && /^（[\x21-\x7e]{1,4}）/.test(text.slice(pos));
-      const badStart = /^[、。，．・）」』】〕？！ー〜～％／｜/]/.test(c);
+      const range = /[0-9][〜～]$/.test(prev) && /^[0-9]/.test(c);
+      const badStart = /^(?:[、。，．・）」』】〕？！ー〜～％／｜/]|など)/.test(c);
       const badEnd = /[（「『【〔]$/.test(prev);
       const insideKeep = keep.some(([from, to]) => from < pos && pos < to);
-      if (insideWord || modelSuffix || badStart || badEnd || insideKeep) {
+      if (insideWord || modelSuffix || range || badStart || badEnd || insideKeep || insideCompoundVerb(prev, c)) {
         out[out.length - 1] = prev + c;
         pos += c.length;
         continue;
@@ -83,6 +87,21 @@ export function phrases(text: string): string[] {
     }
   }
   return out;
+}
+
+/**
+ * 辞書で1つの単語になっている範囲（文字の位置）。この途中では区切らない。
+ * 助詞で始まるもの（「について」「として」）は、助詞のすぐ後ろで折り返してよいので、最初の1字を除く。
+ */
+function wordRanges(text: string): [number, number][] {
+  return [...dictionary.segment(text)]
+    .filter((s) => s.isWordLike && s.segment.length > 1 && !s.segment.includes("・"))
+    .map((s) => [s.index + (/^[はがをにでとのもへやな]/.test(s.segment) ? 1 : 0), s.index + s.segment.length]);
+}
+
+/** 動詞が2つつながった語（「打ち｜替え」「絞り｜込む」）の途中か。「高い｜所」「少し｜待つ」のような、形容詞・副詞の後ろは含めない */
+function insideCompoundVerb(prev: string, next: string): boolean {
+  return /(?:[一-龠][りきちみぎびけせめれげべ]|[使洗思吸買払扱追]い|[考数植据]え)$/.test(prev) && /^[一-龠][ぁ-ん]/.test(next);
 }
 
 /**
@@ -116,8 +135,29 @@ const BREAK_BEFORE_IF_LONG: [string | RegExp, number, boolean?][] = [
   [/\((?=[^)]{4,}\))/, 16],
   ["取り替え", 12],
   ["ハイグレード", 10],
-  ["フルオート", 12],
-  ["オートストップ", 12],
+  [/(?<![（「])フルオート/, 6],
+  [/(?<![（「])オートストップ/, 12],
+  // 2026-12-23：幅 320px（iPhone の「拡大表示」）で、語の途中で折れていた長い文節
+  [/(?<=グリーン)エネルギー/, 11],
+  ["小売価格", 10],
+  ["シーサイドタウン", 10],
+  [/(?<=区)深谷町/, 6],
+  [/(?<=エネファーム)交換/, 8],
+  [/(?<=ご相談)いただけ/, 8],
+  [/(?<=か)フルオート/, 9],
+  [/(?<=れば)(?:いい|よい)/, 9],
+  [/(?<=見積もり)無料/, 5],
+  // 機種のページの仕様の枠（1024px の4列とスマホ）と、部品の一覧・エラーコードの見出しで折れていた語
+  ["タイプ", 7],
+  [/(?<=オート)ストップ/, 7],
+  [/(?<=フルオートW)追いだき/, 8],
+  [/(?<=＋)温水/, 9],
+  [/(?<=アルコーブ)設置/, 6],
+  [/(?<=インターホン)リモコン/, 8],
+  [/(?<=リモコン)セット/, 6],
+  [/(?<=加圧)ポンプ/, 12],
+  [/(?<=形)浴槽/, 12],
+  [/(?<=[0-9A-Z])シリーズ/, 10],
 ];
 
 /** 文節がこの字数より長いときだけ、この語の後ろで折り返してよい。2026-12-22：「熱くなったり冷たくなったりする」が1つの文節として返るため */
@@ -197,6 +237,23 @@ const KEEP = [
   "一戸建て",
   "据え置き",
   "W シリーズ",
+  // 2026-12-23：辞書（wordRanges）でも見分けられない語と、離れると読みにくい言い方（公式サイトの一覧から、ここでも使うもの）
+  "その場",
+  "そのとき",
+  "そのあと",
+  "どのくらい",
+  "どの程度",
+  "一つずつ",
+  "気をつけ",
+  "しくみ",
+  "か所",
+  "にくい",
+  "にくく",
+  "うかがい",
+  "にじみ",
+  "にじむ",
+  "手洗い器",
+  "電源プラグ",
 ];
 
 export function Phrase({ children }: { children: ReactNode }) {

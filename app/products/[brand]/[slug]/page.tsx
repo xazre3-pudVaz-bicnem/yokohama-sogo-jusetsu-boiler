@@ -288,7 +288,7 @@ export default async function ProductPage({ params }: Params) {
                 ].map(([k2, v]) => (
                   <div key={k2} className="bg-white px-3 py-2.5">
                     <dt className="text-xs font-bold text-ink-mute">{k2}</dt>
-                    <dd className="mt-0.5 font-bold leading-snug text-navy-900">{v}</dd>
+                    <dd className="mt-0.5 font-bold leading-snug text-navy-900"><Phrase>{v}</Phrase></dd>
                   </div>
                 ))}
               </dl>
@@ -348,7 +348,9 @@ export default async function ProductPage({ params }: Params) {
                 )}
                 {msrp && (
                   <p className="mt-2 flex flex-wrap items-baseline justify-between gap-x-4 text-xs text-ink-mute">
-                    <span>{discount ? `メーカー希望小売価格（${discount.scope}）` : "メーカー希望小売価格（参考・当社の販売価格ではありません）"}</span>
+                    <span>
+                      <Phrase>{discount ? `メーカー希望小売価格（${discount.scope}）` : "メーカー希望小売価格（参考・当社の販売価格ではありません）"}</Phrase>
+                    </span>
                     <span className="num ml-auto">{msrp}</span>
                   </p>
                 )}
@@ -602,7 +604,7 @@ export default async function ProductPage({ params }: Params) {
                           {p.remotes.map((r) => (
                             <li key={r.model}>
                               <span className="num font-bold text-navy-900">{r.model}</span>
-                              {r.note && <span className="block text-[0.8125rem] text-ink-mute">{r.note}</span>}
+                              {r.note && <span className="block text-[0.8125rem] text-ink-mute"><Phrase>{r.note}</Phrase></span>}
                             </li>
                           ))}
                         </ul>
@@ -661,7 +663,7 @@ export default async function ProductPage({ params }: Params) {
               )}
               {!msrp && p.category === "ecocute" && <p className="text-[0.875rem] text-ink-mute">{brand.name}は、この機種のメーカー希望小売価格を公表していません。</p>}
               <div>
-                <p className="font-bold text-navy-900">設置の条件によって、追加の費用がかかる工事</p>
+                <p className="font-bold text-navy-900"><Phrase>設置の条件によって、追加の費用がかかる工事</Phrase></p>
                 <ul className="dash-list mt-2 space-y-1 text-[0.9063rem]">
                   {extraCostItems(p).map((t) => (
                     <li key={t}>{t}</li>
@@ -782,7 +784,7 @@ export default async function ProductPage({ params }: Params) {
             <ul className="mt-3 space-y-1.5 text-[0.8125rem] leading-[1.8]">
               <li className="flex gap-2">
                 <Icon name="external" className="mt-1 size-3.5 shrink-0 text-ink-mute" />
-                <a href={p.manufacturerUrl} target="_blank" rel="noopener noreferrer" className="text-link !font-normal break-all">
+                <a href={p.manufacturerUrl} target="_blank" rel="noopener noreferrer" className="text-link !font-normal [overflow-wrap:anywhere]">
                   {brand.name}の製品ページ
                 </a>
               </li>

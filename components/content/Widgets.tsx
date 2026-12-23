@@ -467,7 +467,7 @@ export function YgrepSummary() {
       <p className="font-heading text-base font-black text-navy-900">
         <Phrase>{`${y.name}（${y.fiscal}）`}</Phrase>
       </p>
-      <p className="mt-1 text-[0.8125rem] text-ink-mute">{y.kind}</p>
+      <p className="mt-1 text-[0.8125rem] text-ink-mute"><Phrase>{y.kind}</Phrase></p>
       <dl className="dl-spec mt-2">
         <div>
           <dt>エコキュート</dt>
