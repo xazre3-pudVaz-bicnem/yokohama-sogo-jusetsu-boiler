@@ -316,6 +316,8 @@ export function pricingIssues(
     seen.add(key);
     if (!inCatalog(a.ourModel)) errors.push(`${at}：カタログに無い型番`);
     if (!Number.isInteger(a.priceTaxIn) || a.priceTaxIn < 10000) errors.push(`${at}：金額が正しくない（${a.priceTaxIn}）`);
+    // 販売価格の下4桁は 8000 円にそろえる（例：298,000円。2026-12-25 の依頼）
+    if (a.priceTaxIn % 10000 !== 8000) warnings.push(`${at}：下4桁が 8000 円にそろっていない（${a.priceTaxIn}円。会社が別の額に決めたときは note に書く）`);
     if (!isDate(a.approvedAt)) errors.push(`${at}：承認した日が正しくない`);
     if (!a.approvedBy.trim()) errors.push(`${at}：承認した人の役割が無い`);
     if (linePriced.some((m) => same(m, a.ourModel))) errors.push(`${at}：この機種には内訳の価格が入っていて、承認した総額は画面に出ない（どちらかにそろえる）`);

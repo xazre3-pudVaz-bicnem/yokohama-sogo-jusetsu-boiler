@@ -324,13 +324,13 @@ export default async function ProductPage({ params }: Params) {
                   data-quote-href：見えていないあいだ、固定ボタンに「この商品で見積もり」を出す（components/layout/MobileCtaBar.tsx） */}
               <div data-hero-cta data-quote-href={quote} className="mt-5 rounded-xl border border-silver-200 bg-white px-5 py-5 shadow-[var(--shadow-card)] sm:px-6">
                 {/* 当社の価格は赤。「本体〇％OFF」の札は discountView で計算したものだけ（2026-12-16 の依頼）。
-                    札のすぐ下に、比べた希望小売価格と、工事費込みの総額と比べたことを書く */}
+                    札のすぐ下に、比べた希望小売価格と、標準工事費込みの総額と比べたことを書く */}
                 {discount ? (
                   <div className="flex items-center gap-4">
                     <OffBadge discount={discount} size="lg" />
                     <div className="min-w-0 flex-1 text-right">
                       <p className="text-sm font-bold text-navy-900">
-                        工事費込み価格<span className="text-xs font-normal">（税込）</span>
+                        標準工事費込み価格<span className="text-xs font-normal">（税込）</span>
                       </p>
                       <p className="mt-1.5 whitespace-nowrap font-heading font-bold leading-none text-cta-700">
                         <span className="num text-[2.125rem]">{discount.totalInTax.toLocaleString("ja-JP")}</span>
@@ -341,7 +341,7 @@ export default async function ProductPage({ params }: Params) {
                 ) : (
                   <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
                     <p className="text-sm font-bold text-navy-900">
-                      工事費込み価格{price.totalInTax !== null && <span className="text-xs font-normal">（税込）</span>}
+                      標準工事費込み価格{price.totalInTax !== null && <span className="text-xs font-normal">（税込）</span>}
                     </p>
                     <p className="font-heading text-[1.375rem] font-bold text-cta-700">{price.totalInTax !== null ? <span className="num text-[1.75rem] font-semibold">{formatYen(price.totalInTax)}</span> : "無料お見積もり"}</p>
                   </div>
@@ -357,7 +357,7 @@ export default async function ProductPage({ params }: Params) {
                 {discount && (
                   <p className="mt-1 text-xs leading-relaxed text-ink-mute">
                     ※「{discount.basis}
-                    {discount.rate}％OFF」は、上のメーカー希望小売価格と、当社の工事費込みの総額を比べた割合です（小数点以下は切り捨て）。
+                    {discount.rate}％OFF」は、上のメーカー希望小売価格と、当社の標準工事費込みの総額を比べた割合です（小数点以下は切り捨て）。
                     <a href="#price" className="text-link">
                       くわしく
                     </a>
@@ -621,7 +621,7 @@ export default async function ProductPage({ params }: Params) {
 
           {/* 価格の内訳 */}
           <section aria-labelledby="price" className="cv">
-            <SectionHeading id="price" eyebrow="工事費" title="工事費込み価格の内訳" className="mb-6" />
+            <SectionHeading id="price" eyebrow="工事費" title="標準工事費込み価格の内訳" className="mb-6" />
             <div className="table-wrap border border-silver-200" tabIndex={0} role="region" aria-label="価格の内訳">
               <table className="table-spec">
                 <thead>
@@ -638,7 +638,7 @@ export default async function ProductPage({ params }: Params) {
                     </tr>
                   ))}
                   <tr>
-                    <th scope="row">工事費込みの総額</th>
+                    <th scope="row">標準工事費込みの総額</th>
                     <td className="font-bold text-cta-700">{price.totalInTax !== null ? <span className="num">{formatYen(price.totalInTax)}（税込）</span> : "お見積もり"}</td>
                   </tr>
                 </tbody>
@@ -657,7 +657,7 @@ export default async function ProductPage({ params }: Params) {
               {discount && (
                 <p>
                   「{discount.basis}
-                  {discount.rate}％OFF」は、このメーカー希望小売価格と、当社の工事費込みの総額（<span className="num">{formatYen(discount.totalInTax)}</span>・税込）を比べた割合です（小数点以下は切り捨て）。工事費込みの総額には、
+                  {discount.rate}％OFF」は、このメーカー希望小売価格と、当社の標準工事費込みの総額（<span className="num">{formatYen(discount.totalInTax)}</span>・税込）を比べた割合です（小数点以下は切り捨て）。標準工事費込みの総額には、
                   {discount.basis === "本体" ? "本体のほかに、リモコン・標準工事・既存の機器の撤去と処分も含みます。" : "機器のほかに、標準工事・既存の機器の撤去と処分も含みます。"}
                 </p>
               )}
@@ -708,10 +708,10 @@ export default async function ProductPage({ params }: Params) {
                 <div className="mt-5 space-y-3 text-[0.9375rem] leading-[1.95]">
                   {netAfterSubsidy !== null ? (
                     <p>
-                      工事費込みの総額から補助額を引いた、参考の負担額は <strong className="num text-navy-900">{formatYen(netAfterSubsidy)}</strong> です（補助金の交付が決まった場合。予算の上限に達すると受付が終わります）。
+                      標準工事費込みの総額から補助額を引いた、参考の負担額は <strong className="num text-navy-900">{formatYen(netAfterSubsidy)}</strong> です（補助金の交付が決まった場合。予算の上限に達すると受付が終わります）。
                     </p>
                   ) : (
-                    <p>補助額を引いた負担額は、工事費込みの総額が決まってから、お見積もりでお示しします（総額が決まっていないため、ここには出していません）。</p>
+                    <p>補助額を引いた負担額は、標準工事費込みの総額が決まってから、お見積もりでお示しします（総額が決まっていないため、ここには出していません）。</p>
                   )}
                   <ul className="dash-list space-y-1 text-[0.9063rem]">
                     <li>{operator.text}</li>

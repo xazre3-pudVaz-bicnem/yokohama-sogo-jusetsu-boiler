@@ -25,7 +25,7 @@ type SortKey = "default" | "msrp-asc" | "msrp-desc" | "total-asc";
 
 const SORTS: { value: SortKey; label: string; needsTotal?: boolean }[] = [
   { value: "default", label: "標準（種類・メーカー順）" },
-  { value: "total-asc", label: "工事費込みの価格が安い順", needsTotal: true },
+  { value: "total-asc", label: "標準工事費込みの価格が安い順", needsTotal: true },
   { value: "msrp-asc", label: "メーカー希望小売価格が安い順" },
   { value: "msrp-desc", label: "メーカー希望小売価格が高い順" },
 ];

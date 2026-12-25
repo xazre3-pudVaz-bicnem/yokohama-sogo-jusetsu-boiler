@@ -77,10 +77,10 @@ export type PriceCost = {
   source: string;
 };
 
-/** 会社が承認した販売価格（工事費込み・税込）。これだけが画面と構造化データに出る */
+/** 会社が承認した販売価格（標準工事費込み・税込）。これだけが画面と構造化データに出る */
 export type PriceApproval = {
   ourModel: string;
-  /** 工事費込み・税込の総額（本体・リモコン・標準工事・既存の機器の撤去と処分を含む） */
+  /** 標準工事費込み・税込の総額（本体・リモコン・標準工事・既存の機器の撤去と処分を含む） */
   priceTaxIn: number;
   /** 承認した日（YYYY-MM-DD） */
   approvedAt: string;

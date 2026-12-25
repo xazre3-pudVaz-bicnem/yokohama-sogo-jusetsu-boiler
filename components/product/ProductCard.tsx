@@ -56,10 +56,10 @@ export function FeatureChips({ item, className = "" }: { item: Pick<ProductCardD
  *
  * 並び：種類の色の帯（メーカーのロゴ・種類）→ 製品写真 → 機能の札 → 型番・商品名・主な仕様 → 価格 → 見積もりのボタン。
  * - 枠と帯の色は種類で変わる（ガス：緑・エコキュート：水色・ハイブリッド：紫。app/globals.css の .pcard[data-cat]）。
- * - 価格：当社の工事費込みの価格（税込）が決まっていれば、赤で大きく出す。決まっていなければ「無料お見積もり」を主に出す。
+ * - 価格：当社の標準工事費込みの価格（税込）が決まっていれば、赤で大きく出す。決まっていなければ「無料お見積もり」を主に出す。
  *   メーカー希望小売価格は、小さく出す（当社の販売価格と誤解されないように）。
  * - 「本体〇％OFF」の札（2026-12-16 の依頼）：discountView で計算したものだけ。札を出すときは、比べた希望小売価格の範囲
- *   （本体のみ／機器のセット）と、工事費込みの総額で比べたことを、札と同じ枠の中に書く。
+ *   （本体のみ／機器のセット）と、標準工事費込みの総額で比べたことを、札と同じ枠の中に書く。
  * - ボタンは「この商品で見積もり」（赤）と「詳細を見る」。どのカードでも、カードの下端にそろえる。
  * - 写真・型番・「詳細を見る」は同じページへのリンク。読み上げで3回続かないよう、写真のリンクは読み上げから外す。
  *
@@ -122,7 +122,7 @@ export function ProductCard({
             {/* 札・見出し・金額の並びは、枠の幅で変わる（app/globals.css の .price-box-main） */}
             <div className="price-box-main">
               {item.discount && <OffBadge discount={item.discount} />}
-              <p className="price-box-label text-[0.6875rem] font-bold leading-snug text-ink-body"><Chunks parts={item.total !== null ? ["工事費込み・", "税込"] : ["工事費込み", "価格"]} /></p>
+              <p className="price-box-label text-[0.6875rem] font-bold leading-snug text-ink-body"><Chunks parts={item.total !== null ? ["標準工事費", "込み・税込"] : ["標準工事費", "込み価格"]} /></p>
               <p className="price-box-amount whitespace-nowrap font-heading font-black leading-none text-cta-700">
                 {item.total !== null ? (
                   <>
@@ -144,7 +144,7 @@ export function ProductCard({
                 <dd className="num ml-auto whitespace-nowrap">{item.msrp}</dd>
               </dl>
             )}
-            {item.discount && <p className="text-[0.6875rem] leading-relaxed text-ink-mute"><Chunks parts={["※割合は", "工事費込みの", "総額で", "計算"]} /></p>}
+            {item.discount && <p className="text-[0.6875rem] leading-relaxed text-ink-mute"><Chunks parts={["※割合は", "標準工事費", "込みの", "総額で", "計算"]} /></p>}
           </div>
           <Link href={item.quoteHref} className="btn btn-cta btn-xs mt-3 w-full">
             <span><Chunks parts={["この商品で", "見積もり"]} /></span>

@@ -5,7 +5,7 @@ import { works, worksOfBrand, worksOfGroup, workUpdatedAt } from "@/data/works";
 import { activeClusters, getLocalPosts, MIN_POSTS_TO_INDEX, pageCount, type Post } from "@/lib/blog";
 import { img } from "@/lib/images";
 import { allContentPages, contentPagePath } from "@/lib/content";
-import { latestProductUpdate, productPath, products } from "@/lib/products";
+import { latestProductUpdate, productPath, products, productUpdatedAt } from "@/lib/products";
 import { SUCCESSOR_PATH, successorBrandPath, successorBrands, successorsUpdatedAt } from "@/lib/successors";
 import { errorCodeBrands, errorCodesBrandPath, errorCodesUpdatedAt } from "@/lib/error-codes";
 
@@ -49,6 +49,13 @@ const WORKS_ON_PAGE: Record<string, typeof works> = {
   "/gas-water-heater": worksOfGroup("gas"),
 };
 
+/** 商品のカード（当社の価格つき）を並べているページは、商品データか価格を直したときに中身が変わる（その日を lastModified に入れる） */
+function latestProductOnPage(path: string): string {
+  if (path === "/" || path === "/products") return latestProductUpdate();
+  const cat = categories.find((c) => c.path === path);
+  return cat ? latestProductUpdate(products.filter((p) => p.category === cat.id)) : "";
+}
+
 /** sitemap.xml に載せる URL（検索結果に出してよいページだけ） */
 export function sitemapRoutes(posts: Pick<Post, "slug" | "category" | "updatedAt">[] = getLocalPosts()): RouteEntry[] {
   const latestPost = posts.reduce((a, p) => (p.updatedAt > a ? p.updatedAt : a), SITE_UPDATED);
@@ -56,12 +63,12 @@ export function sitemapRoutes(posts: Pick<Post, "slug" | "category" | "updatedAt
     ...STATIC_PAGES.map((p) => ({
       path: p.path,
       priority: p.priority,
-      lastModified: max(p.path === "/" ? max(SITE_UPDATED, latestPost) : SITE_UPDATED, latestWork(WORKS_ON_PAGE[p.path] ?? [])),
+      lastModified: max(max(p.path === "/" ? max(SITE_UPDATED, latestPost) : SITE_UPDATED, latestProductOnPage(p.path)), latestWork(WORKS_ON_PAGE[p.path] ?? [])),
     })),
     ...brands
       .filter((b) => products.some((p) => p.brand === b.id))
       .map((b) => ({ path: `/products/${b.id}`, priority: 0.8, lastModified: max(latestProductUpdate(products.filter((p) => p.brand === b.id)), latestWork(worksOfBrand(b.id))) })),
-    ...products.map((p) => ({ path: productPath(p), priority: 0.7, lastModified: p.lastUpdatedAt, images: p.images.map((i) => i.src) })),
+    ...products.map((p) => ({ path: productPath(p), priority: 0.7, lastModified: productUpdatedAt(p), images: p.images.map((i) => i.src) })),
     // 古い型番から後継の機種を探すページ（入口と、メーカーごとの一覧。メーカーの案内が1件以上あるときだけ）
     ...(successorBrands().length
       ? [

@@ -55,8 +55,8 @@ function toCompare(p: Product): CompareItem {
       質量: spec(p, /質量/),
       効率: spec(p, /効率/),
       メーカー希望小売価格: msrp ? `${msrp}（${p.manufacturerPrice!.includes}）` : "公表なし",
-      当社の価格: price.totalInTax !== null ? `${formatYen(price.totalInTax)}（工事費込み・税込）` : "お見積もり",
-      希望小売価格と比べて: d ? `${d.basis}${d.rate}％OFF（工事費込みの総額で比べた割合。小数点以下は切り捨て）` : "",
+      当社の価格: price.totalInTax !== null ? `${formatYen(price.totalInTax)}（標準工事費込み・税込）` : "お見積もり",
+      希望小売価格と比べて: d ? `${d.basis}${d.rate}％OFF（標準工事費込みの総額で比べた割合。小数点以下は切り捨て）` : "",
       国の補助金: s.badge ?? (s.eligible ? "対象" : "対象外"),
       仕様の確認日: formatDateJa(p.dataVerifiedAt),
     },
@@ -70,7 +70,7 @@ export default function ComparePage() {
       <PageHero
         eyebrow="機種の比較"
         title="給湯器の機種を比較する"
-        lead="商品の一覧や機種のページで「比較に追加」を押した機種を、同じ項目で並べます。4機種まで選べます。価格は、メーカーが公表している希望小売価格と、当社の工事費込みの価格（決まっていない機種はお見積もり）を分けて表示しています。"
+        lead="商品の一覧や機種のページで「比較に追加」を押した機種を、同じ項目で並べます。4機種まで選べます。価格は、メーカーが公表している希望小売価格と、当社の標準工事費込みの価格（決まっていない機種はお見積もり）を分けて表示しています。"
         crumbs={[{ name: "機種の比較", href: PATH }]}
       />
       <section aria-label="比較の表" className="bg-white">
