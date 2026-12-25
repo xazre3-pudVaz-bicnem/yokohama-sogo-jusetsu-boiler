@@ -509,6 +509,21 @@
     "width": 1108,
     "height": 900
   },
+  "works/other/aircon-flare": {
+    "src": "/images/works/other/aircon-flare.webp",
+    "width": 1200,
+    "height": 900
+  },
+  "works/other/solar-panels": {
+    "src": "/images/works/other/solar-panels.webp",
+    "width": 1037,
+    "height": 778
+  },
+  "works/other/solar-power-conditioner": {
+    "src": "/images/works/other/solar-power-conditioner.webp",
+    "width": 888,
+    "height": 666
+  },
   "works/tes-heat-source-noritz/after-remote-bath": {
     "src": "/images/works/tes-heat-source-noritz/after-remote-bath.webp",
     "width": 800,

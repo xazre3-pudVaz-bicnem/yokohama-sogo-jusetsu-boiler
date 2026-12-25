@@ -5,6 +5,7 @@ import { JsonLd } from "@/components/seo/JsonLd";
 import { Icon } from "@/components/ui/Icon";
 import { PageHero } from "@/components/ui/PageHero";
 import { Phrase } from "@/components/ui/Phrase";
+import { OtherWorks } from "@/components/works/OtherWorks";
 import { WorkCard } from "@/components/works/WorkCard";
 import { works, type WorkGroup } from "@/data/works";
 import { itemListSchema } from "@/lib/schema";
@@ -94,6 +95,7 @@ export default function WorksPage() {
           </section>
         ))
       )}
+      {works.length > 0 && <OtherWorks />}
       {works.length > 0 && (
         <section aria-labelledby="works-note" className="bg-white">
           <div className="container-narrow section-tight">

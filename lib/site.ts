@@ -62,6 +62,8 @@ export const siteConfig = {
    * 横浜市のポイント還元は、エコキュートでは太陽光発電があることが条件のひとつのため。太陽光・蓄電池のしくみ・制度・費用は、このサイトに書き足さない。
    */
   solarSite: { name: "横浜太陽光相談センター", url: "https://www.yokoju-solar.com" },
+  /** 同じ会社の、エアコン・空調工事の専門サイト（2026-12-25 から、施工事例の一覧の「ほかの工事」で案内） */
+  airconSite: { name: "エアコン・空調工事の専門サイト", url: "https://www.yokoju-aircon.com" },
 
   /** 最重要エリア（Local SEO の軸。data/areas.ts と一致させる） */
   primaryArea: {
