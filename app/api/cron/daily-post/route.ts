@@ -1,14 +1,18 @@
 import { timingSafeEqual } from "node:crypto";
 import { revalidatePath, revalidateTag } from "next/cache";
+import { after } from "next/server";
 import { BLOB_TAG, SUBSIDY_TAG, isBlobConfigured } from "@/lib/blog-blob";
 import { replenishTopics } from "@/lib/blog-generator/auto-topics";
 import { BlobPostStore, runDailyPost, type DailyResult } from "@/lib/blog-generator/daily";
 import { loadFactSheet } from "@/lib/blog-generator/facts";
 import { todayJst } from "@/lib/blog-generator/generate";
 import { verifyPublishedPage, type PageCheck } from "@/lib/blog-generator/verify";
+import { getAllPosts } from "@/lib/blog";
 import { pingIndexNow } from "@/lib/indexnow";
+import { sitemapRoutes } from "@/lib/routes";
 import { SITE_URL } from "@/lib/seo";
 import { refreshSubsidyBudget } from "@/lib/subsidy-budget";
+import { warmPages } from "@/lib/warm-pages";
 
 /**
  * 毎日1本の給湯器コラム（Vercel Cron：vercel.json の crons）。**2026-12-07 から本番**
@@ -69,6 +73,20 @@ function refreshSite() {
   }
 }
 
+/**
+ * 描き直しを指示したあと、応答を返してから、公開しているページを一度ずつ開いておく（最初に来た方が描き直しを待たないように。lib/warm-pages.ts）。
+ * 大事なページ（sitemap の priority の高い順）から開く。本番だけ
+ */
+function warmSiteAfterResponse(origin: string) {
+  if (process.env.VERCEL_ENV !== "production") return;
+  after(async () => {
+    const posts = await getAllPosts().catch(() => undefined);
+    const paths = [...sitemapRoutes(posts)].sort((a, b) => (b.priority ?? 0) - (a.priority ?? 0)).map((r) => r.path);
+    const r = await warmPages(origin, paths);
+    console.log(JSON.stringify({ evt: "site.warm", ...r }));
+  });
+}
+
 const jstTime = (d: Date) => new Date(d.getTime() + 9 * 3600 * 1000).toISOString().slice(11, 19).replaceAll(":", "");
 
 /** 題材の補充の回（?slot=topics）。使える題材が30件以上なら API を呼ばない */
@@ -85,12 +103,13 @@ async function topicsSlot(force: boolean, started: Date): Promise<Response> {
 }
 
 /** 補助金の予算の割合の回（?slot=subsidy）。時点が新しければ Blob に置いて、ページを描き直す */
-async function subsidySlot(started: Date): Promise<Response> {
+async function subsidySlot(started: Date, origin: string): Promise<Response> {
   const store = new BlobPostStore();
   const r = await refreshSubsidyBudget(store.blobOps());
   if (r.status === "saved") {
     revalidateTag(SUBSIDY_TAG, { expire: 0 });
     revalidatePath("/", "layout");
+    warmSiteAfterResponse(origin);
   }
   console[r.status === "failed" || r.warning ? "error" : "log"](JSON.stringify({ evt: "subsidy.budget", ...r }));
   await store.record(todayJst(started), jstTime(started), "subsidy", r.status, undefined, { at: started.toISOString(), slot: "subsidy", ...r });
@@ -113,7 +132,7 @@ export async function GET(req: Request) {
   }
 
   if (slotParam === "topics") return topicsSlot(q.get("force") === "1", started);
-  if (slotParam === "subsidy") return subsidySlot(started);
+  if (slotParam === "subsidy") return subsidySlot(started, publicOrigin(url));
 
   const store = new BlobPostStore();
   const result: DailyResult = await runDailyPost({
@@ -130,6 +149,7 @@ export async function GET(req: Request) {
   let indexNow: string | undefined;
   if (result.status === "published") {
     refreshSite();
+    warmSiteAfterResponse(publicOrigin(url));
     // IndexNow（本番の公開 URL があるときだけ）。GitHub Actions の旧方式は、本番の更新（ビルド）を待ってから送っていた。
     // いまはビルドが無く、記事は Blob に置いた時点で開ける（一覧などの描き直しは、この応答の直後に効く）
     if (SITE_URL && process.env.VERCEL_ENV === "production" && result.slug) {
@@ -144,6 +164,7 @@ export async function GET(req: Request) {
       check = await verifyPublishedPage(publicOrigin(url), today.slug, today.title, today.updatedAt);
       if (!check.ok) {
         refreshSite();
+        warmSiteAfterResponse(publicOrigin(url));
         console.error(JSON.stringify({ evt: "blog.verify", ...check }));
       }
     }

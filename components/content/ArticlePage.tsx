@@ -3,6 +3,7 @@ import { PageColumns } from "@/components/blog/PageColumns";
 import { Blocks } from "@/components/content/Blocks";
 import { CtaBand } from "@/components/sections/CtaBand";
 import { NextYearNotice } from "@/components/sections/NextYearNotice";
+import { PriceTilesSection } from "@/components/sections/PriceTiles";
 import { JsonLd } from "@/components/seo/JsonLd";
 import type { Crumb } from "@/components/ui/Breadcrumbs";
 import { FaqList } from "@/components/ui/FaqList";
@@ -34,6 +35,9 @@ export const CLUSTER_INFO: Record<Cluster, { name: string; path: string; section
 export function contentPath(page: Pick<ContentPage, "cluster" | "slug">): string {
   return `${CLUSTER_INFO[page.cluster].path}/${page.slug}`;
 }
+
+/** 価格の枠を出さない解説：費用のページ（一覧そのものがある）と、公的な賃貸住宅のページ（業者を手配する前に窓口へ連絡する話なので） */
+const NO_PRICE_TILES = new Set(["cost", "public-housing"]);
 
 export function ArticlePage({ page }: { page: ContentPage }) {
   const cluster = CLUSTER_INFO[page.cluster];
@@ -94,6 +98,14 @@ export function ArticlePage({ page }: { page: ContentPage }) {
           ))}
         </div>
       </article>
+
+      {(page.cluster === "trouble" || (page.cluster === "guide" && !NO_PRICE_TILES.has(page.slug))) && (
+        <PriceTilesSection
+          id="article-price"
+          title={page.cluster === "trouble" ? "交換することになったときの費用" : "交換するときの費用"}
+          lead="いまと同じ設置の形で取り替えるときの、当社の総額です。機種ごとの価格は、商品のページに載せています。"
+        />
+      )}
 
       {faqs.length > 0 && (
         <section aria-labelledby="page-faq" className="band band-mist section-tight">

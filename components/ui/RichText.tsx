@@ -12,6 +12,21 @@ import { fillTokens } from "@/lib/tokens";
  */
 const PATTERN = /(\[[^\]]+\]\([^)\s]+\)|\*\*[^*]+\*\*)/g;
 
+/** 電話番号は途中で折り返さない（狭い表の中で「045-730-5／070」と割れるのを防ぐ） */
+const TEL = /(0\d{1,4}-\d{1,4}-\d{3,4})/;
+function plain(text: string): ReactNode {
+  if (!TEL.test(text)) return text;
+  return text.split(TEL).map((t, i) =>
+    i % 2 ? (
+      <span key={i} className="whitespace-nowrap">
+        {t}
+      </span>
+    ) : (
+      t
+    ),
+  );
+}
+
 export function richNodes(text: string): ReactNode[] {
   const filled = fillTokens(text);
   return filled.split(PATTERN).map((part, i) => {
@@ -39,7 +54,7 @@ export function richNodes(text: string): ReactNode[] {
         </strong>
       );
     }
-    return <Fragment key={i}>{part}</Fragment>;
+    return <Fragment key={i}>{plain(part)}</Fragment>;
   });
 }
 

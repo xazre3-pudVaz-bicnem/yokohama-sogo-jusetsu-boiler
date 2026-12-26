@@ -44,7 +44,8 @@ export type WidgetName =
   | "ygrep-summary" // 横浜市の制度のまとめ
   | "ward-compare" // 地域のページがある区の、住まいの統計の比較
   | "contact-photo-guide" // 型番と設置場所の写真の送り方
-  | "error-code-makers"; // メーカーごとのエラーコードの一覧への入口（data/error-codes.ts にあるメーカーだけ）
+  | "error-code-makers" // メーカーごとのエラーコードの一覧への入口（data/error-codes.ts にあるメーカーだけ）
+  | "price-list"; // 種類別の標準工事費込み価格の一覧（lib/price-list.ts。商品データから計算）
 
 export type Block =
   | { type: "p"; text: string }

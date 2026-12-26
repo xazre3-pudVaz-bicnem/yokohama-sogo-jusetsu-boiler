@@ -12,6 +12,7 @@ import { NewsCarousel } from "@/components/home/NewsCarousel";
 import { ProductCard } from "@/components/product/ProductCard";
 import { ProductImage } from "@/components/product/ProductImage";
 import { BudgetMeter } from "@/components/sections/BudgetMeter";
+import { PriceList } from "@/components/sections/PriceList";
 import { CtaBand } from "@/components/sections/CtaBand";
 import { CategoryIcon, type CategoryIconKind } from "@/components/ui/CategoryIcon";
 import { FaqList } from "@/components/ui/FaqList";
@@ -31,15 +32,15 @@ import { contentPages } from "@/lib/content";
 import { img } from "@/lib/images";
 import { activeBrands, getBrand, productPath, products, productsByCategory, subsidyView, toCard } from "@/lib/products";
 import { reveal } from "@/lib/reveal";
-import { buildMetadata, formatDateDot, formatYen } from "@/lib/seo";
+import { buildMetadata, formatDateDot } from "@/lib/seo";
 import { lineUrl, primaryPhone, receptionHours, siteConfig, telHref } from "@/lib/site";
 import { kyutouPhase, manYen, operatorStatement } from "@/lib/subsidy";
 import { OfficeAddress } from "@/components/ui/OfficeAddress";
 
 export const metadata: Metadata = buildMetadata({
-  title: "横浜市・戸塚区の給湯器交換ならヨコジュウ｜ガス給湯器・エコキュート・ハイブリッド",
+  title: "横浜市・戸塚区の給湯器交換ならヨコジュウ｜標準工事費込み価格・無料見積もり",
   description:
-    "横浜市・戸塚区の給湯器交換は、戸塚区深谷町にオフィスのある横浜総合住設（ヨコジュウ）へ。ガス給湯器・エコジョーズ・エコキュート・ハイブリッド給湯器を写真と型番で比べられ、給湯省エネ2026の補助金も確認日つきで案内します。",
+    "横浜市・戸塚区の給湯器交換は、戸塚区深谷町にオフィスのある横浜総合住設（ヨコジュウ）へ。ガス給湯器・エコジョーズ・エコキュートの標準工事費込み価格（税込）を、機種ごとに載せています。お見積もりと現地調査は無料です。",
   path: "/",
   // 地域（戸塚区）・エコキュート・ハイブリッド給湯器の検索語は、それぞれのページの担当（トップで取り合わない）
   keywords: ["横浜市 給湯器交換", "横浜市 給湯器", "給湯器交換 横浜", "給湯器 専門店 横浜"],
@@ -100,13 +101,6 @@ function starterPicks(): { id: string; tone: "gas" | "ecocute" | "hybrid" | "sub
   ].filter((g) => g.items.length > 0);
 }
 
-function msrpRange(category: CategoryId): { min: number; max: number; brands: string[] } | null {
-  const list = productsByCategory(category).filter((p) => p.manufacturerPrice);
-  if (!list.length) return null;
-  const amounts = list.map((p) => p.manufacturerPrice!.amount);
-  return { min: Math.min(...amounts), max: Math.max(...amounts), brands: [...new Set(list.map((p) => getBrand(p.brand).name))] };
-}
-
 const STRENGTHS = [
   { title: "見積もり・現地調査は無料", body: "現地に伺って設置場所と配管を確かめ、本体・リモコン・標準工事・いまの機器の撤去と処分を分けた見積書をお出しします。" },
   { title: "写真で、先に分かることをお伝えします", body: "型番のシールと、設置場所の全体が分かる写真をいただければ、必要になりそうな工事の内容をお伝えできます。" },
@@ -134,6 +128,17 @@ const PICK_TONE: Record<string, { circle: string; icon: CategoryIconKind; button
   hybrid: { circle: "bg-hybrid-700 ring-hybrid-500", icon: "hybrid", button: "btn-hybrid" },
   subsidy: { circle: "bg-eco-700 ring-eco-200", icon: "subsidy", button: "btn-navy" },
 };
+
+/** 故障のときの入口（最初の画面のすぐ下。行き先は、症状ごとの確かめ方のページ） */
+const SYMPTOMS: { label: string; href: string }[] = [
+  { label: "お湯が出ない", href: "/trouble/no-hot-water" },
+  { label: "エラーの番号が出た", href: "/trouble/error-codes" },
+  { label: "凍結したかも", href: "/trouble/freeze" },
+  { label: "温度が安定しない", href: "/trouble/unstable-temperature" },
+  { label: "水が漏れている", href: "/trouble/water-leak" },
+  { label: "異音がする", href: "/trouble/noise" },
+  { label: "修理か交換か迷う", href: "/trouble/repair-or-replace" },
+];
 
 /** 区画の見出し（中央・太字・＼ ／ のラベル）。トップだけで使う形 */
 function Heading({ id, eyebrow, children, lead, onDark = false }: { id: string; eyebrow?: string; children: React.ReactNode; lead?: React.ReactNode; onDark?: boolean }) {
@@ -182,6 +187,81 @@ export default async function HomePage() {
     <>
       {/* 1. ファーストビュー */}
       <Hero showcase={heroShowcase()} />
+
+      {/* 1-2. 故障のときの入口（2026-12-26。冬の故障の相談が多い時期に、最初の画面のすぐ下で受ける） */}
+      <section aria-labelledby="trouble-entry" data-ga-location="home_trouble" className="bg-white pt-6 sm:pt-8">
+        <div className="container-x">
+          <div className="mx-auto max-w-5xl rounded-[1.5rem] border-2 border-cta-100 px-4 py-5 sm:px-7">
+            <h2 id="trouble-entry" className="font-heading text-[1.0625rem] font-black tracking-[0.04em] text-ink sm:text-[1.25rem]">
+              <Phrase>お湯が出ない・エラーが出たときは</Phrase>
+            </h2>
+            <ul className="mt-3 flex flex-wrap gap-2" aria-label="症状から選ぶ">
+              {SYMPTOMS.map((t) => (
+                <li key={t.href}>
+                  <Link href={t.href} className="chip">
+                    {t.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+            <p className="mt-3 text-[0.8125rem] leading-[1.9] text-ink-body">
+              {phone && (
+                <>
+                  お急ぎのときは、お電話（
+                  <a href={telHref(phone)} className="text-link whitespace-nowrap" data-cv="tel">
+                    {phone}
+                  </a>
+                  {hours ? `・受付 ${hours}` : ""}）が確実です。
+                </>
+              )}
+              受付の時間外も、
+              <Link href="/contact/photo" className="text-link">
+                写真でかんたん見積もり
+              </Link>
+              {line ? "と LINE は、いつでも送れます。" : "は、いつでも送れます。"}
+              ガスのにおいがするときは、使うのをやめて窓を開け、ご契約のガス会社の緊急の窓口へ連絡してください。
+            </p>
+          </div>
+        </div>
+      </section>
+
+      {/* 1-3. 標準工事費込み価格の一覧（2026-12-26。それまで、当社の価格は機種のページだけにあり、トップにはメーカー希望小売価格の幅だけが出ていた。金額は商品データから計算） */}
+      <section aria-labelledby="cost" data-ga-location="home_price" className="bg-white">
+        <div className="container-x section">
+          <Heading id="cost" eyebrow="交換費用" lead="種類ごとの、標準工事費込みの総額（税込）です。金額は、機種のページと同じです。設置の条件で追加の工事が要るときは、現地を確かめてから、内訳を分けた見積書でお伝えします。">
+            <Phrase>給湯器の</Phrase>
+            <span className="em-red">
+              <Phrase>標準工事費込み価格</Phrase>
+            </span>
+          </Heading>
+          <div id="price-list" className="mx-auto mt-9 max-w-4xl scroll-mt-24">
+            <PriceList idPrefix="home-price" />
+            <div className="mt-7 flex flex-wrap justify-center gap-3">
+              <Link href="/contact/photo" className="btn btn-yellow btn-lg">
+                <CategoryIcon kind="camera" className="size-6" />
+                <span>
+                  <Phrase>わが家の総額を写真で聞く</Phrase>
+                </span>
+                <Icon name="arrowRight" className="btn-arrow size-4" />
+              </Link>
+            </div>
+            <p className="mt-5 flex flex-wrap justify-center gap-x-8 gap-y-2">
+              <Link href="/guide/cost" className="link-arrow">
+                <Icon name="arrowRight" className="size-4" />
+                <span>
+                  <Phrase>交換費用の内訳と、金額が変わる条件</Phrase>
+                </span>
+              </Link>
+              <Link href="/products?sort=total-asc" className="link-arrow">
+                <Icon name="arrowRight" className="size-4" />
+                <span>
+                  <Phrase>すべての機種を安い順に見る</Phrase>
+                </span>
+              </Link>
+            </p>
+          </div>
+        </div>
+      </section>
 
       {/* 2. お知らせ（赤いリボン＋バナーの横送り） */}
       <section aria-labelledby="news" className="bg-white pb-10 pt-4 sm:pb-14">
@@ -653,52 +733,6 @@ export default async function HomePage() {
               <Link href="/subsidy/yokohama" className="link-arrow">
                 <Icon name="arrowRight" className="size-4" />
                 <span><Phrase>横浜市で使える制度</Phrase></span>
-              </Link>
-            </p>
-          </div>
-        </div>
-      </section>
-
-      {/* 12. 給湯器の交換費用 */}
-      <section aria-labelledby="cost" className="cv bg-white">
-        <div className="container-x section">
-          <Heading id="cost" eyebrow="交換費用" lead="当社の標準工事費込みの価格は、機種のページに載せています（載せていない機種は、設置の条件を確かめてからのお見積もりです）。参考に、メーカーの希望小売価格の幅を並べます。">
-            {/* 「で決まる」が行の頭に来ないよう、「5つの内訳」とまとめる */}
-            <span className="ib">交換の費用は、</span>
-            <span className="ib">
-              <span className="em-red">5つの内訳</span>で決まる
-            </span>
-          </Heading>
-          <div className="mx-auto mt-9 max-w-4xl">
-            <Figure name="price-breakdown" />
-            <div className="mt-6 table-wrap border-2 border-[#ececec]" tabIndex={0} role="region" aria-label="種類ごとのメーカー希望小売価格の幅">
-              <table className="table-spec">
-                <thead>
-                  <tr>
-                    <th scope="col">種類</th>
-                    <th scope="col">希望小売価格（税込・掲載機種）</th>
-                    <th scope="col">公表しているメーカー</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {categories.map((c) => {
-                    const r = msrpRange(c.id);
-                    return (
-                      <tr key={c.id}>
-                        <th scope="row">{c.shortName}</th>
-                        <td className="num">{r ? `${formatYen(r.min)}〜${formatYen(r.max)}` : "—"}</td>
-                        <td className="!whitespace-normal">{r ? r.brands.join("・") : "—"}</td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
-            <p className="mt-3 text-[0.8125rem] leading-[1.9] text-ink-mute">メーカー希望小売価格は、当社の販売価格ではありません。含まれるもの（本体だけか、リモコンやユニットを含むか）はメーカーで違い、工事費・撤去処分費は含みません。</p>
-            <p className="mt-5 text-center">
-              <Link href="/guide/cost" className="link-arrow">
-                <Icon name="arrowRight" className="size-4" />
-                <span><Phrase>交換費用の内訳と、金額が変わる条件</Phrase></span>
               </Link>
             </p>
           </div>

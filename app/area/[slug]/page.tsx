@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { Blocks } from "@/components/content/Blocks";
 import { ProductCard } from "@/components/product/ProductCard";
 import { CtaBand } from "@/components/sections/CtaBand";
+import { PriceTilesSection } from "@/components/sections/PriceTiles";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { FaqList } from "@/components/ui/FaqList";
 import { Icon } from "@/components/ui/Icon";
@@ -103,6 +104,10 @@ export default async function AreaPage({ params }: { params: Promise<{ slug: str
           {updated}
         </PageHero>
       )}
+
+      <div className="bg-white pt-8 sm:pt-10">
+        <PriceTilesSection id="area-price" title={`${a.shortName}の給湯器交換の費用`} lead="いまと同じ設置の形で取り替えるときの、当社の総額です。" />
+      </div>
 
       <section aria-labelledby="stats" className="bg-white">
         <div className="container-x section-tight">

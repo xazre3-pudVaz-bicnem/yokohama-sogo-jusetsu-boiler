@@ -3,6 +3,7 @@ import Link from "next/link";
 import { P, PageFooterBlocks } from "@/components/content/SimplePage";
 import { Figure } from "@/components/diagram/Figures";
 import { CategoryProducts } from "@/components/product/CategoryProducts";
+import { PriceList } from "@/components/sections/PriceList";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { Icon } from "@/components/ui/Icon";
 import { PageHero } from "@/components/ui/PageHero";
@@ -19,9 +20,9 @@ const PATH = "/gas-water-heater";
 const CHECKED = "2026-10-14";
 
 export const metadata: Metadata = buildMetadata({
-  title: "横浜市のガス給湯器の交換｜種類・号数・機能の選び方と機種",
+  title: "横浜市のガス給湯器交換｜標準工事費込み価格と、号数・機能の選び方",
   description:
-    "横浜市・戸塚区のガス給湯器の交換。従来型とエコジョーズの違い、給湯専用・オート・フルオート、号数、設置方式の選び方と、リンナイ・ノーリツ・パロマの機種を型番で比べられます。",
+    "横浜市・戸塚区のガス給湯器の交換。号数・機能・置き場所ごとの標準工事費込み価格（税込）と、従来型とエコジョーズの違い、設置方式の選び方。リンナイ・ノーリツ・パロマの機種を型番で比べられます。",
   path: PATH,
   keywords: ["横浜市 ガス給湯器", "ガス給湯器 交換", "戸塚区 ガス給湯器", "ガス給湯器 選び方", "ガスふろ給湯器 交換"],
 });
@@ -53,6 +54,15 @@ export default function GasWaterHeaterPage() {
         crumbs={[{ name: "ガス給湯器", href: PATH }]}
         illust="illust/people-staff-ok"
       />
+
+      <section aria-labelledby="price" className="bg-white">
+        <div className="container-x section !pb-4">
+          <SectionHeading id="price" eyebrow="交換費用" title="ガス給湯器の標準工事費込み価格" lead="号数・機能・置き場所ごとの、当社の総額（税込）です。金額は、機種のページと同じです。" className="mb-6" />
+          <div className="max-w-4xl">
+            <PriceList parts={["gas", "eco-jozu"]} idPrefix="price" headings={false} />
+          </div>
+        </div>
+      </section>
 
       <section aria-labelledby="types" className="bg-white">
         <div className="container-x section">

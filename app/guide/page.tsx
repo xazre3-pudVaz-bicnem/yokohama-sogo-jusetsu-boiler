@@ -21,7 +21,7 @@ const PATH = "/guide";
 export const metadata: Metadata = buildMetadata({
   title: "給湯器の選び方｜費用・交換時期・号数・機能・設置タイプ",
   description:
-    "給湯器の交換で迷いやすい点を、メーカーと公的機関の資料をもとに整理しました。費用の内訳、交換時期の目安、号数の選び方、オートとフルオートの違い、設置タイプの見分け方、マンションでの注意、型番の調べ方。",
+    "給湯器の交換で迷いやすい点を、メーカーと公的機関の資料をもとに整理しました。費用の内訳、交換時期の目安、号数の選び方、オートとフルオートの違い、設置タイプの見分け方、型番の調べ方、賃貸での連絡先、無料点検の訪問への対処。",
   path: PATH,
   keywords: ["給湯器 選び方", "給湯器 交換 ポイント", "給湯器 種類 違い"],
 });
@@ -30,6 +30,7 @@ const GROUPS: { title: string; lead: string; slugs: string[] }[] = [
   { title: "交換を考えはじめたら", lead: "費用の内訳と、交換の時期の目安。", slugs: ["cost", "timing"] },
   { title: "機種を選ぶ", lead: "号数・機能・設置タイプで、候補をしぼります。", slugs: ["capacity", "auto-fullauto", "installation-types"] },
   { title: "お見積もりの前に", lead: "マンションで確かめることと、型番の調べ方。", slugs: ["apartment", "model-label"] },
+  { title: "賃貸の住まい・突然の訪問", lead: "先に連絡する相手と、費用をだれが払うか。", slugs: ["rental", "public-housing", "free-inspection"] },
 ];
 
 export default function GuideIndexPage() {

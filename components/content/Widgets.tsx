@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ProductCard } from "@/components/product/ProductCard";
 import { BudgetMeter } from "@/components/sections/BudgetMeter";
+import { PriceList } from "@/components/sections/PriceList";
 import { Icon } from "@/components/ui/Icon";
 import { LineIcon } from "@/components/ui/LineIcon";
 import { AREA_STAT_AS_OF, getArea, wardAreas } from "@/data/areas";
@@ -54,6 +55,9 @@ export function Widget({ name }: { name: WidgetName }) {
       return <ContactPhotoGuide />;
     case "error-code-makers":
       return <ErrorCodeMakers />;
+    case "price-list":
+      // 区画の見出し（h2）の下に置くので、小見出しは h3
+      return <PriceList idPrefix="widget-price" />;
   }
 }
 

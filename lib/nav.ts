@@ -121,6 +121,9 @@ export const footerGuideNav: NavLink[] = [
   { href: "/guide/capacity", label: "号数の選び方" },
   { href: "/guide/installation-types", label: "設置方式の見分け方" },
   { href: "/products/successor", label: "古い型番から探す" },
+  { href: "/guide/rental", label: "賃貸の給湯器の故障" },
+  { href: "/guide/public-housing", label: "市営・県営・URの給湯器の故障" },
+  { href: "/guide/free-inspection", label: "無料点検の訪問への対処" },
   { href: "/trouble", label: "故障・トラブル" },
   { href: "/compare", label: "機種を比較する" },
 ];

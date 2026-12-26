@@ -4,6 +4,7 @@ import { P, PageFooterBlocks } from "@/components/content/SimplePage";
 import { KyutouAmounts, YgrepSummary } from "@/components/content/Widgets";
 import { Figure } from "@/components/diagram/Figures";
 import { CategoryProducts } from "@/components/product/CategoryProducts";
+import { PriceList } from "@/components/sections/PriceList";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { NextYearNotice } from "@/components/sections/NextYearNotice";
 import { FieldNote } from "@/components/ui/FieldNote";
@@ -23,7 +24,7 @@ const PATH = "/ecocute";
 const CHECKED = "2026-10-14";
 
 export const metadata: Metadata = buildMetadata({
-  title: "横浜市のエコキュート交換｜設置条件・容量・補助金と機種",
+  title: "横浜市のエコキュート交換｜標準工事費込み価格・補助金・設置条件",
   description:
     "横浜市・戸塚区のエコキュートの交換と、ガス給湯器からの切り替え。タンクとヒートポンプの置き場所、基礎・200V電源・搬入の条件、容量の選び方、国と横浜市の補助、三菱電機・パナソニック・ダイキン・コロナの機種。",
   path: PATH,
@@ -62,6 +63,15 @@ export default function EcocutePage() {
         lead="エコキュートは、空気の熱を使って電気でお湯を沸かし、タンクにためておく給湯機です。交換も新しく入れる場合も、タンクとヒートポンプの置き場所、基礎と電源、運び込む道筋が決め手になります。"
         crumbs={[{ name: "エコキュート", href: PATH }]}
       />
+
+      <section aria-labelledby="price" className="bg-white">
+        <div className="container-x section !pb-4">
+          <SectionHeading id="price" eyebrow="交換費用" title="エコキュートの標準工事費込み価格" lead="タンクの容量ごとの、当社の総額（税込）です。タンクを載せる基礎や、200Vの電源の工事が新しく要るときは、別にお見積もりします。" className="mb-6" />
+          <div className="max-w-4xl">
+            <PriceList parts={["ecocute"]} idPrefix="price" headings={false} />
+          </div>
+        </div>
+      </section>
 
       <section aria-labelledby="mechanism" className="bg-white">
         <div className="container-x section">

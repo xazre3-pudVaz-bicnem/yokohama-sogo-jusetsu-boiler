@@ -22,6 +22,28 @@ export function Blocks({ blocks }: { blocks: Block[] }) {
   );
 }
 
+/**
+ * 表の左端の見出し。「戸塚区・港南区」のような並びは、「・」のあとでだけ折り返す（狭い幅で「港南／区」と割れるのを防ぐ）。
+ * 長い語とリンク・強調の入った見出しは、そのまま RichText で出す
+ */
+function RowHead({ children }: { children: string }) {
+  const parts = children.split(/(?<=[・、])/);
+  if (parts.length < 2 || /[[*{]/.test(children)) return <RichText>{children}</RichText>;
+  return (
+    <>
+      {parts.map((p, i) =>
+        p.length <= 7 ? (
+          <span key={i} className="ib">
+            {p}
+          </span>
+        ) : (
+          p
+        ),
+      )}
+    </>
+  );
+}
+
 function BlockView({ block: b }: { block: Block }) {
   switch (b.type) {
     case "p":
@@ -80,7 +102,7 @@ function BlockView({ block: b }: { block: Block }) {
                     {row.map((cell, c) =>
                       c === 0 ? (
                         <th key={c} scope="row">
-                          <RichText>{cell}</RichText>
+                          <RowHead>{cell}</RowHead>
                         </th>
                       ) : (
                         <td key={c}>

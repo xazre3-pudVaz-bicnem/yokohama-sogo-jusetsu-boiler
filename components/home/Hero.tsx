@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import type { CardImage } from "@/components/product/ProductImage";
+import { PriceTiles } from "@/components/sections/PriceTiles";
 import { CategoryIcon } from "@/components/ui/CategoryIcon";
 import { Icon } from "@/components/ui/Icon";
 import type { BrandLogo, CategoryId, InstallationKey } from "@/data/products/types";
@@ -35,6 +36,7 @@ const TONE: Record<string, { box: string; arrow: string; icon: "gas" | "ecocute"
  * トップページの最初の画面（2026-10-15 の依頼で、キンライサーのような明るい作りに変えた）。
  * - 地：淡いピンクに泡（Codex で作った画像。製品は写っていない）と、色の丸の飾り。
  * - 中央：ひとこと・見出し（h1：横浜市・戸塚区の給湯器交換なら ヨコジュウ）・赤い副題。
+ * - 副題の下：標準工事費込み価格の欄（PriceTiles。種類ごとの、いちばん安い機種の総額と、その機種）。押すと、価格の一覧（#price-list）へ。
  * - 種類の入口（ガス給湯器・エコキュート・ハイブリッド）：色の大きなボタンに、メーカーの公式の製品写真を白い窓で載せる。
  *   写真はそれぞれ別の実在の機種で、1つの製品のように合成しない（下にメーカーと型番を書く）。
  * - 左右：スタッフのイラスト（実在の社員ではない）と、キャラクター「ゆげまる」（どちらも Codex で作った絵）。PC だけ。
@@ -93,13 +95,16 @@ export function Hero({ showcase }: { showcase: HeroShowcase[] }) {
             <span className="whitespace-nowrap">ヨコジュウ</span>
           </span>
         </h1>
-        <p className="mt-6 inline-flex flex-col items-center gap-2 font-heading text-[clamp(1.0625rem,0.86rem+1vw,1.625rem)] font-black tracking-[0.14em] text-cta-700">
+        <p className="mt-4 inline-flex flex-col items-center gap-2 font-heading text-[clamp(1.0625rem,0.86rem+1vw,1.625rem)] font-black tracking-[0.14em] text-cta-700 sm:mt-6">
           <span className="dotted-under"><Phrase>ガス給湯器・エコキュートの交換と</Phrase></span>
           <span className="dotted-under"><Phrase>写真でかんたん無料見積もり</Phrase></span>
         </p>
 
+        {/* 標準工事費込み価格（種類ごとの、いちばん安い機種の総額。押すと、下の一覧へ） */}
+        <PriceTiles href="#price-list" className="mt-5 sm:mt-8" />
+
         <div>
-          <ul className="mx-auto mt-14 grid max-w-[54rem] gap-x-5 gap-y-14 text-left sm:mt-20 sm:grid-cols-3 sm:text-center">
+          <ul className="mx-auto mt-11 grid max-w-[54rem] gap-x-5 gap-y-14 text-left sm:mt-20 sm:grid-cols-3 sm:text-center">
             {showcase.map((s) => {
               const tone = TONE[s.category] ?? TONE.gas;
               return (

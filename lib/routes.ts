@@ -22,6 +22,20 @@ export type RouteEntry = { path: string; lastModified: string; priority?: number
 
 const SITE_UPDATED = "2026-10-14";
 
+/**
+ * 固定のページの、中身を実際に直した日（直したときだけ書き換える）。
+ * 2026-12-26：トップ・種類別のページ・地域のページに、当社の標準工事費込み価格の一覧を足した。/guide には3ページを足した。
+ */
+const PAGE_UPDATED: Record<string, string> = {
+  "/": "2026-12-26",
+  "/gas-water-heater": "2026-12-26",
+  "/eco-jozu": "2026-12-26",
+  "/ecocute": "2026-12-26",
+  "/guide": "2026-12-26",
+};
+/** 地域のページの共通の区画（価格の欄）を足した日 */
+const AREA_TEMPLATE_UPDATED = "2026-12-26";
+
 /** 固定のページ（種類・案内・会社） */
 const STATIC_PAGES: { path: string; priority: number }[] = [
   { path: "/", priority: 1 },
@@ -63,7 +77,7 @@ export function sitemapRoutes(posts: Pick<Post, "slug" | "category" | "updatedAt
     ...STATIC_PAGES.map((p) => ({
       path: p.path,
       priority: p.priority,
-      lastModified: max(max(p.path === "/" ? max(SITE_UPDATED, latestPost) : SITE_UPDATED, latestProductOnPage(p.path)), latestWork(WORKS_ON_PAGE[p.path] ?? [])),
+      lastModified: max(max(max(p.path === "/" ? latestPost : SITE_UPDATED, PAGE_UPDATED[p.path] ?? SITE_UPDATED), latestProductOnPage(p.path)), latestWork(WORKS_ON_PAGE[p.path] ?? [])),
     })),
     ...brands
       .filter((b) => products.some((p) => p.brand === b.id))
@@ -79,7 +93,7 @@ export function sitemapRoutes(posts: Pick<Post, "slug" | "category" | "updatedAt
     ...allContentPages().map((p) => ({ path: contentPagePath(p), priority: p.cluster === "subsidy" ? 0.8 : 0.7, lastModified: p.updatedAt })),
     // メーカーごとのエラーコードの一覧（入口の /trouble/error-codes は allContentPages にある）
     ...errorCodeBrands().map((b) => ({ path: errorCodesBrandPath(b.id), priority: 0.6, lastModified: errorCodesUpdatedAt(SITE_UPDATED, b.id) })),
-    ...publishedAreas.map((a) => ({ path: `/area/${a.slug}`, priority: a.priority === "A" ? 0.8 : 0.6, lastModified: a.updatedAt })),
+    ...publishedAreas.map((a) => ({ path: `/area/${a.slug}`, priority: a.priority === "A" ? 0.8 : 0.6, lastModified: max(a.updatedAt, AREA_TEMPLATE_UPDATED) })),
   ];
   if (works.length) {
     entries.push({ path: "/works", priority: 0.6, lastModified: works.map(workUpdatedAt).sort().at(-1)!, images: works.map((w) => img(w.cover.image).src) });

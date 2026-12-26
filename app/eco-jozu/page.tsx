@@ -3,6 +3,7 @@ import Link from "next/link";
 import { P, PageFooterBlocks } from "@/components/content/SimplePage";
 import { Figure } from "@/components/diagram/Figures";
 import { CategoryProducts } from "@/components/product/CategoryProducts";
+import { PriceList } from "@/components/sections/PriceList";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { FieldNote } from "@/components/ui/FieldNote";
 import { Icon } from "@/components/ui/Icon";
@@ -20,9 +21,9 @@ const PATH = "/eco-jozu";
 const CHECKED = "2026-10-14";
 
 export const metadata: Metadata = buildMetadata({
-  title: "横浜市のエコジョーズ交換｜仕組み・ドレン排水・機種",
+  title: "横浜市のエコジョーズ交換｜標準工事費込み価格・仕組み・ドレン排水",
   description:
-    "横浜市・戸塚区のエコジョーズへの交換。排気の熱を回収する仕組み、ドレン水の排水と横浜市の決まり、従来型から替えるときの確認点、補助金の扱い、リンナイ・ノーリツ・パロマの機種をまとめました。",
+    "横浜市・戸塚区のエコジョーズへの交換。号数と機能ごとの標準工事費込み価格（税込）、排気の熱を回収する仕組み、ドレン水の排水と横浜市の決まり、従来型から替えるときの確認点、補助金の扱いをまとめました。",
   path: PATH,
   keywords: ["横浜市 エコジョーズ", "エコジョーズ 交換", "エコジョーズ ドレン排水", "戸塚区 エコジョーズ", "エコジョーズ 従来型 違い"],
 });
@@ -55,6 +56,15 @@ export default function EcoJozuPage() {
         lead="エコジョーズは、これまで外へ捨てていた排気の熱を回収して、お湯づくりに使うガス給湯器です。運転中にドレン水が出るため、交換では、その水を流す先を確かめることから始めます。"
         crumbs={[{ name: "エコジョーズ", href: PATH }]}
       />
+
+      <section aria-labelledby="price" className="bg-white">
+        <div className="container-x section !pb-4">
+          <SectionHeading id="price" eyebrow="交換費用" title="エコジョーズの標準工事費込み価格" lead="号数・機能・置き場所ごとの、当社の総額（税込）です。ドレン水の排水の配管が新しく要るときは、別にお見積もりします。" className="mb-6" />
+          <div className="max-w-4xl">
+            <PriceList parts={["eco-jozu"]} idPrefix="price" headings={false} />
+          </div>
+        </div>
+      </section>
 
       <section aria-labelledby="mechanism" className="bg-white">
         <div className="container-x section">

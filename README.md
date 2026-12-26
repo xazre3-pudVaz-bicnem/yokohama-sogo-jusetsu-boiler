@@ -64,6 +64,12 @@ content/blog/        コラムの記事（自動投稿で増える）
 会社名・住所・電話・LINE・受付時間は `lib/site.ts` の1か所です。コーポレートサイトと同じ内容にしてあります（2026-10-14 に照合）。変わったら、ここを直すと全ページと構造化データに反映されます。
 給湯省エネ2026事業の登録事業者かどうかは、会社に確かめるまで「登録済み」と書かない設定です（`subsidyOperator`）。
 
+## 4-2. 価格の一覧と枠
+
+- 金額の元は `data/pricing/approvals.ts` だけです。種類ごとの「いちばん安い機種の標準工事費込み価格」は `lib/price-list.ts` が商品データから計算し、`components/sections/PriceTiles.tsx`（トップの冒頭・故障の解説・選び方・地域のページの枠）と `components/sections/PriceList.tsx`（トップ・`/guide/cost`・ガス給湯器・エコジョーズ・エコキュートのページの一覧）に出します。価格を直せば、どちらも自動で変わります。
+- 「〜」つきの金額のすぐ下に、どの機種の価格か（号数・機能・メーカー・型番）と、含むものを必ず添えます。
+- 価格の枠を出さない解説ページは、`components/content/ArticlePage.tsx` の `NO_PRICE_TILES` で決めています。
+
 ## 5. 補助金の情報
 
 - 金額・期限・条件は `data/subsidy/programs.ts` にだけ書きます。ページの文章では `{{名前}}` で参照します（`lib/tokens.ts`）。
@@ -124,6 +130,7 @@ content/blog/        コラムの記事（自動投稿で増える）
 - **モデル**：既定は書く・読み直すとも `claude-haiku-5-5`（どちらも effort は high）。Vercel の環境変数 `ANTHROPIC_MODEL`・`ANTHROPIC_REVIEW_MODEL` で替えられます（検査に通らない日が続くときは、読み直しを `claude-sonnet-5-5` にすると通りやすくなります）。
 - **キー・設定**：Vercel のプロジェクトの環境変数 `ANTHROPIC_API_KEY`（このサイト専用）・`CRON_SECRET`・`BLOB_READ_WRITE_TOKEN`（Blob のストアをつなぐと入る）。キーが無いあいだは、記事は書きません（失敗にはしません）。
 - **記録**：毎回の結果は Blob の `blog/runs/<日付>/<時刻>-<回>-<結果>[-<題材>].json` です（結果は published・skipped・draft・failed。draft は「基準を満たさなかった題材の記録」で、原稿と指摘が入っています。同じ回で替えた題材ごとに1つずつ）。題材の補充は `<時刻>-topics-<結果>.json`、補助金の予算の割合は `<時刻>-subsidy-<結果>.json`。Vercel のダッシュボードの Storage → このストア → Browse で見られます。関数のログは Logs で `blog.daily` を検索します。
+- **公開したあとの先読み**（2026-12-26 から。`lib/warm-pages.ts`）：記事の公開と補助金の予算の更新は、全ページのキャッシュを捨てます。そのままだと、その日に各ページを最初に開いた方が描き直しを1〜1.5秒待つので、Cron の応答を返したあとに、公開しているページを優先度の高い順に一度ずつ開いておきます（同時に6ページ・2分半まで。本番だけ）。結果は Vercel の Logs の `site.warm`（開けた数・失敗・いちばん遅かった時間）で見られます。失敗しても、公開には影響しません。
 - **公開したあと**：その場で IndexNow（Bing など）に記事と一覧を知らせます。記事の共有画像（`/og/blog/<slug>.png`）は、最初に開かれたときに作ります。
 - **手動の実行**：`vercel crons run "/api/cron/daily-post"`（予備の回は `"/api/cron/daily-post?slot=backup"`、題材の補充は `?slot=topics`、補助金の予算の割合は `?slot=subsidy`。Git Bash では先頭に `MSYS_NO_PATHCONV=1`）。今日の記事があれば何もしません。題材の指定（`?topic=`）・見直す記事の指定（`?refresh=`）・`?mode=new|refresh`・試し書き（`?dry=1`）は、`CRON_SECRET` を付けて URL を直接呼ぶときに使えます（`app/api/cron/daily-post/route.ts` の説明）。
 - **止める**：`vercel.json` の `crons` を消して公開し直します（Vercel のダッシュボードの Settings → Cron Jobs でも止められます）。GitHub の方式に戻すときは、Cron を止めてから、`daily-blog.yml` を `legacy` に `yes` を入れて手で動かします（両方を動かすと、同じ日に2本になりえます）。
