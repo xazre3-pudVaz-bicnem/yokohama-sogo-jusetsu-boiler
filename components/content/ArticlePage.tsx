@@ -103,7 +103,7 @@ export function ArticlePage({ page }: { page: ContentPage }) {
         <PriceTilesSection
           id="article-price"
           title={page.cluster === "trouble" ? "交換することになったときの費用" : "交換するときの費用"}
-          lead="いまと同じ設置の形で取り替えるときの、当社の総額です。機種ごとの価格は、商品のページに載せています。"
+          lead="いまと同じ設置の形で取り替えるときの、当社の標準工事費込み価格です。機種ごとの価格は、商品のページに載せています。"
         />
       )}
 

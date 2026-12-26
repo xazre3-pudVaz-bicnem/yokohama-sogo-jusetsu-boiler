@@ -57,7 +57,7 @@ export default function GasWaterHeaterPage() {
 
       <section aria-labelledby="price" className="bg-white">
         <div className="container-x section !pb-4">
-          <SectionHeading id="price" eyebrow="交換費用" title="ガス給湯器の標準工事費込み価格" lead="号数・機能・置き場所ごとの、当社の総額（税込）です。金額は、機種のページと同じです。" className="mb-6" />
+          <SectionHeading id="price" eyebrow="交換費用" title="ガス給湯器の標準工事費込み価格" lead="号数・機能・置き場所ごとの、当社の税込の価格です。金額は、機種のページと同じです。" className="mb-6" />
           <div className="max-w-4xl">
             <PriceList parts={["gas", "eco-jozu"]} idPrefix="price" headings={false} />
           </div>
@@ -189,7 +189,7 @@ export default function GasWaterHeaterPage() {
         ]}
         related={[
           { href: "/guide/timing", label: "給湯器の交換時期の目安", note: "設計上の標準使用期間と前ぶれ" },
-          { href: "/guide/cost", label: "交換費用の考え方", note: "総額の内訳と、変わる理由" },
+          { href: "/guide/cost", label: "交換費用の考え方", note: "費用の内訳と、変わる理由" },
           { href: "/trouble", label: "故障・トラブル", note: "お湯が出ない・エラーが出るとき" },
           { href: "/compare", label: "機種を比較する", note: "仕様を並べて比べる" },
         ]}

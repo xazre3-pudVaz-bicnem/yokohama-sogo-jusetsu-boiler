@@ -15,6 +15,7 @@ import type { PriceApproval } from "./types";
  *
  * 2026-12-15：サイトの運営の担当の「販売価格も出して」の指示で、68 機種の価格を公開した。
  * 2026-12-25：サイトの運営の担当の指示で、68 機種の販売価格を改定した（いまの価格）。
+ * 2026-12-26：サイトの運営の担当の指示で、リモコンを価格から外した（金額は同じ。含むものは scope.ts。画面には「リモコンは別」と出る）。
  * 原価をまだ受け取っていないので、下限は確かめていない（floorWaiver。npm run pricing:check が注意を出し続ける）。
  * 原価を受け取ったら、下限を下回る機種が無いかを確かめ、floorWaiver を消して floorCheckedAt を書く。
  * 価格は自動では変わらない（ここを直すまで同じ）。
@@ -163,7 +164,6 @@ export const priceApprovals: PriceApproval[] = [
     basis: "manual",
     floorCheckedAt: null,
     floorWaiver: "原価を受け取る前に、2026-12-25 にサイトの運営の担当が販売価格の改定を指示",
-    includesNote: "リモコンは台所リモコンです（浴室リモコンは含みません）",
   },
   {
     ourModel: "RUX-E1616W(A)",
@@ -398,7 +398,6 @@ export const priceApprovals: PriceApproval[] = [
     basis: "manual",
     floorCheckedAt: null,
     floorWaiver: "原価を受け取る前に、2026-12-25 にサイトの運営の担当が販売価格の改定を指示",
-    includesNote: "リモコンは台所リモコンです（浴室リモコンは含みません）",
   },
   {
     ourModel: "FH-2423SAW-1",
@@ -444,7 +443,6 @@ export const priceApprovals: PriceApproval[] = [
     basis: "manual",
     floorCheckedAt: null,
     floorWaiver: "原価を受け取る前に、2026-12-25 にサイトの運営の担当が販売価格の改定を指示",
-    includesNote: "リモコンは台所リモコンです（浴室リモコンは含みません）",
   },
   {
     ourModel: "PH-2427AW",
@@ -454,7 +452,6 @@ export const priceApprovals: PriceApproval[] = [
     basis: "manual",
     floorCheckedAt: null,
     floorWaiver: "原価を受け取る前に、2026-12-25 にサイトの運営の担当が販売価格の改定を指示",
-    includesNote: "リモコンは台所リモコンです（浴室リモコンは含みません）",
   },
   {
     ourModel: "SRT-S377",

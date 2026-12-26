@@ -1,6 +1,7 @@
 import { phrases } from "@/components/ui/Phrase";
 import { brands } from "@/data/brands";
 import { categories, functionLabels, getCategory, housingLabels, installationLabels } from "@/data/categories";
+import { PRICE_SCOPE_DECIDED_AT, remoteSeparate, type SeparateNote } from "@/data/pricing/scope";
 import { products as allData } from "@/data/products";
 import type { Brand, BrandId, BrandLogo, CategoryId, Product } from "@/data/products/types";
 import { kyutouShoene2026 } from "@/data/subsidy/programs";
@@ -104,18 +105,22 @@ export type PriceView = {
   totalInTax: number | null;
   /** 税の扱いの注記 */
   taxNote: string;
-  /** 金額の出どころ：内訳の4つ（lines）／会社が承認した標準工事費込みの総額（package）／無し */
+  /** 金額の出どころ：内訳の4つ（lines）／会社が承認した標準工事費込み価格（package）／無し */
   source: "lines" | "package" | null;
+  /** 価格に含まないもの（「リモコンは別」。data/pricing/scope.ts）。画面では、価格のすぐそばに必ず書く。リモコンの金額まで入った内訳の合計（lines）では null */
+  separate: SeparateNote | null;
 };
 
 const QUOTE = "お見積もり";
 
-const IN_PACKAGE = "総額に含みます";
+const IN_PACKAGE = "この価格に含みます";
+const NOT_IN_PACKAGE = "含みません（別にお見積もり）";
 
 /**
  * 価格の表示。当社の金額が入っていない項目は「お見積もり」と出す（金額を作らない）。
  * 合計は、本体・リモコン・標準工事・撤去処分の4つがすべて入っているときだけ計算する。
- * 内訳が無く、会社が標準工事費込みの総額を承認している機種（data/pricing/approvals.ts）は、その総額を出す。
+ * 内訳が無く、会社が標準工事費込み価格を承認している機種（data/pricing/approvals.ts）は、その価格を出す。
+ * 承認した価格はリモコンを含まない（data/pricing/scope.ts。2026-12-26 から）。
  */
 export function priceView(p: Product): PriceView {
   const items: [string, number | null][] = [
@@ -131,10 +136,11 @@ export function priceView(p: Product): PriceView {
   if (approved) {
     return {
       hasPrice: true,
-      lines: items.map(([label]) => ({ label, value: IN_PACKAGE, known: true })),
+      lines: items.map(([label]) => (label === "リモコン" && remoteSeparate ? { label, value: NOT_IN_PACKAGE, known: false } : { label, value: IN_PACKAGE, known: true })),
       totalInTax: approved.priceTaxIn,
-      taxNote: `金額は税込です。本体・リモコン・標準工事（取り外し・取り付け・配管とリモコンの接続・試運転）・既存の機器の撤去と処分を含みます。${approved.includesNote ? `${approved.includesNote}。` : ""}設置の条件によって追加の工事が要るときは、現地を確かめてから、内訳の分かる見積書でお知らせします。`,
+      taxNote: `金額は税込です。本体・${remoteSeparate ? "" : "リモコン・"}標準工事（取り外し・取り付け・配管とリモコンの接続・試運転）・既存の機器の撤去と処分を含みます。${remoteSeparate?.text ?? ""}${approved.includesNote ? `${approved.includesNote}。` : ""}設置の条件によって追加の工事が要るときは、現地を確かめてから、内訳の分かる見積書でお知らせします。`,
       source: "package",
+      separate: remoteSeparate,
     };
   }
   return {
@@ -143,6 +149,7 @@ export function priceView(p: Product): PriceView {
     lines: items.map(([label, v]) => ({ label, value: v === null ? QUOTE : formatYen(v), known: v !== null })),
     totalInTax,
     taxNote: p.taxStatus === "included" ? "金額は税込です。" : "内訳は税抜、合計は消費税（10％）を含めた金額です。",
+    separate: null,
   };
 }
 
@@ -151,6 +158,15 @@ export function manufacturerPriceLabel(p: Product): string | null {
   const m = p.manufacturerPrice;
   if (!m) return null;
   return `${formatYen(m.amount)}（${m.tax === "included" ? "税込" : "税抜"}）`;
+}
+
+/**
+ * メーカー希望小売価格がリモコンを含む機種か（コロナのエコキュートは、リモコンのセット付きの希望小売価格だけが公表されている）。
+ * 「リモコンは別売」「リモコン別」と書いてある機種は、含まない。
+ */
+export function msrpIncludesRemote(p: Product): boolean {
+  const t = p.manufacturerPrice?.includes ?? "";
+  return /リモコン/.test(t) && !/リモコン[^。]*?(別|含まない)/.test(t);
 }
 
 /** 「本体〇％OFF」の割合。出さない機種は null */
@@ -163,24 +179,28 @@ export type DiscountView = {
   scope: string;
   /** 比べたメーカー希望小売価格（税込） */
   msrpTaxIn: number;
-  /** 比べた当社の標準工事費込みの総額（税込） */
+  /** 比べた当社の標準工事費込み価格（税込） */
   totalInTax: number;
 };
 
 /**
  * 「本体〇％OFF」（2026-12-16 に依頼者が「価格のところ本体〇％OFFって感じで価格も赤字で安さをアピールするようにして」）。
- * 割合 ＝（メーカー希望小売価格 − 当社の標準工事費込みの総額）÷ メーカー希望小売価格。どちらも税込。小数点以下は切り捨て（多めに見せない）。
+ * 割合 ＝（メーカー希望小売価格 − 当社の標準工事費込み価格）÷ メーカー希望小売価格。どちらも税込。小数点以下は切り捨て（多めに見せない）。
  * - 比べるのは、メーカーが公表している希望小売価格（`manufacturerPrice`。出典の URL つき）だけ。
- *   希望小売価格を公表していない機種・当社の総額を載せていない機種には出さない。
- * - 総額には、本体のほかにリモコン・標準工事・撤去処分も入っている。本体だけの値段で比べれば、割合はこれより小さくならない。
- * - 希望小売価格が本体だけのもの（`includes` が「本体のみ」で始まる）は「本体」。本体とリモコンなどのセットの価格（コロナのエコキュート・
- *   ハイブリッドのシステムの価格）は「機器」と書く（セットの価格と比べた割合を「本体」と書くと、本体だけで比べたときより大きく見えることがあるため）。
- * - 割合のすぐ近くに、比べた希望小売価格と、標準工事費込みの総額と比べたことを書く（消費者庁の価格表示の考え方。「定価」「最大」「最安」とは書かない）。
+ *   希望小売価格を公表していない機種・当社の価格を載せていない機種には出さない。
+ * - 当社の価格には、本体のほかに標準工事・撤去処分も入っている。本体だけの値段で比べれば、割合はこれより小さくならない。
+ * - 当社の価格がリモコンを含まず、希望小売価格がリモコンを含む機種（コロナのエコキュート。リモコンだけの希望小売価格が公表されていない）には出さない。
+ *   当社の価格に無いものの分まで「安い」と見せることになるため（2026-12-26）。
+ * - 希望小売価格が本体だけのもの（`includes` が「本体のみ」で始まる）は「本体」。複数の機器のセットの価格（ハイブリッドのシステムの価格など）は
+ *   「機器」と書く（セットの価格と比べた割合を「本体」と書くと、本体だけで比べたときより大きく見えることがあるため）。
+ * - 割合のすぐ近くに、比べた希望小売価格と、標準工事費込み価格と比べたことを書く（消費者庁の価格表示の考え方。「定価」「最大」「最安」とは書かない）。
  */
 export function discountView(p: Product): DiscountView | null {
   const m = p.manufacturerPrice;
-  const total = priceView(p).totalInTax;
+  const price = priceView(p);
+  const total = price.totalInTax;
   if (!m || total === null) return null;
+  if (price.separate && msrpIncludesRemote(p)) return null;
   const msrpTaxIn = m.tax === "included" ? m.amount : Math.round((m.amount * 11) / 10);
   if (!(msrpTaxIn > 0) || !(total > 0) || total >= msrpTaxIn) return null;
   // 整数のまま計算する（小数の誤差で、64 が 63 にならないように）
@@ -305,8 +325,10 @@ export type ProductCardData = {
   heating: boolean;
   msrp: string | null;
   msrpAmount: number | null;
-  /** 当社の標準工事費込みの総額（すべての金額が入っているときだけ） */
+  /** 当社の標準工事費込み価格（税込）。載せていない機種は null */
   total: number | null;
+  /** 価格のすぐそばに書く「リモコンは別」（data/pricing/scope.ts。リモコンを含む価格・価格の無い機種は null） */
+  separate: string | null;
   /** 「本体〇％OFF」（discountView。出さない機種は null） */
   discount: CardDiscount | null;
   subsidyBadge: string | null;
@@ -349,6 +371,7 @@ export function toCard(p: Product): ProductCardData {
     msrp: manufacturerPriceLabel(p),
     msrpAmount: p.manufacturerPrice?.amount ?? null,
     total: price.totalInTax,
+    separate: price.separate?.short ?? null,
     discount: d ? { rate: d.rate, basis: d.basis, scope: d.scope } : null,
     subsidyBadge: s.short,
     subsidyEligible: s.eligible,
@@ -401,11 +424,13 @@ export function latestProductUpdate(list: Product[] = products): string {
 }
 
 /**
- * 機種のページの更新日（sitemap の lastmod 用）：商品データの更新日と、販売価格を決めた日（data/pricing/approvals.ts の approvedAt）の新しいほう。
+ * 機種のページの更新日（sitemap の lastmod 用）：商品データの更新日と、販売価格を決めた日（data/pricing/approvals.ts の approvedAt）・
+ * 価格に含むものを決めた日（data/pricing/scope.ts）の、いちばん新しいもの。
  * 価格を改定したら、検索エンジンに早く取り直してもらう（検索結果に前の価格を残さない）。
  */
 export function productUpdatedAt(p: Product): string {
-  const priced = approvedPrice(p.modelNumber)?.approvedAt ?? "";
+  const at = approvedPrice(p.modelNumber)?.approvedAt;
+  const priced = at ? (at > PRICE_SCOPE_DECIDED_AT ? at : PRICE_SCOPE_DECIDED_AT) : "";
   return priced > p.lastUpdatedAt ? priced : p.lastUpdatedAt;
 }
 

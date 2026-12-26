@@ -77,7 +77,11 @@ function remoteIncluded(remoteModel: string | null | undefined): boolean {
   return !!m && !/unknown|不明|未確認|なし|無し|別売|別途|含まない|含まれない|付属しない/i.test(m);
 }
 
-/** 当社の総額に含むもの（本体・リモコン・標準工事・既存の機器の撤去と処分）のうち、競合の価格に含まれると確かめられないもの */
+/**
+ * 比べる条件（本体・リモコン・標準工事・既存の機器の撤去と処分）のうち、競合の価格に含まれると確かめられないもの。
+ * 2026-12-26 から、当社の価格はリモコンを含まない（data/pricing/scope.ts）。リモコンを含む競合の価格とは、そのままでは比べられない
+ * （比べるときは、当社の価格にリモコンの金額を足す）。
+ */
 export function coverageGaps(o: Pick<CompetitorObservation, "includes" | "excludes"> & { remoteModel?: string | null }): string[] {
   const listed = (part: Part) => o.includes.some((x) => PARTS[part].inc.test(x));
   const excluded = (part: Part) => o.excludes.some((x) => excludedBy(x, part));

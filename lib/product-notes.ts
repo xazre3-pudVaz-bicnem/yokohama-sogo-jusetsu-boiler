@@ -100,8 +100,11 @@ export function productNotes(p: Product): ProductNotes {
   return { merits, cautions: [...own, ...cautions.filter((c) => !sameTopic(c))], requirements };
 }
 
-/** 種類ごとに、追加の費用が出やすい工事（価格の欄の注記） */
-export function extraCostItems(p: Product): string[] {
+/**
+ * 種類ごとに、追加の費用が出やすい工事（価格の欄の注記）。
+ * disposalIncluded … 載せている標準工事費込み価格に、撤去と処分が入っている（data/pricing/scope.ts）。入っているものを「追加の費用」に並べない。
+ */
+export function extraCostItems(p: Product, { disposalIncluded }: { disposalIncluded: boolean }): string[] {
   const common = ["設置方式を変える場合の、配管と排気の工事", "配管の延長・傷んだ配管の交換", "配管の保温材・配管カバーの取り替え"];
   switch (p.category) {
     case "eco-jozu":
@@ -109,8 +112,8 @@ export function extraCostItems(p: Product): string[] {
     case "gas":
       return common;
     case "ecocute":
-      return ["タンクを載せる基礎", "200Vの電源と専用のブレーカーの工事", "いまの給湯器・タンクの撤去と処分", "運び込みの経路が狭い・高い所への設置", "脚部カバーなどの別売の部材"];
+      return ["タンクを載せる基礎", "200Vの電源と専用のブレーカーの工事", ...(disposalIncluded ? [] : ["いまの給湯器・タンクの撤去と処分"]), "運び込みの経路が狭い・高い所への設置", "脚部カバーなどの別売の部材"];
     case "hybrid":
-      return ["ヒートポンプとタンクを載せる基礎", "電源の工事", "いまの給湯器の撤去と処分", ...(p.heating ? ["温水の暖房の配管のつなぎ替え"] : []), "運び込みの経路が狭い・高い所への設置"];
+      return ["ヒートポンプとタンクを載せる基礎", "電源の工事", ...(disposalIncluded ? [] : ["いまの給湯器の撤去と処分"]), ...(p.heating ? ["温水の暖房の配管のつなぎ替え"] : []), "運び込みの経路が狭い・高い所への設置"];
   }
 }

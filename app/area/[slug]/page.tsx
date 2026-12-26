@@ -106,7 +106,7 @@ export default async function AreaPage({ params }: { params: Promise<{ slug: str
       )}
 
       <div className="bg-white pt-8 sm:pt-10">
-        <PriceTilesSection id="area-price" title={`${a.shortName}の給湯器交換の費用`} lead="いまと同じ設置の形で取り替えるときの、当社の総額です。" />
+        <PriceTilesSection id="area-price" title={`${a.shortName}の給湯器交換の費用`} lead="いまと同じ設置の形で取り替えるときの、当社の標準工事費込み価格です。" />
       </div>
 
       <section aria-labelledby="stats" className="bg-white">

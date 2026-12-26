@@ -59,7 +59,7 @@ export default function EcoJozuPage() {
 
       <section aria-labelledby="price" className="bg-white">
         <div className="container-x section !pb-4">
-          <SectionHeading id="price" eyebrow="交換費用" title="エコジョーズの標準工事費込み価格" lead="号数・機能・置き場所ごとの、当社の総額（税込）です。ドレン水の排水の配管が新しく要るときは、別にお見積もりします。" className="mb-6" />
+          <SectionHeading id="price" eyebrow="交換費用" title="エコジョーズの標準工事費込み価格" lead="号数・機能・置き場所ごとの、当社の税込の価格です。ドレン水の排水の配管が新しく要るときは、別にお見積もりします。" className="mb-6" />
           <div className="max-w-4xl">
             <PriceList parts={["eco-jozu"]} idPrefix="price" headings={false} />
           </div>

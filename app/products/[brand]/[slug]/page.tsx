@@ -19,6 +19,7 @@ import { Phrase } from "@/components/ui/Phrase";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { getCategory, gouGuide, housingLabels, installationLabels } from "@/data/categories";
 import { allFaqs } from "@/data/faq";
+import { PRICE_INCLUDES } from "@/data/pricing/scope";
 import { chintaiShoene2026, kyutouShoene2026 as k, yokohamaYgrep2026 as y } from "@/data/subsidy/programs";
 import { worksOfProduct } from "@/data/works";
 import { extraCostItems, productNotes } from "@/lib/product-notes";
@@ -36,7 +37,8 @@ import { predecessorsOf, RELATION_LABEL, successorBrandPath } from "@/lib/succes
  * - 当社の価格が入っていない項目は「お見積もり」。ほかの販売店の価格は使わない。
  * - 製品写真は、メーカーの公式サイトの写真（data/products/images.json）。型番に合う写真が無い機種は、設置タイプの図を出す。
  * - 補助金の対象かどうかは、国の対象製品リストで確かめた結果と日付を出す。補助金を引いた金額は、
- *   当社の総額が決まっていて、対象を確認できた機種だけに出す。
+ *   当社の標準工事費込み価格が決まっていて、対象を確認できた機種だけに出す。
+ * - 当社の価格はリモコンを含まない（2026-12-26 から。data/pricing/scope.ts）。「リモコンは別」を、価格のすぐ下に書く（price.separate）。
  */
 export const dynamicParams = false;
 
@@ -325,7 +327,7 @@ export default async function ProductPage({ params }: Params) {
                   data-quote-href：見えていないあいだ、固定ボタンに「この商品で見積もり」を出す（components/layout/MobileCtaBar.tsx） */}
               <div data-hero-cta data-quote-href={quote} className="mt-5 rounded-xl border border-silver-200 bg-white px-5 py-5 shadow-[var(--shadow-card)] sm:px-6">
                 {/* 当社の価格は赤。「本体〇％OFF」の札は discountView で計算したものだけ（2026-12-16 の依頼）。
-                    札のすぐ下に、比べた希望小売価格と、標準工事費込みの総額と比べたことを書く */}
+                    札のすぐ下に、比べた希望小売価格と、標準工事費込み価格と比べたことを書く */}
                 {discount ? (
                   <div className="flex items-center gap-4">
                     <OffBadge discount={discount} size="lg" />
@@ -337,6 +339,7 @@ export default async function ProductPage({ params }: Params) {
                         <span className="num text-[2.125rem]">{discount.totalInTax.toLocaleString("ja-JP")}</span>
                         <span className="ml-0.5 text-lg">円</span>
                       </p>
+                      {price.separate && <p className="mt-1.5 text-[0.8125rem] font-bold leading-none text-navy-900">（{price.separate.short}）</p>}
                     </div>
                   </div>
                 ) : (
@@ -344,7 +347,10 @@ export default async function ProductPage({ params }: Params) {
                     <p className="text-sm font-bold text-navy-900">
                       標準工事費込み価格{price.totalInTax !== null && <span className="text-xs font-normal">（税込）</span>}
                     </p>
-                    <p className="font-heading text-[1.375rem] font-bold text-cta-700">{price.totalInTax !== null ? <span className="num text-[1.75rem] font-semibold">{formatYen(price.totalInTax)}</span> : "無料お見積もり"}</p>
+                    <p className="font-heading text-[1.375rem] font-bold text-cta-700">
+                      {price.totalInTax !== null ? <span className="num text-[1.75rem] font-semibold">{formatYen(price.totalInTax)}</span> : "無料お見積もり"}
+                      {price.totalInTax !== null && price.separate && <span className="ib font-sans text-[0.8125rem] text-navy-900">（{price.separate.short}）</span>}
+                    </p>
                   </div>
                 )}
                 {msrp && (
@@ -358,7 +364,7 @@ export default async function ProductPage({ params }: Params) {
                 {discount && (
                   <p className="mt-1 text-xs leading-relaxed text-ink-mute">
                     ※「{discount.basis}
-                    {discount.rate}％OFF」は、上のメーカー希望小売価格と、当社の標準工事費込みの総額を比べた割合です（小数点以下は切り捨て）。
+                    {discount.rate}％OFF」は、上のメーカー希望小売価格と、当社の標準工事費込み価格を比べた割合です（小数点以下は切り捨て）。
                     <a href="#price" className="text-link">
                       くわしく
                     </a>
@@ -551,7 +557,7 @@ export default async function ProductPage({ params }: Params) {
                   </tr>
                   {p.units?.map((u) => (
                     <tr key={u.label}>
-                      <th scope="row">{u.label}</th>
+                      <th scope="row"><Phrase>{u.label}</Phrase></th>
                       <td className="num">{u.model}</td>
                     </tr>
                   ))}
@@ -571,13 +577,13 @@ export default async function ProductPage({ params }: Params) {
                   )}
                   {p.capacity.tankLiters && (
                     <tr>
-                      <th scope="row">タンクの容量</th>
+                      <th scope="row"><Phrase>タンクの容量</Phrase></th>
                       <td className="num">{p.capacity.tankLiters}L</td>
                     </tr>
                   )}
                   {p.capacity.familySize && (
                     <tr>
-                      <th scope="row">家族の人数の目安</th>
+                      <th scope="row"><Phrase>家族の人数の目安</Phrase></th>
                       <td>{p.capacity.familySize}（メーカーの表記）</td>
                     </tr>
                   )}
@@ -587,19 +593,19 @@ export default async function ProductPage({ params }: Params) {
                   </tr>
                   {p.gasTypes && (
                     <tr>
-                      <th scope="row">ガスの種類</th>
+                      <th scope="row"><Phrase>ガスの種類</Phrase></th>
                       <td>{p.gasTypes.join("・")}</td>
                     </tr>
                   )}
                   {specRows(p).map((s) => (
                     <tr key={s.label}>
-                      <th scope="row">{s.label}</th>
+                      <th scope="row"><Phrase>{s.label}</Phrase></th>
                       <td>{s.value}</td>
                     </tr>
                   ))}
                   {p.remotes.length > 0 && (
                     <tr>
-                      <th scope="row">対応するリモコン</th>
+                      <th scope="row"><Phrase>対応するリモコン</Phrase></th>
                       <td>
                         <ul className="space-y-1">
                           {p.remotes.map((r) => (
@@ -628,18 +634,18 @@ export default async function ProductPage({ params }: Params) {
                 <thead>
                   <tr>
                     <th scope="col">項目</th>
-                    <th scope="col">当社の価格</th>
+                    <th scope="col"><Phrase>当社の価格</Phrase></th>
                   </tr>
                 </thead>
                 <tbody>
                   {price.lines.map((l) => (
                     <tr key={l.label}>
-                      <th scope="row">{l.label}</th>
-                      <td className={l.known ? "num" : ""}>{l.value}</td>
+                      <th scope="row"><Phrase>{l.label}</Phrase></th>
+                      <td className={l.known ? "num" : ""}><Phrase>{l.value}</Phrase></td>
                     </tr>
                   ))}
                   <tr>
-                    <th scope="row">標準工事費込みの総額</th>
+                    <th scope="row"><Phrase>標準工事費込み価格</Phrase></th>
                     <td className="font-bold text-cta-700">{price.totalInTax !== null ? <span className="num">{formatYen(price.totalInTax)}（税込）</span> : "お見積もり"}</td>
                   </tr>
                 </tbody>
@@ -658,15 +664,15 @@ export default async function ProductPage({ params }: Params) {
               {discount && (
                 <p>
                   「{discount.basis}
-                  {discount.rate}％OFF」は、このメーカー希望小売価格と、当社の標準工事費込みの総額（<span className="num">{formatYen(discount.totalInTax)}</span>・税込）を比べた割合です（小数点以下は切り捨て）。標準工事費込みの総額には、
-                  {discount.basis === "本体" ? "本体のほかに、リモコン・標準工事・既存の機器の撤去と処分も含みます。" : "機器のほかに、標準工事・既存の機器の撤去と処分も含みます。"}
+                  {discount.rate}％OFF」は、このメーカー希望小売価格と、当社の標準工事費込み価格（<span className="num">{formatYen(discount.totalInTax)}</span>・税込{price.separate ? `・${price.separate.short}` : ""}）を比べた割合です（小数点以下は切り捨て）。標準工事費込み価格には、
+                  {discount.basis}のほかに、標準工事・既存の機器の撤去と処分も含みます。
                 </p>
               )}
               {!msrp && p.category === "ecocute" && <p className="text-[0.875rem] text-ink-mute">{brand.name}は、この機種のメーカー希望小売価格を公表していません。</p>}
               <div>
                 <p className="font-bold text-navy-900"><Phrase>設置の条件によって、追加の費用がかかる工事</Phrase></p>
                 <ul className="dash-list mt-2 space-y-1 text-[0.9063rem]">
-                  {extraCostItems(p).map((t) => (
+                  {extraCostItems(p, { disposalIncluded: price.source === "package" && PRICE_INCLUDES.includes("既存の機器の撤去と処分") }).map((t) => (
                     <li key={t}>{t}</li>
                   ))}
                 </ul>
@@ -709,10 +715,10 @@ export default async function ProductPage({ params }: Params) {
                 <div className="mt-5 space-y-3 text-[0.9375rem] leading-[1.95]">
                   {netAfterSubsidy !== null ? (
                     <p>
-                      標準工事費込みの総額から補助額を引いた、参考の負担額は <strong className="num text-navy-900">{formatYen(netAfterSubsidy)}</strong> です（補助金の交付が決まった場合。予算の上限に達すると受付が終わります）。
+                      標準工事費込み価格から補助額を引いた、参考の負担額は <strong className="num text-navy-900">{formatYen(netAfterSubsidy)}</strong> です（補助金の交付が決まった場合。予算の上限に達すると受付が終わります）。{price.separate ? "リモコンの費用は、別にかかります。" : ""}
                     </p>
                   ) : (
-                    <p>補助額を引いた負担額は、標準工事費込みの総額が決まってから、お見積もりでお示しします（総額が決まっていないため、ここには出していません）。</p>
+                    <p>補助額を引いた負担額は、標準工事費込み価格が決まってから、お見積もりでお示しします（価格が決まっていないため、ここには出していません）。</p>
                   )}
                   <ul className="dash-list space-y-1 text-[0.9063rem]">
                     <li>{operator.text}</li>

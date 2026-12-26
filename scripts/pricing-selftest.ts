@@ -10,6 +10,7 @@ import type {
   PriceCost,
 } from "@/data/pricing/types";
 import { priceApprovals } from "@/data/pricing/approvals";
+import { PRICE_INCLUDES, remoteSeparate } from "@/data/pricing/scope";
 import {
   candidateFor,
   caveats,
@@ -20,7 +21,7 @@ import {
   latestPerOperator,
   pricingIssues,
 } from "@/lib/pricing";
-import { discountView, getProduct, priceView, products, toCard } from "@/lib/products";
+import { discountView, getProduct, msrpIncludesRemote, priceView, products, toCard } from "@/lib/products";
 import { productSchema } from "@/lib/schema";
 import { observationShapeErrors } from "./pricing-data";
 import { allowedBy, judge, parseRobots } from "./pricing-watch";
@@ -379,7 +380,7 @@ t("点検：承認の根拠・下限を確かめた日・原価の有無・内�
   );
 });
 t(
-  "表示：承認が無ければ「お見積もり」、承認があれば総額を出し、構造化データも同じ金額",
+  "表示：承認が無ければ「お見積もり」、承認があれば価格を出し、構造化データも同じ金額。リモコンは別と書く",
   () => {
     const p = products.find((x) => x.modelNumber === M)!;
     assert.ok(p, "試験の機種がカタログにある");
@@ -410,18 +411,28 @@ t(
         const after = priceView(getProduct(p.brand, p.slug)!);
         assert.equal(after.totalInTax, 138000);
         assert.equal(after.source, "package");
-        assert.ok(after.lines.every((l) => l.value === "総額に含みます"));
+        assert.deepEqual(
+          after.lines.map((l) => [l.label, l.known]),
+          [["本体", true], ["リモコン", false], ["標準工事", true], ["既存の機器の撤去・処分", true]],
+          "リモコンは価格に含まない（2026-12-26 の指示）",
+        );
+        assert.equal(after.separate?.short, "リモコンは別");
+        assert.match(after.taxNote, /リモコン（台所・浴室）は、この価格に含みません/);
+        assert.doesNotMatch(after.taxNote, /本体・リモコン/);
         const offer = (
           productSchema(p, { ...opts, totalInTax: after.totalInTax }) as {
             offers: {
               price: number;
               priceCurrency: string;
+              description: string;
               availability?: string;
             };
           }
         ).offers;
         assert.equal(offer.price, 138000);
         assert.equal(offer.priceCurrency, "JPY");
+        assert.match(offer.description, /リモコンは別/);
+        assert.doesNotMatch(offer.description, /総額|本体・リモコン/);
         assert.equal(offer.availability, undefined, "在庫を作らない");
       } finally {
         priceApprovals.pop();
@@ -511,14 +522,30 @@ t("見張り：一覧のページでは、型番ごとの範囲で金額を探�
   // 長い型番の中の短い型番は、その型番の出現に数えない
   assert.equal(judge({ listedModel: "GT-2470SAW-1", priceTaxIn: 120000 }, flatText("GT-2470SAW-1BL 120,000円"), ["GT-2470SAW-1", "GT-2470SAW-1 BL"]), "model-not-found");
 });
-t("「本体〇％OFF」：希望小売価格と工事費込みの総額から、切り捨てで計算する（多めに見せない。2026-12-16 の依頼）", () => {
+t("価格に含むもの：リモコンは含まない。どの機種にも「リモコンは別」が添えられ、リモコンを含む希望小売価格とは比べない（2026-12-26 の指示）", () => {
+  assert.ok(!PRICE_INCLUDES.includes("リモコン") && remoteSeparate !== null);
+  const priced = products.filter((p) => priceView(p).totalInTax !== null);
+  assert.ok(priced.length > 0);
+  for (const p of priced) {
+    const v = priceView(p);
+    if (v.source !== "package") continue;
+    assert.equal(v.separate, remoteSeparate, p.modelNumber);
+    assert.equal(toCard(p).separate, "リモコンは別", p.modelNumber);
+  }
+  const withRemote = products.filter(msrpIncludesRemote);
+  assert.ok(withRemote.length > 0, "リモコンを含む希望小売価格の機種（コロナのエコキュート）がある");
+  for (const p of withRemote) assert.equal(discountView(p), null, `${p.modelNumber}：比べる中身がそろわないのに、割合を出している`);
+  // 「リモコンは別売」と書いてある希望小売価格は、含まないと読む
+  for (const p of products) if (/リモコン[^。]*別売|リモコン別/.test(p.manufacturerPrice?.includes ?? "")) assert.equal(msrpIncludesRemote(p), false, p.modelNumber);
+});
+t("「本体〇％OFF」：希望小売価格と標準工事費込み価格から、切り捨てで計算する（多めに見せない。2026-12-16 の依頼）", () => {
   let shown = 0;
   for (const p of products) {
     const d = discountView(p);
     const total = priceView(p).totalInTax;
     const m = p.manufacturerPrice;
     if (!m || total === null) {
-      assert.equal(d, null, `${p.modelNumber}：希望小売価格か総額が無いのに、割合を出している`);
+      assert.equal(d, null, `${p.modelNumber}：希望小売価格か当社の価格が無いのに、割合を出している`);
       assert.equal(toCard(p).discount, null);
       continue;
     }
@@ -534,7 +561,7 @@ t("「本体〇％OFF」：希望小売価格と工事費込みの総額から�
     assert.deepEqual(toCard(p).discount, { rate: d.rate, basis: d.basis, scope: d.scope });
   }
   assert.ok(shown > 0, "割合を出す機種が1つも無い");
-  // 作った機種で：割り切れる値（小数の誤差で 64 が 63 にならない）・税抜の希望小売価格・セットの価格・総額のほうが高いとき
+  // 作った機種で：割り切れる値（小数の誤差で 64 が 63 にならない）・税抜の希望小売価格・セットの価格・当社の価格のほうが高いとき
   const base = products.find((x) => x.manufacturerPrice)!;
   const make = (amount: number, tax: "included" | "excluded", includes: string, lines: [number, number, number, number] | null) => ({
     ...base,
@@ -551,7 +578,7 @@ t("「本体〇％OFF」：希望小売価格と工事費込みの総額から�
   assert.equal(discountView(make(100000, "included", "ヒートポンプユニット＋貯湯ユニット＋リモコン", [30000, 2000, 2000, 2000]))?.basis, "機器");
   assert.equal(discountView(make(36000, "included", "本体のみ", [30000, 2000, 2000, 2000])), null);
   assert.equal(discountView(make(36300, "included", "本体のみ", [30000, 2000, 2000, 2000])), null, "1％に満たないときは出さない");
-  assert.equal(discountView(make(100000, "included", "本体のみ", null)), null, "総額が無い機種には出さない");
+  assert.equal(discountView(make(100000, "included", "本体のみ", null)), null, "価格が無い機種には出さない");
   assert.equal(discountView({ ...make(100000, "included", "本体のみ", [30000, 2000, 2000, 2000]), manufacturerPrice: null }), null);
 });
 console.log(`価格の計算の試験：${n} 件すべて合格`);

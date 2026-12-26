@@ -80,7 +80,7 @@ export type PriceCost = {
 /** 会社が承認した販売価格（標準工事費込み・税込）。これだけが画面と構造化データに出る */
 export type PriceApproval = {
   ourModel: string;
-  /** 標準工事費込み・税込の総額（本体・リモコン・標準工事・既存の機器の撤去と処分を含む） */
+  /** 標準工事費込み・税込の価格（本体・標準工事・既存の機器の撤去と処分を含む。リモコンは含まない。含むものは scope.ts） */
   priceTaxIn: number;
   /** 承認した日（YYYY-MM-DD） */
   approvedAt: string;
@@ -100,7 +100,7 @@ export type PriceApproval = {
    * （公開したことを隠さず、原価を受け取って確かめるまで注意を出し続ける）。原価を確かめたら消して floorCheckedAt を書く
    */
   floorWaiver?: string;
-  /** 総額に含むものの補足（画面の価格の注記に出す。例：リモコンは台所リモコン） */
+  /** 価格に含むものの補足（画面の価格の注記に出す） */
   includesNote?: string;
   note?: string;
 };

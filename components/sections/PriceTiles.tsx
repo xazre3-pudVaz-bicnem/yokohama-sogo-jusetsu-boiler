@@ -1,11 +1,12 @@
 import Link from "next/link";
 import { Icon } from "@/components/ui/Icon";
 import { Phrase } from "@/components/ui/Phrase";
+import { includesText, separateSuffix } from "@/data/pricing/scope";
 import { heroPrices } from "@/lib/price-list";
 
 /**
- * 種類ごとの標準工事費込み価格の小さな欄（ガス給湯器・エコジョーズ・エコキュートの、いちばん安い機種の総額。lib/price-list.ts の heroPrices）。
- * トップの最初の画面・地域のページ・故障と選び方のページで使う。金額のすぐ下に、どの機種の価格かを書く。含むものと追加の工事も、同じ欄に書く。
+ * 種類ごとの標準工事費込み価格の小さな欄（ガス給湯器・エコジョーズ・エコキュートの、いちばん安い機種の価格。lib/price-list.ts の heroPrices）。
+ * トップの最初の画面・地域のページ・故障と選び方のページで使う。金額のすぐ下に、どの機種の価格かを書く。含むもの・リモコンは別であること（data/pricing/scope.ts）・追加の工事も、同じ欄に書く。
  * href … 押したときの行き先（トップでは同じページの一覧、ほかのページでは費用のページの一覧）
  */
 export function PriceTiles({ href = "/guide/cost#price-list", className = "" }: { href?: string; className?: string }) {
@@ -34,7 +35,7 @@ export function PriceTiles({ href = "/guide/cost#price-list", className = "" }: 
         ))}
       </ul>
       <p className="mt-1.5 px-1 text-[0.6875rem] leading-snug text-ink-body sm:text-[0.8125rem]">
-        本体・リモコン・標準工事・撤去と処分を含む総額で、種類ごとのいちばん安い機種の価格です。設置の形を変えるなどの追加の工事は、別にお見積もりします。
+        {includesText}を含みます{separateSuffix && <span className="whitespace-nowrap font-bold text-ink">{separateSuffix}</span>}。種類ごとの、いちばん安い機種の価格です。設置の形を変えるなどの追加の工事は、別にお見積もりします。
       </p>
     </div>
   );

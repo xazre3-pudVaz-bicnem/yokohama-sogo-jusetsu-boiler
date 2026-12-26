@@ -1869,10 +1869,10 @@ export const noritzProducts: ProductData[] = [
     ],
     "manufacturerUrl": "https://www.noritz.co.jp/product/kyutou_bath/hybrid/lineup_145.html",
     "manufacturerPrice": {
-      "amount": 988900,
+      "amount": 916960,
       "tax": "included",
-      "includes": "貯湯ユニット・ヒートポンプユニット・給湯器・マルチリモコンの希望小売価格の合計。据置台・配管セットなどの必要部材と工事費は含まない",
-      "asOf": "自然冷媒ハイブリッド給湯機HPHB R290総合カタログ 2026.3（ツールNo.1160092）／2026-10-14 の公式ページ",
+      "includes": "貯湯ユニット・ヒートポンプユニット・給湯器の3台の希望小売価格の合計。リモコンは別（公式ページの「システム希望小売価格」は、マルチリモコンを足した額）。据置台・配管セットなどの必要部材と工事費は含まない",
+      "asOf": "2026-12-26 の公式ページ（3台それぞれの希望小売価格）",
       "sourceUrl": "https://www.noritz.co.jp/product/kyutou_bath/hybrid/lineup_145.html"
     },
     "salesPrice": null,
@@ -2028,10 +2028,10 @@ export const noritzProducts: ProductData[] = [
     ],
     "manufacturerUrl": "https://www.noritz.co.jp/product/kyutou_bath/hybrid/lineup_145.html",
     "manufacturerPrice": {
-      "amount": 1110670,
+      "amount": 1038730,
       "tax": "included",
-      "includes": "貯湯ユニット・ヒートポンプユニット・給湯器・マルチリモコンの希望小売価格の合計。据置台・配管セットなどの必要部材と工事費は含まない",
-      "asOf": "自然冷媒ハイブリッド給湯機HPHB R290総合カタログ 2026.3（ツールNo.1160092）／2026-10-14 の公式ページ",
+      "includes": "貯湯ユニット・ヒートポンプユニット・給湯器の3台の希望小売価格の合計。リモコンは別（公式ページの「システム希望小売価格」は、マルチリモコンを足した額）。据置台・配管セットなどの必要部材と工事費は含まない",
+      "asOf": "2026-12-26 の公式ページ（3台それぞれの希望小売価格）",
       "sourceUrl": "https://www.noritz.co.jp/product/kyutou_bath/hybrid/lineup_145.html"
     },
     "salesPrice": null,
@@ -2196,10 +2196,10 @@ export const noritzProducts: ProductData[] = [
     ],
     "manufacturerUrl": "https://www.noritz.co.jp/product/kyutou_bath/hybrid/lineup_70.html",
     "manufacturerPrice": {
-      "amount": 939400,
+      "amount": 867460,
       "tax": "included",
-      "includes": "貯湯ユニット・ヒートポンプユニット・給湯器・マルチリモコンの希望小売価格の合計。据置台・配管セットなどの必要部材と工事費は含まない",
-      "asOf": "自然冷媒ハイブリッド給湯機HPHB R290総合カタログ 2026.3（ツールNo.1160092）／2026-10-14 の公式ページ",
+      "includes": "貯湯ユニット・ヒートポンプユニット・給湯器の3台の希望小売価格の合計。リモコンは別（公式ページの「システム希望小売価格」は、マルチリモコンを足した額）。据置台・配管セットなどの必要部材と工事費は含まない",
+      "asOf": "2026-12-26 の公式ページ（3台それぞれの希望小売価格）",
       "sourceUrl": "https://www.noritz.co.jp/product/kyutou_bath/hybrid/lineup_70.html"
     },
     "salesPrice": null,
@@ -2356,10 +2356,10 @@ export const noritzProducts: ProductData[] = [
     ],
     "manufacturerUrl": "https://www.noritz.co.jp/product/kyutou_bath/hybrid/lineup_70.html",
     "manufacturerPrice": {
-      "amount": 1061170,
+      "amount": 989230,
       "tax": "included",
-      "includes": "貯湯ユニット・ヒートポンプユニット・給湯器・マルチリモコンの希望小売価格の合計。据置台・配管セットなどの必要部材と工事費は含まない",
-      "asOf": "自然冷媒ハイブリッド給湯機HPHB R290総合カタログ 2026.3（ツールNo.1160092）／2026-10-14 の公式ページ",
+      "includes": "貯湯ユニット・ヒートポンプユニット・給湯器の3台の希望小売価格の合計。リモコンは別（公式ページの「システム希望小売価格」は、マルチリモコンを足した額）。据置台・配管セットなどの必要部材と工事費は含まない",
+      "asOf": "2026-12-26 の公式ページ（3台それぞれの希望小売価格）",
       "sourceUrl": "https://www.noritz.co.jp/product/kyutou_bath/hybrid/lineup_70.html"
     },
     "salesPrice": null,
@@ -2526,10 +2526,10 @@ export const noritzProducts: ProductData[] = [
     ],
     "manufacturerUrl": "https://www.noritz.co.jp/product/kyutou_bath/hybrid/lineup_plugin.html",
     "manufacturerPrice": {
-      "amount": 939400,
+      "amount": 867460,
       "tax": "included",
-      "includes": "貯湯ユニット・ヒートポンプユニット・給湯器・マルチリモコンの希望小売価格の合計。据置台・配管セットなどの必要部材と工事費は含まない",
-      "asOf": "自然冷媒ハイブリッド給湯機HPHB R290総合カタログ 2026.3（ツールNo.1160092）／2026-10-14 の公式ページ",
+      "includes": "貯湯ユニット・ヒートポンプユニット・給湯器の3台の希望小売価格の合計。リモコンは別（公式ページの「システム希望小売価格」は、マルチリモコンを足した額）。据置台・配管セットなどの必要部材と工事費は含まない",
+      "asOf": "2026-12-26 の公式ページ（3台それぞれの希望小売価格）",
       "sourceUrl": "https://www.noritz.co.jp/product/kyutou_bath/hybrid/lineup_plugin.html"
     },
     "salesPrice": null,
@@ -2689,10 +2689,10 @@ export const noritzProducts: ProductData[] = [
     ],
     "manufacturerUrl": "https://www.noritz.co.jp/product/kyutou_bath/hybrid/lineup_plugin.html",
     "manufacturerPrice": {
-      "amount": 1061170,
+      "amount": 989230,
       "tax": "included",
-      "includes": "貯湯ユニット・ヒートポンプユニット・給湯器・マルチリモコンの希望小売価格の合計。据置台・配管セットなどの必要部材と工事費は含まない",
-      "asOf": "自然冷媒ハイブリッド給湯機HPHB R290総合カタログ 2026.3（ツールNo.1160092）／2026-10-14 の公式ページ",
+      "includes": "貯湯ユニット・ヒートポンプユニット・給湯器の3台の希望小売価格の合計。リモコンは別（公式ページの「システム希望小売価格」は、マルチリモコンを足した額）。据置台・配管セットなどの必要部材と工事費は含まない",
+      "asOf": "2026-12-26 の公式ページ（3台それぞれの希望小売価格）",
       "sourceUrl": "https://www.noritz.co.jp/product/kyutou_bath/hybrid/lineup_plugin.html"
     },
     "salesPrice": null,

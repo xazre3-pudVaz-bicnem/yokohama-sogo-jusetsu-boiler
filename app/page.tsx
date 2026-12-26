@@ -228,7 +228,7 @@ export default async function HomePage() {
       {/* 1-3. 標準工事費込み価格の一覧（2026-12-26。それまで、当社の価格は機種のページだけにあり、トップにはメーカー希望小売価格の幅だけが出ていた。金額は商品データから計算） */}
       <section aria-labelledby="cost" data-ga-location="home_price" className="bg-white">
         <div className="container-x section">
-          <Heading id="cost" eyebrow="交換費用" lead="種類ごとの、標準工事費込みの総額（税込）です。金額は、機種のページと同じです。設置の条件で追加の工事が要るときは、現地を確かめてから、内訳を分けた見積書でお伝えします。">
+          <Heading id="cost" eyebrow="交換費用" lead="種類ごとの、標準工事費込みの価格（税込）です。金額は、機種のページと同じです。設置の条件で追加の工事が要るときは、現地を確かめてから、内訳を分けた見積書でお伝えします。">
             <Phrase>給湯器の</Phrase>
             <span className="em-red">
               <Phrase>標準工事費込み価格</Phrase>

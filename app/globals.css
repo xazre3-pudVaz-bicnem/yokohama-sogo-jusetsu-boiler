@@ -1102,6 +1102,8 @@
       z-index: 1;
       width: 6.5rem;
       min-width: 6.5rem;
+      /* 全角6文字（「貯湯ユニット」「最高使用圧力」）が1行に収まる幅 */
+      padding-inline: 0.6rem;
       white-space: normal;
       box-shadow: 1px 0 0 var(--color-silver-200);
     }

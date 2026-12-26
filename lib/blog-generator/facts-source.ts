@@ -1,5 +1,6 @@
 import { AREA_STAT_AS_OF, AREA_STAT_SOURCES, AREA_STAT_VERIFIED_AT, publishedAreas, type Area } from "@/data/areas";
 import { categories, getCategory, installationLabels } from "@/data/categories";
+import { remoteSeparate } from "@/data/pricing/scope";
 import type { Product } from "@/data/products/types";
 import { chintaiShoene2026 as chintai, kyutou2027Plan as n, kyutouShoene2026 as k, miraiEco2026 as mirai, yokohamaYgrep2026 as y } from "@/data/subsidy/programs";
 import { works } from "@/data/works";
@@ -64,13 +65,13 @@ function company(): string {
 }
 
 /**
- * 当社の価格を載せているか。2026-12-15 から、会社が承認した標準工事費込みの総額（data/pricing/approvals.ts）を機種のページに出している
+ * 当社の価格を載せているか。2026-12-15 から、会社が承認した標準工事費込み価格（data/pricing/approvals.ts）を機種のページに出している
  * （salesPrice などの内訳は null のまま。それまでは salesPrice だけを見ていたので、価格を出したあとも「載せていない」と書いていた）
  */
 function pricedProductsFact(): string {
   const priced = products.filter((p) => priceView(p).hasPrice).length;
   if (!priced) return "当社の販売価格・工事費は載せていない（機種のページでは「お見積もり」）";
-  return `当社の標準工事費込みの販売価格（税込）は、${priced}機種の機種のページに載せている（そのほかの機種は「お見積もり」）。金額は機種のページの表示だけを正とし、記事には金額を書かない。設置の条件によって追加の工事が要るときは、現地を確かめてから見積書で知らせる`;
+  return `当社の標準工事費込みの販売価格（税込${remoteSeparate ? `・${remoteSeparate.short}` : ""}）は、${priced}機種の機種のページに載せている（そのほかの機種は「お見積もり」）。金額は機種のページの表示だけを正とし、記事には金額を書かない。設置の条件によって追加の工事が要るときは、現地を確かめてから見積書で知らせる`;
 }
 
 /** いつも渡す、補助金の要点（金額と期限）。その日の状態は runtimeFacts の subsidy-phase */

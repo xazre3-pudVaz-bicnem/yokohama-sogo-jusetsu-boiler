@@ -66,7 +66,7 @@ export default function EcocutePage() {
 
       <section aria-labelledby="price" className="bg-white">
         <div className="container-x section !pb-4">
-          <SectionHeading id="price" eyebrow="交換費用" title="エコキュートの標準工事費込み価格" lead="タンクの容量ごとの、当社の総額（税込）です。タンクを載せる基礎や、200Vの電源の工事が新しく要るときは、別にお見積もりします。" className="mb-6" />
+          <SectionHeading id="price" eyebrow="交換費用" title="エコキュートの標準工事費込み価格" lead="タンクの容量ごとの、当社の税込の価格です。タンクを載せる基礎や、200Vの電源の工事が新しく要るときは、別にお見積もりします。" className="mb-6" />
           <div className="max-w-4xl">
             <PriceList parts={["ecocute"]} idPrefix="price" headings={false} />
           </div>
@@ -112,8 +112,8 @@ export default function EcocutePage() {
               <table className="table-spec">
                 <thead>
                   <tr>
-                    <th scope="col">タンクの容量</th>
-                    <th scope="col">メーカーの示す人数の目安（このサイトの掲載機種）</th>
+                    <th scope="col"><Phrase>タンクの容量</Phrase></th>
+                    <th scope="col"><Phrase>メーカーの示す人数の目安（このサイトの掲載機種）</Phrase></th>
                   </tr>
                 </thead>
                 <tbody>

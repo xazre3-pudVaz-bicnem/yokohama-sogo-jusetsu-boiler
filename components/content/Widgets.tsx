@@ -122,10 +122,10 @@ export function KyutouAmounts() {
       <table className="table-spec table-fit">
         <thead>
           <tr>
-            <th scope="col">設置する給湯器</th>
-            <th scope="col">基本額（1台）</th>
-            <th scope="col">性能加算（1台）</th>
-            <th scope="col">合わせた額</th>
+            <th scope="col"><Phrase>設置する給湯器</Phrase></th>
+            <th scope="col"><Phrase>基本額（1台）</Phrase></th>
+            <th scope="col"><Phrase>性能加算（1台）</Phrase></th>
+            <th scope="col"><Phrase>合わせた額</Phrase></th>
           </tr>
         </thead>
         <tbody>
@@ -138,7 +138,7 @@ export function KyutouAmounts() {
             </tr>
           ))}
           <tr>
-            <th scope="row">ガス給湯器・エコジョーズ</th>
+            <th scope="row"><Phrase>ガス給湯器・エコジョーズ</Phrase></th>
             <td colSpan={3}>対象外</td>
           </tr>
         </tbody>
@@ -208,7 +208,7 @@ export function ProgramCompare() {
             <td>{c.ministry}</td>
           </tr>
           <tr>
-            <th scope="row">給湯器だけの交換</th>
+            <th scope="row"><Phrase>給湯器だけの交換</Phrase></th>
             <td>使える</td>
             <td>使えない（断熱の改修が条件）</td>
             <td>{c.status === "closed" ? `受付終了（${formatDateJa(c.closedAt)}に予算の上限に到達）` : "使える（賃貸の集合住宅だけ）"}</td>
@@ -220,7 +220,7 @@ export function ProgramCompare() {
             <td>{c.target}</td>
           </tr>
           <tr>
-            <th scope="row">エコキュート</th>
+            <th scope="row"><Phrase>エコキュート</Phrase></th>
             <td className="num">
               {manYen(k.base.ecocute)}〜{manYen(k.base.ecocute + k.performanceBonus.ecocute)}／台
             </td>
@@ -228,7 +228,7 @@ export function ProgramCompare() {
             <td>対象外</td>
           </tr>
           <tr>
-            <th scope="row">ハイブリッド給湯機</th>
+            <th scope="row"><Phrase>ハイブリッド給湯機</Phrase></th>
             <td className="num">
               {manYen(k.base.hybrid)}〜{manYen(k.base.hybrid + k.performanceBonus.hybrid)}／台
             </td>
@@ -236,13 +236,13 @@ export function ProgramCompare() {
             <td>対象外</td>
           </tr>
           <tr>
-            <th scope="row">エネファーム</th>
+            <th scope="row"><Phrase>エネファーム</Phrase></th>
             <td className="num">{manYen(k.base.enefarm)}／台</td>
             <td>対象外</td>
             <td>対象外</td>
           </tr>
           <tr>
-            <th scope="row">エコジョーズ</th>
+            <th scope="row"><Phrase>エコジョーズ</Phrase></th>
             <td>対象外</td>
             <td className="num">{manYen(m.waterHeater.ecoJozuOrEcoFeel)}／戸</td>
             <td className="num">
@@ -250,7 +250,7 @@ export function ProgramCompare() {
             </td>
           </tr>
           <tr>
-            <th scope="row">住宅の条件</th>
+            <th scope="row"><Phrase>住宅の条件</Phrase></th>
             <td>新築・既存のどちらも</td>
             <td>{m.targetHousing}</td>
             <td>既存の賃貸の集合住宅</td>
@@ -292,7 +292,7 @@ export function RegisteredTable({ category }: { category: CategoryId }) {
           <tr>
             <th scope="col">機種</th>
             <th scope="col">{category === "hybrid" ? "登録の型番（ヒートポンプユニット）" : "登録の型番"}</th>
-            <th scope="col">登録の状況</th>
+            <th scope="col"><Phrase>登録の状況</Phrase></th>
             <th scope="col">補助額</th>
           </tr>
         </thead>
@@ -361,10 +361,10 @@ export function HybridCompare() {
           <tr>
             <th scope="col">機種</th>
             <th scope="col">タンク</th>
-            <th scope="col">ガスの号数</th>
+            <th scope="col"><Phrase>ガスの号数</Phrase></th>
             <th scope="col">タイプ</th>
-            <th scope="col">年間給湯効率</th>
-            <th scope="col">国の補助額</th>
+            <th scope="col"><Phrase>年間給湯効率</Phrase></th>
+            <th scope="col"><Phrase>国の補助額</Phrase></th>
           </tr>
         </thead>
         <tbody>
@@ -413,9 +413,9 @@ export function WardCompare() {
             <th scope="col">地域</th>
             <th scope="col">一戸建て</th>
             <th scope="col">共同住宅</th>
-            <th scope="col">うち6階建以上</th>
-            <th scope="col">1980年以前の建築</th>
-            <th scope="col">太陽光発電あり</th>
+            <th scope="col"><Phrase>うち6階建以上</Phrase></th>
+            <th scope="col"><Phrase>1980年以前の建築</Phrase></th>
+            <th scope="col"><Phrase>太陽光発電あり</Phrase></th>
           </tr>
         </thead>
         <tbody>
@@ -435,7 +435,7 @@ export function WardCompare() {
           ))}
           {city && (
             <tr>
-              <th scope="row">横浜市全体</th>
+              <th scope="row"><Phrase>横浜市全体</Phrase></th>
               <td className="num">{pct(city.stats.detachedPercent)}</td>
               <td className="num">{pct(city.stats.apartmentPercent)}</td>
               <td className="num">{pct(city.stats.sixStoryPercent)}</td>

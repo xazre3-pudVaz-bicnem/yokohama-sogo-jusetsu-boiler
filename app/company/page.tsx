@@ -6,6 +6,7 @@ import { PageHero } from "@/components/ui/PageHero";
 import { SectionHeading, SectionSplit } from "@/components/ui/SectionHeading";
 import { brands } from "@/data/brands";
 import { photoCredits } from "@/data/credits";
+import { includesText, remoteSeparate } from "@/data/pricing/scope";
 import { kyutouShoene2026 } from "@/data/subsidy/programs";
 import { reveal } from "@/lib/reveal";
 import { buildMetadata, formatDateJa } from "@/lib/seo";
@@ -118,7 +119,7 @@ export default function CompanyPage() {
               },
               {
                 title: "価格",
-                body: "当社の販売価格と工事費は、設置の条件によって変わるため、金額が決まっていない機種は「お見積もり」と表示しています。メーカー希望小売価格は、メーカーが公表している参考の価格で、当社の販売価格ではありません。「本体〇％OFF」などの割合は、メーカーが公表している希望小売価格（税込）と、当社の標準工事費込みの総額（税込）を比べたもので、小数点以下は切り捨てています。ほかの販売店の価格を、当社の価格として載せることはしていません。",
+                body: `当社の販売価格と工事費は、設置の条件によって変わるため、金額が決まっていない機種は「お見積もり」と表示しています。載せている標準工事費込みの価格は、${includesText}を含む税込の価格です。${remoteSeparate?.text ?? ""}メーカー希望小売価格は、メーカーが公表している参考の価格で、当社の販売価格ではありません。「本体〇％OFF」などの割合は、メーカーが公表している希望小売価格（税込）と、当社の標準工事費込みの価格（税込）を比べたもので、小数点以下は切り捨てています。ほかの販売店の価格を、当社の価格として載せることはしていません。`,
               },
               {
                 title: "補助金",

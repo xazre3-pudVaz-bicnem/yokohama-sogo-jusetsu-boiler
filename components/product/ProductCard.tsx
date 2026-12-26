@@ -59,7 +59,8 @@ export function FeatureChips({ item, className = "" }: { item: Pick<ProductCardD
  * - 価格：当社の標準工事費込みの価格（税込）が決まっていれば、赤で大きく出す。決まっていなければ「無料お見積もり」を主に出す。
  *   メーカー希望小売価格は、小さく出す（当社の販売価格と誤解されないように）。
  * - 「本体〇％OFF」の札（2026-12-16 の依頼）：discountView で計算したものだけ。札を出すときは、比べた希望小売価格の範囲
- *   （本体のみ／機器のセット）と、標準工事費込みの総額で比べたことを、札と同じ枠の中に書く。
+ *   （本体のみ／機器のセット）と、標準工事費込み価格で比べたことを、札と同じ枠の中に書く。
+ * - 「リモコンは別」（item.separate。data/pricing/scope.ts）は、金額のすぐ下に書く（2026-12-26 から、価格はリモコンを含まない）。
  * - ボタンは「この商品で見積もり」（赤）と「詳細を見る」。どのカードでも、カードの下端にそろえる。
  * - 写真・型番・「詳細を見る」は同じページへのリンク。読み上げで3回続かないよう、写真のリンクは読み上げから外す。
  *
@@ -128,6 +129,7 @@ export function ProductCard({
                   <>
                     <span className="num font-bold">{item.total.toLocaleString("ja-JP")}</span>
                     <span className="ml-0.5 text-[0.55em]">円</span>
+                    {item.separate && <span className="mt-1 block text-right font-sans text-[0.75rem] font-bold leading-snug text-ink">（{item.separate}）</span>}
                   </>
                 ) : (
                   <span className="text-[1rem]">無料お見積もり</span>
@@ -144,7 +146,7 @@ export function ProductCard({
                 <dd className="num ml-auto whitespace-nowrap">{item.msrp}</dd>
               </dl>
             )}
-            {item.discount && <p className="text-[0.6875rem] leading-relaxed text-ink-mute"><Chunks parts={["※割合は", "標準工事費", "込みの", "総額で", "計算"]} /></p>}
+            {item.discount && <p className="text-[0.6875rem] leading-relaxed text-ink-mute"><Chunks parts={["※割合は", "標準工事費", "込みの", "価格で", "計算"]} /></p>}
           </div>
           <Link href={item.quoteHref} className="btn btn-cta btn-xs mt-3 w-full">
             <span><Chunks parts={["この商品で", "見積もり"]} /></span>

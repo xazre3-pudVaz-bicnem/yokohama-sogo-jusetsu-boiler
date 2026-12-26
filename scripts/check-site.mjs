@@ -9,6 +9,7 @@
  *   - 画像に alt がある（飾りの画像は alt="" で可）
  *   - JSON-LD が JSON として正しい／FAQPage は、ページに表示されている質問だけを含む
  *   - NEXT_PUBLIC_SITE_URL があるビルドでは canonical があり、無いビルドでは全ページが noindex
+ *   - 当社の価格を「リモコン込み」「標準工事費込みの総額」と書いていない（価格はリモコンを含まない。data/pricing/scope.ts）
  * 1件でも誤りがあれば、終了コード 1 で終わる。
  */
 import fs from "node:fs";
@@ -126,6 +127,10 @@ for (const { file, route } of pages) {
     const s = JSON.stringify(data);
     if (/"(telephone|url|image|logo)":""/.test(s)) err("JSON-LD に空の値があります（telephone / url / image / logo）");
   }
+
+  /* 当社の価格はリモコンを含まない（2026-12-26 から。data/pricing/scope.ts）。「リモコン込み」「標準工事費込みの総額」と読める書き方を残さない */
+  const scope = /リモコン(?:も|まで|・工事|と工事)?込み|標準工事費込みの総額|当社の総額/.exec(text(body));
+  if (scope) err(`「${scope[0]}」と書いてあります（当社の標準工事費込み価格は、リモコンを含みません）`);
 
   /* canonical と noindex */
   if (process.env.NEXT_PUBLIC_SITE_URL) {

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Icon } from "@/components/ui/Icon";
 import { Phrase } from "@/components/ui/Phrase";
+import { PRICE_INCLUDES, includesText, remoteSeparate, separateSuffix } from "@/data/pricing/scope";
 import type { Product } from "@/data/products/types";
 import { approvedPrice } from "@/lib/pricing";
 import { priceListAsOf, priceListRows, type PriceCell, type PriceListPart, type PriceListRow } from "@/lib/price-list";
@@ -11,10 +12,11 @@ import { formatDateJa, formatYen } from "@/lib/seo";
  * 種類別の標準工事費込み価格の一覧（2026-12-26）。トップ・費用のページ・種類のページに置く。
  * 金額は lib/price-list.ts が、会社が承認した販売価格から計算する（ここに金額を書かない。機種のページと同じ金額になる）。
  *
- * - 1つの欄は、その条件でいちばん安い機種の総額。どの機種の価格かを、価格のすぐ下に書く。押すと、同じ条件の機種を安い順に並べた一覧へ。
+ * - 1つの欄は、その条件でいちばん安い機種の価格。どの機種の価格かを、価格のすぐ下に書く。押すと、同じ条件の機種を安い順に並べた一覧へ。
+ * - 価格に含むものと「リモコンは別」は、一覧のすぐ上と、下の注記に書く（2026-12-26 から、価格はリモコンを含まない。data/pricing/scope.ts）。
  * - 赤い丸の「本体◯%OFF」は、discountView（lib/products.ts）で計算したもの。比べたメーカー希望小売価格と、その範囲（本体のみ／機器のセット）を、同じ欄に書く。
- *   取り消し線・「定価」・「最安」は使わない（CLAUDE.md）。希望小売価格を公表していない機種には、丸を出さない。
- * - リモコンが台所だけの機種など、総額に注記がある機種（approvals の includesNote）は、その注記を欄に出す。
+ *   取り消し線・「定価」・「最安」は使わない（CLAUDE.md）。希望小売価格を公表していない機種と、リモコンを含む希望小売価格だけが公表されている機種には、丸を出さない。
+ * - 価格に注記がある機種（approvals の includesNote）は、その注記を欄に出す。
  */
 export function PriceList({
   parts = ["gas", "eco-jozu", "ecocute", "hybrid"],
@@ -44,6 +46,15 @@ export function PriceList({
   const electricName = [parts.includes("ecocute") && "エコキュート", parts.includes("hybrid") && "ハイブリッド給湯器"].filter(Boolean).join("・");
   return (
     <div data-ga-location="price_list">
+      <p className="mb-4 text-[0.875rem] font-bold leading-[1.8] text-ink">
+        {[...PRICE_INCLUDES, "消費税"].map((w, i, list) => (
+          <span key={w} className="ib">
+            {w}
+            {i < list.length - 1 ? "＋" : "の価格です"}
+          </span>
+        ))}
+        {separateSuffix && <span className="ib text-cta-700">{separateSuffix}</span>}
+      </p>
       {gas.length > 0 && (
         <>
           {headings && (
@@ -155,7 +166,12 @@ function PriceItem({ variant, cell }: { variant: string; cell: PriceCell | null 
         </span>
         <span className="mt-1 block text-[0.6875rem] leading-snug text-ink-body sm:mt-1.5 sm:text-[0.75rem]">
           {getBrand(p.brand).name} <span className="ib">{p.modelNumber}</span>
-          {cell.count > 1 ? " の総額" : ""}
+          {cell.count > 1 && (
+            <>
+              {" "}
+              <span className="ib">の価格</span>
+            </>
+          )}
         </span>
         {d && (
           <span className="mt-0.5 block text-[0.6875rem] leading-snug text-ink-mute sm:text-[0.75rem]">
@@ -178,10 +194,13 @@ function PriceNotes() {
   return (
     <div className="mt-4 space-y-2.5 text-[0.8125rem] leading-[1.9] text-ink-body">
       <p>
-        価格は、本体・リモコン・標準工事・いまの給湯器の撤去と処分を含む総額（税込）です{asOf ? `（${formatDateJa(asOf)}時点）` : ""}。各行は、その条件でいちばん安い機種の総額で、押すと同じ条件の機種を安い順に見られます。
+        価格は、{includesText}を含む、税込の標準工事費込み価格です{asOf ? `（${formatDateJa(asOf)}時点）` : ""}。{remoteSeparate?.text}各行は、その条件でいちばん安い機種の価格で、押すと同じ条件の機種を安い順に見られます。
       </p>
       <p>標準工事は、いまと同じ設置の形での交換です（古い機器の取り外し・新しい機器の取り付け・配管とリモコンの接続・試運転）。設置の形を変える、配管を延ばす、エコジョーズの排水の配管を足す、エコキュートの基礎や電源を用意するといった工事は、現地を確かめてから、分けてお見積もりします。</p>
-      <p>「%OFF」は、欄の中に書いたメーカー希望小売価格（税込・工事費は含みません）と、当社の標準工事費込みの総額（税込）を比べた割合です（小数点以下は切り捨て）。</p>
+      <p>
+        「%OFF」は、欄の中に書いたメーカー希望小売価格（税込・工事費は含みません）と、当社の標準工事費込み価格（税込{remoteSeparate ? `・${remoteSeparate.short}` : ""}）を比べた割合です（小数点以下は切り捨て）。希望小売価格が公表されていない機種
+        {remoteSeparate ? "と、リモコンを含む希望小売価格だけが公表されている機種" : ""}には、割合を出していません。
+      </p>
     </div>
   );
 }

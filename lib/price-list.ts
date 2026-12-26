@@ -1,16 +1,17 @@
 import { functionLabels, installationLabels } from "@/data/categories";
 import { priceApprovals } from "@/data/pricing/approvals";
+import { PRICE_SCOPE_DECIDED_AT } from "@/data/pricing/scope";
 import type { CategoryId, FunctionKey, InstallationKey, Product } from "@/data/products/types";
 import { capacityLabel, getBrand, priceView, products } from "@/lib/products";
 
 /**
  * 種類別の標準工事費込み価格の一覧（2026-12-26。トップ・費用のページ・種類のページで使う）。
  *
- * - 金額は、会社が承認した販売価格（data/pricing/approvals.ts → lib/products.ts の priceView の総額）から計算する。
+ * - 金額は、会社が承認した販売価格（data/pricing/approvals.ts → lib/products.ts の priceView）から計算する。リモコンは含まない（data/pricing/scope.ts）。
  *   機種のページ・商品カードと同じ値を読むので、一覧と機種のページで金額が食い違わない（ここに金額を手で書かない）。
- * - 1つの欄に出すのは、条件に合う機種のうち、総額が決まっている機種の、いちばん安い価格（「◯◯円〜」）。
+ * - 1つの欄に出すのは、条件に合う機種のうち、価格が決まっている機種の、いちばん安い価格（「◯◯円〜」）。
  *   どの機種の価格かを必ず添える（「〜」の価格だけを大きく見せない）。
- * - 条件に合う機種が無い欄は null（画面では「—」）。機種はあっても総額が無ければ cheapest が null（画面では「無料お見積もり」）。
+ * - 条件に合う機種が無い欄は null（画面では「—」）。機種はあっても価格が無ければ cheapest が null（画面では「無料お見積もり」）。
  * - 行の分け方（号数・機能・置き場所）は、交換の相談で聞く順。ガス給湯器の行には、暖房の機能の付いた熱源機を入れない（機能で絞る）。
  */
 
@@ -25,7 +26,7 @@ type Match = {
 export type PriceCell = {
   /** 条件に合う機種の数 */
   count: number;
-  /** いちばん安い機種と、その標準工事費込みの総額（税込・円） */
+  /** いちばん安い機種と、その標準工事費込み価格（税込・円） */
   cheapest: { product: Product; yen: number } | null;
   /** 商品の一覧を、この条件で絞り込み、標準工事費込みの安い順に並べた URL */
   href: string;
@@ -122,7 +123,7 @@ export type HeroPrice = { label: string; category: CategoryId; yen: number; spec
 
 /**
  * トップの最初の画面に出す、種類ごとの「◯◯円〜」（ガス給湯器〈従来型〉・エコジョーズ・エコキュート）。
- * 種類の中で総額がいちばん安い機種の価格。どの機種の価格か（spec・maker・model）を必ず添える。
+ * 種類の中でいちばん安い機種の価格。どの機種の価格か（spec・maker・model）を必ず添える。
  */
 export function heroPrices(): HeroPrice[] {
   const groups: { label: string; category: CategoryId }[] = [
@@ -137,7 +138,7 @@ export function heroPrices(): HeroPrice[] {
   });
 }
 
-/** 販売価格を決めた日（承認のいちばん新しい日。一覧の下に「◯年◯月◯日時点」と出す） */
+/** 販売価格と、価格に含むものを決めた日（いちばん新しい日。一覧の下に「◯年◯月◯日時点」と出す） */
 export function priceListAsOf(): string | null {
-  return priceApprovals.map((a) => a.approvedAt).sort().at(-1) ?? null;
+  return priceApprovals.length ? ([...priceApprovals.map((a) => a.approvedAt), PRICE_SCOPE_DECIDED_AT].sort().at(-1) ?? null) : null;
 }
