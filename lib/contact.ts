@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { estimateOptions, isTelLike, PHOTO_RULES, photoEstimateOptions, toHalfWidth, type EstimateSelectField, type PhotoEstimateSelectField } from "@/lib/contact-fields";
+import { siteConfig } from "@/lib/site";
 
 /**
  * お見積もりフォームの入力値の検査（サーバー側）。
@@ -148,6 +149,15 @@ export function isContactFormEnabled(): boolean {
  */
 export function isContactFormShown(): boolean {
   return isContactFormEnabled() || process.env.VERCEL_ENV !== "production";
+}
+
+/**
+ * お客様に、受付の控えのメールを自動で送るか（文は lib/contact-mail.ts）。
+ * 2026-12-27 から、何も設定しなければ送る（それまでは CONTACT_AUTOREPLY=1 のときだけ）。
+ * 入り切りは lib/site.ts の contact.autoReply。公開し直さずに止めたいときは、環境変数 CONTACT_AUTOREPLY を 0 にする。
+ */
+export function isAutoReplyOn(): boolean {
+  return siteConfig.contact.autoReply && process.env.CONTACT_AUTOREPLY !== "0";
 }
 
 /**

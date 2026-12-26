@@ -2,21 +2,21 @@
 
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
-import { checkPhotos, estimateSchema, isContactFormEnabled, isLabelReaderEnabled, photoEstimateSchema, sniffImage, type CheckedPhoto, type Estimate, type PhotoEstimate } from "@/lib/contact";
+import { after } from "next/server";
+import { checkPhotos, estimateSchema, isAutoReplyOn, isContactFormEnabled, isLabelReaderEnabled, photoEstimateSchema, sniffImage, type CheckedPhoto } from "@/lib/contact";
 import {
   ESTIMATE_FIELDS,
-  estimateLabels,
   PHOTO_ESTIMATE_FIELDS,
   PHOTO_ESTIMATE_RULES,
   PHOTO_RULES,
   PHOTO_SLOTS,
-  photoEstimateLabels,
   type EstimateField,
   type EstimateState,
   type LabelReadResult,
   type PhotoEstimateField,
   type PhotoEstimateState,
 } from "@/lib/contact-fields";
+import { createSendLimiter, customerMail, staffEstimateMail, staffPhotoMail, type Mail } from "@/lib/contact-mail";
 import { readLabel } from "@/lib/label-reader";
 import { siteConfig, primaryPhone, lineUrl } from "@/lib/site";
 
@@ -28,7 +28,8 @@ import { siteConfig, primaryPhone, lineUrl } from "@/lib/site";
  *   CONTACT_TO_EMAIL   … 受け取るメールアドレス。複数はカンマ区切り（必須）
  *   CONTACT_FROM_EMAIL … 差出人（任意）。未設定なら、コーポレートサイトのドメインの noreply@（下の defaultFrom）。
  *                         Resend で、そのドメインを認証しておくこと
- *   CONTACT_AUTOREPLY  … "1" にすると、メールアドレスを入力した方へ受付のお知らせを送る
+ *   CONTACT_AUTOREPLY  … "0" にすると、お客様への受付の控えのメールを止める（任意。何も入れなければ送る。lib/contact.ts の isAutoReplyOn）
+ * メールの文は lib/contact-mail.ts。
  *
  * 写真は、メールの添付として会社に届くだけで、サーバーにもストレージにも保存しない。
  *
@@ -39,6 +40,10 @@ import { siteConfig, primaryPhone, lineUrl } from "@/lib/site";
  *   3. 送信ごとの番号（token）… 同じ番号の送信が続けて届いたら、2通目は送らずに成功の画面へ（二重送信の防止）
  *   4. 同じ接続元からの、短い時間の連続送信を止める
  * 3 と 4 は、サーバーのメモリに覚えるだけの簡易なもの（サーバーが入れ替わると忘れる）。
+ *
+ * 受付の控えのメール：メールアドレスを入れた方にだけ、会社へのお知らせが送れたあとで、画面を返してから送る（after）。
+ *   送れなくても、お見積もりの依頼は届いている（失敗は記録に残すだけ。画面には出さない・送り直さない）。
+ *   同じアドレスには1時間に2通、同じ送信元（IP）からは1時間に5通まで（会社へのお知らせは、この上限で止めない）。
  *
  * 検査に落ちたときは、入力値をそのまま返す（React 19 のフォームは送信後に入力欄を空にするため）。
  */
@@ -104,32 +109,34 @@ export async function submitEstimate(prev: EstimateState, formData: FormData): P
   const now = Date.now();
   prune(now);
 
-  // 二重送信：同じ番号の送信は、2通目を送らない
+  // 二重送信：同じ番号の送信は、2通目を送らない。
+  // 番号と回数は、メールを送る「前」に記録する（送り終わってから記録すると、同時に届いた送信が、どれも検査を通ってしまう）
   const token = String(formData.get("token") ?? "").slice(0, 80);
   if (token && seenTokens.has(token)) redirect("/contact/thanks");
+  if (token) seenTokens.set(token, now);
 
   // 連続送信：同じ接続元から、短い時間に何度も届いたら止める
   const client = ((await headers()).get("x-forwarded-for") ?? "").split(",")[0].trim() || "unknown";
   const recent = recentByClient.get(client) ?? [];
   if (recent.length >= RATE_MAX) {
+    if (token) seenTokens.delete(token);
     const phone = primaryPhone();
     return fail(`短い時間に続けて送信されたため、受け付けできませんでした。少し時間をおいてお試しいただくか、${phone ? `お電話（${phone}）` : "お電話"}でご連絡ください。`);
   }
+  recentByClient.set(client, [...recent, now]);
 
+  const received = new Date(now);
   try {
-    await sendNotification(parsed.data, photos.photos);
+    await sendMail({ to: recipients(), ...staffEstimateMail(parsed.data, photos.photos.length, received), replyTo: parsed.data.email || undefined, attachments: attachmentsOf(photos.photos) });
   } catch (e) {
+    // 送れなかったときは、同じ番号で送り直せるように戻す
+    if (token) seenTokens.delete(token);
+    recentByClient.set(client, (recentByClient.get(client) ?? []).filter((t) => t !== now));
     console.error("[estimate] 送信に失敗しました", e);
     const phone = primaryPhone();
     return fail(`送信できませんでした。時間をおいてもう一度お試しいただくか、${phone ? `お電話（${phone}）` : "お電話"}${lineUrl() ? "または LINE " : ""}でご連絡ください。`);
   }
-  if (token) seenTokens.set(token, now);
-  recentByClient.set(client, [...recent, now]);
-
-  if (process.env.CONTACT_AUTOREPLY === "1" && parsed.data.email) {
-    // 受付のお知らせは、失敗してもお見積もりの依頼自体は受け付ける
-    await sendAutoReply(parsed.data, photos.photos.length).catch((e) => console.error("[estimate] 受付メールの送信に失敗しました", e));
-  }
+  await sendReceiptLater("estimate", parsed.data.email, () => customerMail("estimate", parsed.data, photos.photos.length, received));
   redirect("/contact/thanks");
 }
 
@@ -145,7 +152,7 @@ function defaultFrom(): string {
 /** 送信先の API。RESEND_API_URL は、手元の試験でにせの受信サーバーへ向けるときだけ使う（本番では入れない） */
 const RESEND_ENDPOINT = `${(process.env.RESEND_API_URL || "https://api.resend.com").replace(/\/+$/, "")}/emails`;
 
-async function sendMail(payload: { to: string[]; subject: string; text: string; replyTo?: string; attachments?: { filename: string; content: string }[] }) {
+async function sendMail(payload: Mail & { to: string[]; replyTo?: string; attachments?: { filename: string; content: string }[]; timeoutMs?: number }) {
   const res = await fetch(RESEND_ENDPOINT, {
     method: "POST",
     headers: { Authorization: `Bearer ${process.env.RESEND_API_KEY}`, "Content-Type": "application/json" },
@@ -157,44 +164,45 @@ async function sendMail(payload: { to: string[]; subject: string; text: string; 
       ...(payload.replyTo ? { reply_to: payload.replyTo } : {}),
       ...(payload.attachments?.length ? { attachments: payload.attachments } : {}),
     }),
-    signal: AbortSignal.timeout(20000),
+    signal: AbortSignal.timeout(payload.timeoutMs ?? 20000),
   });
   if (!res.ok) throw new Error(`Resend ${res.status}: ${(await res.text()).slice(0, 300)}`);
 }
 
-/** 見ていた機種のページを、メールで開ける形にする（本番の URL が決まっていなければ、パスのまま） */
-function pageUrl(path: string): string {
-  if (!path) return "（なし）";
-  const base = (process.env.NEXT_PUBLIC_SITE_URL ?? "").replace(/\/+$/, "");
-  return base ? `${base}${path}` : path;
-}
-
-function estimateText(d: Estimate): string {
-  return ESTIMATE_FIELDS.map((k) => `■ ${estimateLabels[k]}\n${k === "productPage" ? pageUrl(d.productPage) : d[k] || "（未入力）"}`).join("\n\n");
-}
-
-async function sendNotification(d: Estimate, photos: CheckedPhoto[]) {
-  const to = (process.env.CONTACT_TO_EMAIL ?? "")
+function recipients(): string[] {
+  return (process.env.CONTACT_TO_EMAIL ?? "")
     .split(",")
     .map((s) => s.trim())
     .filter(Boolean);
-  const head = [d.area, d.currentGou, d.desiredType].filter(Boolean).join("／");
-  await sendMail({
-    to,
-    subject: `【給湯器のお見積もり依頼】${d.name} 様${head ? `（${head}）` : ""}`,
-    text: `給湯器専門サイトのお見積もりフォームから、ご依頼がありました。\n\n${estimateText(d)}\n\n■ 添付の写真\n${photos.length ? `${photos.length}枚` : "なし"}\n\n────────\n受付日時：${new Date().toLocaleString("ja-JP", { timeZone: "Asia/Tokyo" })}`,
-    replyTo: d.email || undefined,
-    attachments: photos.map((p) => ({ filename: p.filename, content: p.contentBase64 })),
-  });
 }
 
-async function sendAutoReply(d: Estimate, photoCount: number) {
-  const phone = primaryPhone();
-  await sendMail({
-    to: [d.email],
-    subject: `【${siteConfig.name}】お見積もりのご依頼を受け付けました`,
-    text: `${d.name} 様\n\nこのたびは、${siteConfig.name}の給湯器専門サイトから、お見積もりをご依頼いただき、ありがとうございます。\n次の内容で受け付けました。担当者より、お電話またはメールでご連絡します。\n\n${estimateText(d)}\n\n■ 添付の写真\n${photoCount ? `${photoCount}枚` : "なし"}\n\n────────\n${siteConfig.name}${phone ? `\n電話：${phone}` : ""}\n※このメールは送信専用です。`,
-  });
+const attachmentsOf = (photos: CheckedPhoto[]) => photos.map((p) => ({ filename: p.filename, content: p.contentBase64 }));
+
+const HOUR_MS = 60 * 60 * 1000;
+const allowByAddress = createSendLimiter(2, HOUR_MS);
+const allowByIp = createSendLimiter(5, HOUR_MS);
+
+/**
+ * お客様への受付の控えを、画面を返したあとに1回だけ送る。
+ * ここに来るのは、お見積もりの依頼が会社に届いたあと。準備や送信に失敗しても、お客様にもう一度送らせない。
+ */
+async function sendReceiptLater(tag: string, email: string, mail: () => Mail): Promise<void> {
+  try {
+    if (!isAutoReplyOn() || !email) return;
+    // 両方を数える（片方で止まっても、もう片方の数は進める）
+    const byAddress = allowByAddress(email.toLowerCase());
+    const byIp = allowByIp(await clientOf());
+    if (!byAddress || !byIp) return;
+    after(async () => {
+      try {
+        await sendMail({ to: [email], ...mail(), timeoutMs: 10000 });
+      } catch (e) {
+        console.error(`[${tag}] 受付の控えのメールを送れませんでした（お見積もりの依頼は会社に届いています）`, e);
+      }
+    });
+  } catch (e) {
+    console.error(`[${tag}] 受付の控えのメールの準備に失敗しました（お見積もりの依頼は会社に届いています）`, e);
+  }
 }
 
 /* ------------------------------------------------------------------ */
@@ -270,53 +278,37 @@ export async function submitPhotoEstimate(prev: PhotoEstimateState, formData: Fo
 
   const now = Date.now();
   prune(now);
+  // 番号と回数は、メールを送る前に記録する（submitEstimate と同じ）
   const token = String(formData.get("token") ?? "").slice(0, 80);
   if (token && seenTokens.has(token)) redirect("/contact/thanks");
+  if (token) seenTokens.set(token, now);
   const client = await clientOf();
   const recent = recentByClient.get(client) ?? [];
   if (recent.length >= RATE_MAX) {
+    if (token) seenTokens.delete(token);
     const phone = primaryPhone();
     return fail(`短い時間に続けて送信されたため、受け付けできませんでした。少し時間をおいてお試しいただくか、${phone ? `お電話（${phone}）` : "お電話"}でご連絡ください。`);
   }
+  recentByClient.set(client, [...recent, now]);
 
   const modelSource = String(formData.get("modelSource") ?? "");
+  const received = new Date(now);
   try {
-    await sendPhotoNotification(parsed.data, photos.photos, { labelMissing, modelSource });
+    await sendMail({
+      to: recipients(),
+      ...staffPhotoMail(parsed.data, photos.photos.map((p) => p.filename), { labelMissing, modelSource }, received),
+      replyTo: parsed.data.email || undefined,
+      attachments: attachmentsOf(photos.photos),
+    });
   } catch (e) {
+    if (token) seenTokens.delete(token);
+    recentByClient.set(client, (recentByClient.get(client) ?? []).filter((t) => t !== now));
     console.error("[photo-estimate] 送信に失敗しました", e);
     const phone = primaryPhone();
     return fail(`送信できませんでした。時間をおいてもう一度お試しいただくか、${phone ? `お電話（${phone}）` : "お電話"}${lineUrl() ? "または LINE " : ""}でご連絡ください。`);
   }
-  if (token) seenTokens.set(token, now);
-  recentByClient.set(client, [...recent, now]);
+  await sendReceiptLater("photo-estimate", parsed.data.email, () => customerMail("photo", parsed.data, photos.photos.length, received));
   redirect("/contact/thanks");
-}
-
-async function sendPhotoNotification(d: PhotoEstimate, photos: CheckedPhoto[], meta: { labelMissing: boolean; modelSource: string }) {
-  const to = (process.env.CONTACT_TO_EMAIL ?? "")
-    .split(",")
-    .map((s) => s.trim())
-    .filter(Boolean);
-  const head = [d.area, d.currentMaker, d.currentModel].filter(Boolean).join("／");
-  const source =
-    meta.modelSource === "reader"
-      ? "写真から読み取った値（お客様が確認）"
-      : meta.modelSource === "reader-edited"
-        ? "写真から読み取ったあと、お客様が直した値"
-        : d.currentModel
-          ? "お客様の入力"
-          : "";
-  const body = PHOTO_ESTIMATE_FIELDS.map((k) => {
-    const v = k === "productPage" ? pageUrl(d.productPage) : d[k] || "（未入力）";
-    return `■ ${photoEstimateLabels[k]}\n${v}${k === "currentModel" && source ? `\n（${source}）` : ""}`;
-  }).join("\n\n");
-  await sendMail({
-    to,
-    subject: `【写真でかんたん見積もり】${d.name} 様${head ? `（${head}）` : ""}`,
-    text: `給湯器専門サイトの「写真でかんたん見積もり」から、ご依頼がありました。\n\n${body}\n\n■ 添付の写真\n${photos.length}枚（${photos.map((p) => p.filename).join("、")}）${meta.labelMissing ? "\n※ 型番のシールが無い・読めない、と選ばれています" : ""}\n\n────────\n受付日時：${new Date().toLocaleString("ja-JP", { timeZone: "Asia/Tokyo" })}`,
-    replyTo: d.email || undefined,
-    attachments: photos.map((p) => ({ filename: p.filename, content: p.contentBase64 })),
-  });
 }
 
 /* 型番の読み取り：同じ接続元からの回数を制限する（API の使いすぎと、いたずらを防ぐ） */

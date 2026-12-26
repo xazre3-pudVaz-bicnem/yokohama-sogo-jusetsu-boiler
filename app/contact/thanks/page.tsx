@@ -4,6 +4,8 @@ import { LeadEvent } from "@/components/contact/LeadEvent";
 import { Icon } from "@/components/ui/Icon";
 import { LineIcon } from "@/components/ui/LineIcon";
 import { Illust } from "@/components/ui/Photo";
+import { isAutoReplyOn } from "@/lib/contact";
+import { NEXT_STEPS, prepItems } from "@/lib/contact-fields";
 import { buildMetadata } from "@/lib/seo";
 import { siteConfig, primaryPhone, telHref, lineUrl, receptionHours } from "@/lib/site";
 import { Phrase } from "@/components/ui/Phrase";
@@ -35,6 +37,11 @@ export default function ThanksPage() {
                 <Phrase>お見積もりのご依頼を受け付けました</Phrase>
               </h1>
               <p className="mt-5 text-[0.9688rem] leading-[2]">{siteConfig.contact.formNote}お急ぎの場合は、お電話でもご連絡ください。</p>
+              {isAutoReplyOn() && (
+                <p className="mt-2 text-[0.875rem] leading-[1.9]">
+                  メールアドレスを入力された方には、受付の控えのメールを自動でお送りします。届かないときは、迷惑メールのフォルダもご確認ください。
+                </p>
+              )}
             </div>
             <Illust image="illust/pose-ok" width={112} className="hidden h-auto w-28 shrink-0 sm:block" />
           </div>
@@ -42,19 +49,27 @@ export default function ThanksPage() {
           <div className="mt-8 rounded-2xl bg-paper-2 px-5 py-5">
             <h2 className="font-heading text-[0.9688rem] font-black text-navy-900">このあとの流れ</h2>
             <ol className="steps mt-4">
-              <li>
-                <p className="pt-1.5 text-[0.9375rem] font-bold leading-[1.6] text-navy-900">担当者からご連絡します</p>
-                <p className="mt-1 text-[0.875rem] leading-[1.9]">ご入力の内容と写真を確認し、お電話かメールでご連絡します。</p>
-              </li>
-              <li>
-                <p className="pt-1.5 text-[0.9375rem] font-bold leading-[1.6] text-navy-900">機種のご提案と、現地調査の日程のご相談</p>
-                <p className="mt-1 text-[0.875rem] leading-[1.9]">合う機種の候補をお伝えし、設置場所を確かめる日を決めます。</p>
-              </li>
-              <li>
-                <p className="pt-1.5 text-[0.9375rem] font-bold leading-[1.6] text-navy-900">お見積もり</p>
-                <p className="mt-1 text-[0.875rem] leading-[1.9]">本体・リモコン・工事・撤去処分を分けた見積書をお出しします。</p>
-              </li>
+              {NEXT_STEPS.map((s) => (
+                <li key={s.title}>
+                  <p className="pt-1.5 text-[0.9375rem] font-bold leading-[1.6] text-navy-900">
+                    <Phrase>{s.title}</Phrase>
+                  </p>
+                  <p className="mt-1 text-[0.875rem] leading-[1.9]">{s.body}</p>
+                </li>
+              ))}
             </ol>
+          </div>
+
+          <div className="mt-8">
+            <h2 className="font-heading text-[0.9688rem] font-black text-navy-900">
+              <Phrase>お手元にあると、お話が早いもの</Phrase>
+            </h2>
+            <ul className="mt-3 list-disc space-y-1.5 pl-5 text-[0.875rem] leading-[1.85] marker:text-brand-600">
+              {prepItems("estimate").map((p) => (
+                <li key={p}>{p}</li>
+              ))}
+            </ul>
+            <p className="mt-2.5 text-[0.8125rem] leading-[1.85] text-ink-mute">なくても、そのままご相談いただけます。すでにお送りいただいたものは、もう一度お送りいただく必要はありません。</p>
           </div>
 
           <div className="mt-8 flex flex-wrap gap-3">

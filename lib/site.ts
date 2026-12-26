@@ -88,6 +88,11 @@ export const siteConfig = {
     opens: "08:00",
     closes: "18:00",
     formNote: "送信後、内容を確認のうえ、担当者よりお電話またはメールでご連絡します。",
+    /**
+     * フォームにメールアドレスを入れた方へ、受付の控えのメールを自動で送るか（文は lib/contact-mail.ts）。
+     * 止めるときは false にする（送信が終わったページの「受付の控えをお送りします」も出なくなる）。
+     */
+    autoReply: true as boolean,
   },
 
   /** 事業所 */

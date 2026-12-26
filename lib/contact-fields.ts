@@ -106,6 +106,28 @@ export const PHOTO_RULES = {
   accept: "image/jpeg,image/png,image/webp",
 } as const;
 
+/* ------------------------------------------------------------------ */
+/* 送信のあとの案内（送信が終わったページと、お客様への受付の控えのメール）  */
+/* ------------------------------------------------------------------ */
+
+/** どのフォームから送ったか */
+export type FormKind = "estimate" | "photo";
+
+/** このあとの流れ（app/contact/thanks と lib/contact-mail.ts で同じものを出す） */
+export const NEXT_STEPS: readonly { title: string; body: string }[] = [
+  { title: "担当者からご連絡します", body: "ご入力の内容と写真を確認し、お電話かメールでご連絡します。" },
+  { title: "機種のご提案と、現地調査の日程のご相談", body: "合う機種の候補をお伝えし、設置場所を確かめる日を決めます。" },
+  { title: "お見積もり", body: "本体・リモコン・工事・撤去処分を分けた見積書をお出しします。" },
+];
+
+const PREP_LABEL_PHOTOS = ["型番のシール（本体の正面など）の写真", "給湯器の全体と、まわりが写った写真"];
+const PREP_COMMON = ["リモコンの写真（台所と浴室）", "エラーの番号や、お湯が出ないときの様子（不具合があるとき）", "使い始めた年（分かる範囲で）", "マンション・賃貸のときは、管理規約の工事のきまりや、貸主の了承"];
+
+/** お手元にあると、お話が早いもの。写真でかんたん見積もりでは、型番のシールと全体の写真は、もう届いている */
+export function prepItems(kind: FormKind): string[] {
+  return kind === "photo" ? PREP_COMMON : [...PREP_LABEL_PHOTOS, ...PREP_COMMON];
+}
+
 export type EstimateState = {
   status: "idle" | "error" | "unavailable";
   /** 画面の上部に出すメッセージ */
