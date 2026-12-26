@@ -561,7 +561,10 @@ export function toSources(urls: string[], sheet: FactSheet, today: string): Arti
       /* 形の正しくない URL は、あとの検査で不合格になる */
     }
     const title = sourceLabels().get(url) ?? (section ? `${section.title.replace(/^本日確認した公式情報：/, "")}（${host}）` : host);
-    return { title, url, checkedAt: section?.live ? today : section?.checkedAt || today };
+    // 同じページが、前に確かめた節（機種など）と、今日確かめた節（live）の両方の出典になっていることがある。今日確かめたページは、今日の日付にする
+    // （前の節の日付にすると、公開の前の点検が「本日確かめたページが出典に無い」と見て、機種どうしの比較の記事が必ず落ちる。2026-12-26 に直した）
+    const checkedToday = sheet.sections.some((s) => s.live && s.sources.includes(url));
+    return { title, url, checkedAt: checkedToday ? today : section?.checkedAt || today };
   });
 }
 

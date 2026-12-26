@@ -46,6 +46,7 @@ import {
   toMarkdown,
   toRefreshedDraft,
   topicBlocker,
+  toSources,
 } from "@/lib/blog-generator/generate";
 import { fixedKeywordList, fixedKeywordOwner, normalizeKeyword, sameKeyword } from "@/lib/blog-generator/keywords";
 import { fetchLive, parseBudgetGraph, pageHasModel, type Fetcher } from "@/lib/blog-generator/live";
@@ -395,6 +396,15 @@ console.log("9. その日の公式情報の確認（live）");
   check("メーカーのページで掲載を確かめられたら、その節を作る", maker.ok && maker.markdown.includes(p.modelNumber), maker.ok ? "" : maker.reason);
   const makerNg = await fetchLive({ kind: "maker-pages", productIds: [p.id] }, TODAY, async () => "<html><body>生産終了</body></html>");
   check("ページに型番が無ければ、失敗として扱う", !makerNg.ok);
+  // 機種の節（前に確かめた日）と、その日に確かめた節の両方に、同じメーカーのページがあるとき
+  const laterDay = "2030-01-15";
+  const later = await fetchLive({ kind: "maker-pages", productIds: [p.id] }, laterDay, async () => `<html><body>${p.modelNumber}</body></html>`);
+  if (later.ok) {
+    const s3 = withLiveSections(sheet, later.markdown);
+    const both = s3.sections.some((s) => !s.live && s.checkedAt && s.checkedAt !== laterDay && s.sources.includes(p.manufacturerUrl));
+    const dated = toSources([p.manufacturerUrl], s3, laterDay);
+    check("前にも確かめたメーカーのページでも、その日に確かめたら、出典の確認日はその日にする", both && dated[0]?.checkedAt === laterDay, JSON.stringify({ both, dated }));
+  }
 }
 
 /* ------------------------------------------------------------------ */
