@@ -272,3 +272,14 @@ export function officeMapUrl(key: OfficeKey): string {
 export function corporateLink(path = "/"): string {
   return `${siteConfig.corporateUrl}${path.startsWith("/") ? path : `/${path}`}`;
 }
+
+/**
+ * コーポレートサイトにある、同じ地域のページ（外壁塗装・水まわりなど、給湯器以外の工事と、市の補助の案内）。
+ * コーポレートサイトに地域ページがあるのは、横浜市・戸塚区・相模原市だけ。横浜市内のほかの区は、横浜市のページに送る。
+ */
+export function corporateAreaPage(slug: string, areaName: string): { label: string; url: string } | null {
+  if (slug === "totsuka") return { label: "戸塚区の住宅設備・リフォーム", url: corporateLink("/area/totsuka") };
+  if (slug === "sagamihara") return { label: "相模原市の外壁塗装・リフォームと市の補助", url: corporateLink("/area/sagamihara") };
+  if (areaName.startsWith("横浜市")) return { label: "横浜市の住宅設備・リフォーム", url: corporateLink("/area/yokohama") };
+  return null;
+}

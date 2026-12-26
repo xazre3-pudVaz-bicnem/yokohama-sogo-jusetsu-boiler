@@ -50,8 +50,13 @@ export function MobileMenu({
   formLabel: string;
 }) {
   const [open, setOpen] = useState(false);
-  // 一度も開いていないあいだは、中身の組み立てを省く（閉じていても、ページの最初の表示を遅らせるため）
+  // はじめは中身の組み立てを省く（閉じていても、ページの最初の表示を遅らせるため）。
+  // 読み込みが落ち着いたら組み立てておく（開いたときに、メーカーのロゴが遅れて出ないように）
   const [used, setUsed] = useState(false);
+  useEffect(() => {
+    const timer = window.setTimeout(() => setUsed(true), 4000);
+    return () => window.clearTimeout(timer);
+  }, []);
 
   // メニュー内のリンクを押したら閉じる（同じページへのリンクでも閉じるよう、クリックで判定する）
   const closeOnLink = (e: MouseEvent<HTMLDivElement>) => {

@@ -21,7 +21,7 @@ import { products, toCard } from "@/lib/products";
 import { reveal } from "@/lib/reveal";
 import { faqSchema, plainText, serviceSchema } from "@/lib/schema";
 import { buildMetadata, formatDateJa } from "@/lib/seo";
-import { officeMapUrl, receptionHours, siteConfig } from "@/lib/site";
+import { corporateAreaPage, officeMapUrl, receptionHours, siteConfig } from "@/lib/site";
 import { fillTokens } from "@/lib/tokens";
 import { OfficeAddress } from "@/components/ui/OfficeAddress";
 
@@ -75,6 +75,7 @@ export default async function AreaPage({ params }: { params: Promise<{ slug: str
   const picks = pickProducts(a);
   const works = worksOfArea(a.slug);
   const nearby = a.nearby.map((s) => getArea(s)).filter((x): x is Area => !!x);
+  const corporatePage = corporateAreaPage(a.slug, a.name);
   const s = a.stats;
   const asOf = a.statAsOf ?? AREA_STAT_AS_OF;
   const statSources = a.statSources ?? AREA_STAT_SOURCES;
@@ -232,6 +233,15 @@ export default async function AreaPage({ params }: { params: Promise<{ slug: str
             </p>
             <p className="mt-3 text-[0.8125rem] leading-[1.9] text-ink-mute">横浜市戸塚区を中心に、横浜市内と周辺の地域へ伺っています。対応できるかどうかは、ご住所をお知らせいただければお答えします。</p>
           </div>
+          {corporatePage && (
+            <p className="mt-5 text-[0.9375rem] leading-[1.95]">
+              給湯器のほかに、外壁の塗装や水まわりの工事も考えている方へ。給湯器以外の工事と、市の補助は、当社のコーポレートサイトの
+              <a href={corporatePage.url} target="_blank" rel="noopener" className="text-link">
+                {corporatePage.label}
+              </a>
+              のページにまとめています。
+            </p>
+          )}
         </div>
       </section>
 
