@@ -66,7 +66,7 @@ export default function EcoJozuPage() {
         </div>
       </section>
 
-      <section aria-labelledby="mechanism" className="bg-white">
+      <section aria-labelledby="mechanism" className="cv bg-white">
         <div className="container-x section">
           <SectionSplit heading={<SectionHeading id="mechanism" eyebrow="仕組み" title="排気の熱を、もう一度使う" lead="ノーリツとリンナイの説明によると、エコジョーズは二次熱交換器で排気の熱を回収し、水をあらかじめ温めてから、炎で設定の温度まで沸かします。" />}>
             <Figure name="ecojozu-mechanism" />

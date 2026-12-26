@@ -13,7 +13,7 @@ import { usePathname } from "next/navigation";
  *      判定は IntersectionObserver の結果だけで行う。
  *    - キーボードでフォーカスが移った要素は、画面に入ったかどうかに関係なく、すぐに現れた状態にする。
  *
- * 2. ページ内リンク … 描画を後回しにしている区画（.cv）は、画面に入るまで仮の高さで置かれている。
+ * 2. ページ内リンク … 描画を後回しにしている区画（.cv・.cv-cards・.cv-card・.cv-row）は、画面に入るまで仮の高さで置かれている。
  *    スクロールの途中で手前の区画が本当の高さに変わると着地点がずれるので、
  *    飛ぶ前に「行き先より手前にある区画」を先に描画させてから移動する。
  *    行き先がまだ現れていない（下にずらしてある）ときは、先に現れた状態にしておく（settle）。
@@ -81,7 +81,7 @@ export function RevealObserver() {
 
     // ── ページ内リンク：行き先より手前（と、行き先を含む）区画を先に描画させる
     const showBefore = (target: Element) => {
-      document.querySelectorAll<HTMLElement>(".cv").forEach((el) => {
+      document.querySelectorAll<HTMLElement>(".cv, .cv-cards, .cv-card, .cv-row").forEach((el) => {
         if (el.contains(target) || el.compareDocumentPosition(target) & Node.DOCUMENT_POSITION_FOLLOWING) {
           el.style.contentVisibility = "visible";
         }

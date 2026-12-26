@@ -301,6 +301,42 @@
       contain-intrinsic-size: auto 640px;
     }
   }
+  /* 機種のカードの並び（メーカーごとの固まり）。カードは数が多く、最初に全部を組み立てると、スマホで文字が出るまでが1秒ほど遅れる。
+     仮の高さは、カードの段の数（CategoryProducts.tsx が渡す）から計算して、実際の高さに近づける */
+  .cv-cards {
+    content-visibility: auto;
+    contain-intrinsic-size: auto calc(var(--rows-1) * 47.5rem);
+    overflow-clip-margin: 3rem;
+  }
+  /* 価格の一覧の行（1行に価格の欄が1つか2つ）。一覧は最初の画面のすぐ下にあり、区画ごと後回しにしても先に組み立てられるので、行ごとに分ける */
+  .cv-row {
+    content-visibility: auto;
+    contain-intrinsic-size: auto calc(var(--cells) * 8rem);
+  }
+  /* 一覧のページの、7枚目からのカード（1枚ずつ）。影が切れないよう、切り抜きの範囲を広げられるブラウザだけ */
+  @supports (overflow-clip-margin: 1px) {
+    .cv-card {
+      content-visibility: auto;
+      contain-intrinsic-size: auto 48rem;
+      overflow-clip-margin: 2rem;
+    }
+  }
+  @media (min-width: 40rem) {
+    .cv-row {
+      contain-intrinsic-size: auto calc(var(--cells) * 9.5rem);
+    }
+    .cv-cards {
+      contain-intrinsic-size: auto calc(var(--rows-2) * 47rem);
+    }
+  }
+  @media (min-width: 64rem) {
+    .cv-row {
+      contain-intrinsic-size: auto calc(var(--cells) * 7rem);
+    }
+    .cv-cards {
+      contain-intrinsic-size: auto calc(var(--rows-3) * 47.5rem);
+    }
+  }
 
   /* ── 地色の帯と、飾り ─────────────────────────────── */
   .band {

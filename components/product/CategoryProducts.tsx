@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import Link from "next/link";
 import { MakerLogo } from "@/components/brand/MakerLogo";
 import { ProductCard } from "@/components/product/ProductCard";
@@ -5,6 +6,9 @@ import { Icon } from "@/components/ui/Icon";
 import type { CategoryId } from "@/data/products/types";
 import { activeBrands, productsByCategory, toCard } from "@/lib/products";
 import { Phrase } from "@/components/ui/Phrase";
+
+/** カードの段の数（1列・2列・3列のとき）。後回しにするあいだの仮の高さに使う（app/globals.css の .cv-cards） */
+const rowsStyle = (n: number) => ({ "--rows-1": n, "--rows-2": Math.ceil(n / 2), "--rows-3": Math.ceil(n / 3) }) as CSSProperties;
 
 /**
  * 種類のページに置く、掲載機種の一覧（メーカーごとにまとめる）。
@@ -19,7 +23,7 @@ export function CategoryProducts({ categories, filterHref }: { categories: Categ
   return (
     <div className="space-y-12">
       {groups.map((g) => (
-        <div key={g.b.id}>
+        <div key={g.b.id} className="cv-cards" style={rowsStyle(g.items.length)}>
           <div className="mb-5 flex flex-wrap items-end justify-between gap-3 border-b-2 border-navy-900 pb-2">
             <h3 className="flex items-center gap-3 font-heading text-lg font-bold text-navy-900">
               <MakerLogo logo={g.b.logo} name={g.b.name} height={26} decorative />

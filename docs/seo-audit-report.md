@@ -1,6 +1,6 @@
 # SEO 監査の結果
 
-- 実行：2026-12-26T22:33:57.154Z（本番 URL https://www.yokoju-boiler.com でビルド）
+- 実行：2026-12-26T23:31:40.291Z（本番 URL https://www.yokoju-boiler.com でビルド）
 - ページ数：202（sitemap 195）
 - 誤り：0件／注意：0件
 

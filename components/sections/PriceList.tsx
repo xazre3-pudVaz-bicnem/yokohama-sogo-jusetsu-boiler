@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import Link from "next/link";
 import { Icon } from "@/components/ui/Icon";
 import { Phrase } from "@/components/ui/Phrase";
@@ -87,7 +88,7 @@ function PriceRows({ rows, label }: { rows: PriceListRow[]; label: string }) {
   return (
     <ul aria-label={label} className="mt-3 rounded-[1.25rem] border-4 border-pop-yellow bg-white px-2.5 sm:px-6">
       {rows.map((r) => (
-        <li key={r.id} className="border-b-2 border-dotted border-silver-300 py-3.5 last:border-b-0 sm:grid sm:grid-cols-[9.5rem_minmax(0,1fr)] sm:items-center sm:gap-5 sm:py-5">
+        <li key={r.id} style={{ "--cells": r.cells.length } as CSSProperties} className="cv-row border-b-2 border-dotted border-silver-300 py-3.5 last:border-b-0 sm:grid sm:grid-cols-[9.5rem_minmax(0,1fr)] sm:items-center sm:gap-5 sm:py-5">
           <p className="px-1 leading-snug sm:px-0">
             <span className="font-heading text-[1rem] font-black text-ink sm:block sm:text-[1.125rem]">
               <Phrase>{r.label}</Phrase>
@@ -192,7 +193,7 @@ function PriceItem({ variant, cell }: { variant: string; cell: PriceCell | null 
 function PriceNotes() {
   const asOf = priceListAsOf();
   return (
-    <div className="mt-4 space-y-2.5 text-[0.8125rem] leading-[1.9] text-ink-body">
+    <div className="cv mt-4 space-y-2.5 text-[0.8125rem] leading-[1.9] text-ink-body [contain-intrinsic-size:auto_460px] sm:[contain-intrinsic-size:auto_250px]">
       <p>
         価格は、{includesText}を含む、税込の標準工事費込み価格です{asOf ? `（${formatDateJa(asOf)}時点）` : ""}。{remoteSeparate?.text}各行は、その条件でいちばん安い機種の価格で、押すと同じ条件の機種を安い順に見られます。
       </p>

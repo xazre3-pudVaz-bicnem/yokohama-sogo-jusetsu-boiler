@@ -73,7 +73,7 @@ export default function EcocutePage() {
         </div>
       </section>
 
-      <section aria-labelledby="mechanism" className="bg-white">
+      <section aria-labelledby="mechanism" className="cv bg-white">
         <div className="container-x section">
           <SectionSplit heading={<SectionHeading id="mechanism" eyebrow="仕組み" title="空気の熱でお湯を沸かして、ためておく" lead="エアコンの暖房と同じ原理で、外の空気の熱をくみ上げます（日本冷凍空調工業会の説明）。" />}>
             <Figure name="ecocute-mechanism" />

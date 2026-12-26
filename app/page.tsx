@@ -226,7 +226,7 @@ export default async function HomePage() {
       </section>
 
       {/* 1-3. 標準工事費込み価格の一覧（2026-12-26。それまで、当社の価格は機種のページだけにあり、トップにはメーカー希望小売価格の幅だけが出ていた。金額は商品データから計算） */}
-      <section aria-labelledby="cost" data-ga-location="home_price" className="bg-white">
+      <section aria-labelledby="cost" data-ga-location="home_price" className="cv bg-white [contain-intrinsic-size:auto_3450px] sm:[contain-intrinsic-size:auto_2900px]">
         <div className="container-x section">
           <Heading id="cost" eyebrow="交換費用" lead="種類ごとの、標準工事費込みの価格（税込）です。金額は、機種のページと同じです。設置の条件で追加の工事が要るときは、現地を確かめてから、内訳を分けた見積書でお伝えします。">
             <Phrase>給湯器の</Phrase>
@@ -264,7 +264,7 @@ export default async function HomePage() {
       </section>
 
       {/* 2. お知らせ（赤いリボン＋バナーの横送り） */}
-      <section aria-labelledby="news" className="bg-white pb-10 pt-4 sm:pb-14">
+      <section aria-labelledby="news" className="cv bg-white pb-10 pt-4 [contain-intrinsic-size:auto_600px] sm:pb-14">
         <div className="text-center">
           <h2 id="news" className="ribbon text-[1.125rem] sm:text-[1.375rem]">
             ヨコジュウ NEWS
@@ -376,7 +376,7 @@ export default async function HomePage() {
       </section>
 
       {/* 3. 取り扱いメーカー（水玉の帯に白いパネル） */}
-      <section aria-labelledby="makers" className="band band-dots py-14 sm:py-20">
+      <section aria-labelledby="makers" className="cv band band-dots py-14 [contain-intrinsic-size:auto_680px] sm:py-20 sm:[contain-intrinsic-size:auto_460px]">
         <div className="container-x">
           <div className="mx-auto max-w-5xl rounded-[2rem] bg-white px-5 py-8 shadow-[var(--shadow-card)] sm:px-10 sm:py-10">
             <ManufacturerLogoGrid headingId="makers" />
@@ -385,7 +385,7 @@ export default async function HomePage() {
       </section>
 
       {/* 4. ヨコジュウの紹介と、掲載機種の数 */}
-      <section aria-labelledby="about-site" className="bg-white">
+      <section aria-labelledby="about-site" className="cv bg-white [contain-intrinsic-size:auto_550px] lg:[contain-intrinsic-size:auto_430px]">
         <div className="container-x section grid items-center gap-x-14 gap-y-8 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
           <div {...reveal()}>
             <h2 id="about-site" className="font-heading text-[clamp(1.125rem,0.95rem+0.9vw,1.625rem)] font-black leading-[2.2] tracking-[0.12em] text-ink">
@@ -419,7 +419,8 @@ export default async function HomePage() {
       </section>
 
       {/* 5. ご相談から工事まで（大きな丸） */}
-      <section aria-labelledby="one-window" className="bg-white pb-16 sm:pb-24">
+      {/* 絵が区画の上にはみ出すので、上の余白を区画の中に取り、同じだけ上へ戻している（後回しにした区画は、はみ出した絵が切れるため） */}
+      <section aria-labelledby="one-window" className="cv relative -mt-16 bg-white pb-16 pt-16 [contain-intrinsic-size:auto_640px] sm:pb-24 sm:[contain-intrinsic-size:auto_820px]">
         <div className="container-x">
           <div className="relative mx-auto flex max-w-[42rem] flex-col items-center justify-center rounded-[3rem] border-[10px] border-[#ffe795] bg-white px-6 pb-20 pt-24 text-center outline-2 outline-dashed outline-offset-[-22px] outline-[#ffe795] sm:aspect-square sm:rounded-full sm:px-20 sm:pb-16 sm:pt-16">
             <Image src={mascotPoint.src} width={mascotPoint.width} height={mascotPoint.height} alt="" sizes="140px" className="absolute -top-14 left-1/2 h-auto w-[8.5rem] -translate-x-1/2" />
@@ -815,9 +816,9 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* 15. 施工事例（当社の現場の写真。架空の事例は載せない）。写真の札が並ぶので、cv（描画の後回し）は付けない */}
+      {/* 15. 施工事例（当社の現場の写真。架空の事例は載せない）。写真の札が並ぶ高い区画なので、仮の高さを決めてある */}
       {works.length > 0 && (
-        <section aria-labelledby="works" className="bg-white">
+        <section aria-labelledby="works" className="cv bg-white [contain-intrinsic-size:auto_2000px] sm:[contain-intrinsic-size:auto_1450px] lg:[contain-intrinsic-size:auto_950px]">
           <div className="container-x section">
             <Heading id="works" eyebrow="施工事例" lead="当社が工事をした現場の写真です。工事の前と後と、銘板で確かめた型番を載せています。">
               給湯器の施工事例

@@ -64,7 +64,7 @@ export default function GasWaterHeaterPage() {
         </div>
       </section>
 
-      <section aria-labelledby="types" className="bg-white">
+      <section aria-labelledby="types" className="cv bg-white">
         <div className="container-x section">
           <SectionSplit heading={<SectionHeading id="types" eyebrow="2つの種類" title="従来型とエコジョーズ" lead="どちらもガスでお湯を沸かします。違いは、排気の熱を回収するかどうかです。" />}>
             <div className="table-wrap border border-silver-200" tabIndex={0} role="region" aria-label="従来型とエコジョーズの比較" {...reveal()}>

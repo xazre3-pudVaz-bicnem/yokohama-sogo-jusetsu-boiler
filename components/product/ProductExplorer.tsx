@@ -227,7 +227,7 @@ export function ProductExplorer({ items, groups }: { items: ProductCardData[]; g
         ) : (
           <ul className="mt-6 grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
             {shown.map((item, index) => (
-              <li key={item.id}>
+              <li key={item.id} className={index > 5 ? "cv-card" : undefined}>
                 <ProductCard item={item} headingLevel="h2" action={<CompareToggle id={item.id} model={item.modelNumber} variant="compact" />} sizes="(min-width: 1280px) 280px, (min-width: 640px) 44vw, 92vw" priority={index === 0} />
               </li>
             ))}
