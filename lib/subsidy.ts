@@ -1,5 +1,6 @@
 import budget from "@/data/subsidy/budget.generated.json";
-import { kyutouShoene2026 } from "@/data/subsidy/programs";
+import { kyutou2027Plan, kyutouShoene2026, yokohamaYgrep2026 } from "@/data/subsidy/programs";
+import { formatDateJa } from "@/lib/seo";
 import { siteConfig } from "@/lib/site";
 
 /**
@@ -38,6 +39,32 @@ export function kyutouPhase(now: Date = new Date(), b: { percent: number; asOf: 
   const phase = programPhase(kyutouShoene2026, now);
   if (phase !== "ended" && b.percent >= 100 && daysBetween(b.asOf, todayJst(now)) <= BUDGET_STALE_DAYS) return "ended";
   return phase;
+}
+
+/** 横浜市のポイント還元（YGrEP・2026年度）の申請の受付期間が過ぎたか。2027年度の実施は発表されていない（2026-12-26） */
+export function ygrepEnded(now: Date = new Date()): boolean {
+  return programPhase(yokohamaYgrep2026, now) === "ended";
+}
+
+/** 受付期間が過ぎたことを伝える文。過ぎていなければ null */
+export function ygrepEndedNote(now: Date = new Date()): string | null {
+  if (!ygrepEnded(now)) return null;
+  return `${yokohamaYgrep2026.fiscal}（2026年度）の申請の受付期間は、${formatDateJa(yokohamaYgrep2026.applicationDeadline)}で過ぎました。2027年度の実施は、まだ発表されていません（${formatDateJa(yokohamaYgrep2026.verifiedAt)}時点）。`;
+}
+
+/** 国の2027年度の予算案での、給湯器の種類ごとの予定の額。種類を選ばない場合は3種類をまとめて書く */
+export function plan2027Sentence(category?: "ecocute" | "hybrid" | "enefarm"): string {
+  const n = kyutou2027Plan;
+  const premise = `対象は、${formatDateJa(n.constructionFrom)}以降に着手し、${formatDateJa(n.completionFrom)}以降に完了する工事の予定です。`;
+  if (category === "enefarm") {
+    return `従来型の給湯器からエネファームに取り替える場合は1台${manYen(n.replace.enefarm.high)}、より高性能な機種への更新は${manYen(n.upgrade.enefarm)}の予定です。${premise}`;
+  }
+  if (category) {
+    const name = category === "ecocute" ? "エコキュート" : "ハイブリッド給湯器";
+    const r = n.replace[category];
+    return `従来型の給湯器から${name}に取り替える場合は1台${manYen(r.base)}（性能のより高い機種は${manYen(r.high)}）、より高性能な機種への更新は${manYen(n.upgrade[category])}の予定です。${premise}`;
+  }
+  return `従来型の給湯器から取り替える場合の予定の額は、エコキュートが1台${manYen(n.replace.ecocute.base)}〜${manYen(n.replace.ecocute.high)}、ハイブリッド給湯器が${manYen(n.replace.hybrid.base)}〜${manYen(n.replace.hybrid.high)}、エネファームが${manYen(n.replace.enefarm.high)}です。${premise}`;
 }
 
 /** 画面に出す、状態の短い表記 */

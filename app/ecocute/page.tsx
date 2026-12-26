@@ -5,6 +5,7 @@ import { KyutouAmounts, YgrepSummary } from "@/components/content/Widgets";
 import { Figure } from "@/components/diagram/Figures";
 import { CategoryProducts } from "@/components/product/CategoryProducts";
 import { JsonLd } from "@/components/seo/JsonLd";
+import { NextYearNotice } from "@/components/sections/NextYearNotice";
 import { FieldNote } from "@/components/ui/FieldNote";
 import { Icon } from "@/components/ui/Icon";
 import { PageHero } from "@/components/ui/PageHero";
@@ -124,9 +125,10 @@ export default function EcocutePage() {
 
       <section aria-labelledby="subsidy" className="cv band band-cream section">
         <div className="container-x">
-          <SectionSplit heading={<SectionHeading id="subsidy" eyebrow="補助金" title="国の補助と、横浜市のポイント還元" lead="国のリストに登録された機種は、給湯省エネ2026事業の対象です。横浜市では、太陽光発電のある家なら、市のポイント還元も合わせて使える場合があります。" />}>
+          <SectionSplit heading={<SectionHeading id="subsidy" eyebrow="補助金" title="国の補助と、横浜市のポイント還元" lead="国のリストに登録された機種は、給湯省エネ2026事業の対象です。2027年度は、従来型の給湯器からの取り替えの額が大きくなる予定です（予算案）。" />}>
             <div className="space-y-6" {...reveal()}>
               <KyutouAmounts />
+              <NextYearNotice category="ecocute" />
               <YgrepSummary />
               <Link href="/subsidy/ecocute" className="link-arrow">
                 <span>
@@ -140,7 +142,7 @@ export default function EcocutePage() {
                   <Phrase>太陽光発電のご相談は、同じ会社の専門サイトで</Phrase>
                 </p>
                 <p className="mt-2 text-[0.9063rem] leading-[1.9]">
-                  エコキュートの横浜市のポイント還元は、太陽光発電があることが条件のひとつです。太陽光発電を新しく載せる、すでにある太陽光に蓄電池を足す、パワコンを交換する、といったご相談は、同じ会社が運営する太陽光発電・蓄電池の専門サイト「{siteConfig.solarSite.name}」でご案内しています。
+                  横浜市のポイント還元（2026年度）のエコキュートは、太陽光発電があることが条件のひとつでした。太陽光発電を新しく載せる、すでにある太陽光に蓄電池を足す、パワコンを交換する、といったご相談は、同じ会社が運営する太陽光発電・蓄電池の専門サイト「{siteConfig.solarSite.name}」でご案内しています。
                 </p>
                 <p className="mt-3 flex flex-wrap gap-x-8 gap-y-1">
                   <a href={siteConfig.solarSite.url} className="link-arrow" target="_blank" rel="noopener">

@@ -1,7 +1,7 @@
 import { AREA_STAT_AS_OF, AREA_STAT_SOURCES, AREA_STAT_VERIFIED_AT, publishedAreas, type Area } from "@/data/areas";
 import { categories, getCategory, installationLabels } from "@/data/categories";
 import type { Product } from "@/data/products/types";
-import { chintaiShoene2026 as chintai, kyutouShoene2026 as k, miraiEco2026 as mirai, yokohamaYgrep2026 as y } from "@/data/subsidy/programs";
+import { chintaiShoene2026 as chintai, kyutou2027Plan as n, kyutouShoene2026 as k, miraiEco2026 as mirai, yokohamaYgrep2026 as y } from "@/data/subsidy/programs";
 import { works } from "@/data/works";
 import { unknownModelTokens } from "@/lib/blog-generator/model-numbers";
 import { getBrand, priceView, productPath, products } from "@/lib/products";
@@ -80,7 +80,7 @@ function subsidyCore(): string {
     `補助額（1台ごとの定額）：エコキュート${perUnit(k.base.ecocute)}（性能加算${perUnit(k.performanceBonus.ecocute)}）、ハイブリッド給湯機${perUnit(k.base.hybrid)}（性能加算${perUnit(k.performanceBonus.hybrid)}）、エネファーム${perUnit(k.base.enefarm)}`,
     `期限：${date(k.constructionFrom)}以降に着手した工事が対象。交付申請の予約は遅くとも${date(k.reservationDeadline)}、交付申請は遅くとも${date(k.applicationDeadline)}まで。予算の上限に達した時点で、期限の前でも終わる`,
     "対象かどうかは型番で決まる（国の「補助対象製品の検索」）。申請は、国に登録された事業者（給湯省エネ事業者）が行い、お客様が自分で申請することはできない",
-    `横浜市の${y.shortName}（ポイントなどの還元）は、エコキュート（太陽光発電があることが条件）とエネファームが対象。ハイブリッド給湯器・エコジョーズは対象外`,
+    `横浜市の${y.shortName}（ポイントなどの還元）は、エコキュート（太陽光発電があることが条件）とエネファームが対象。ハイブリッド給湯器・エコジョーズは対象外。${y.fiscal}（2026年度）の申請は${date(y.applicationDeadline)}まで（2027年度は未発表）`,
     `エコジョーズが補助の対象になるのは、${mirai.name}（断熱の改修と一緒に替える）と、${chintai.name}（賃貸集合住宅のオーナー）だけ${chintai.status === "closed" ? `（${chintai.name}は、${date(chintai.closedAt)}に予算の上限に達し、受付を終了した）` : ""}`,
   ]);
 }
@@ -114,6 +114,19 @@ function chintaiSection(): string {
     `対象：${chintai.target}。賃貸の集合住宅で、従来型の給湯器をエコジョーズ・エコフィールに替える工事`,
     `補助額：追いだき機能なし${perUnit(chintai.base.withoutReheat)}、追いだき機能あり${perUnit(chintai.base.withReheat)}。決められたドレン排水の工事を行うと${perUnit(chintai.bonus)}の加算。${chintai.unitLimit}。予算${chintai.budgetOkuYen}億円`,
     ...(chintai.status === "closed" ? [`受付の状況：${date(chintai.closedAt)}に予算の上限に達し、交付申請の受付を終了した（${date(chintai.statusVerifiedAt)}に公式のトップで確認。いまは使えない。使える制度として書かない）`] : []),
+  ]);
+}
+
+/** 国の2027年度の予算案（2026-12-25 閣議決定）。題材の facts に id「plan-2027」を挙げた記事だけが読む */
+function plan2027(): string {
+  const { upgrade: u, replace: r, chintai: ch, urls } = n;
+  return section("国の2027年度の給湯器の補助（予算案・予定）", "plan-2027", n.verifiedAt, [urls.press, urls.waterHeater, urls.chintai, urls.reform], [
+    `${date(n.decidedOn)}に閣議決定された予算案（${n.budgetOkuYen}億円）。国会での成立が前提なので、必ず「予定」と書く`,
+    `従来型の給湯器から取り替える場合（1台あたり・予定）：エコキュート${manYen(r.ecocute.base)}（性能のより高い機種は${manYen(r.ecocute.high)}）、ハイブリッド給湯機${manYen(r.hybrid.base)}（性能のより高い機種は${manYen(r.hybrid.high)}）、エネファーム${manYen(r.enefarm.high)}`,
+    `より高性能な給湯器を導入する場合（1台あたり・予定）：エコキュート${manYen(u.ecocute)}、ハイブリッド給湯機${manYen(u.hybrid)}、エネファーム${manYen(u.enefarm)}。同等の性能の機種への更新は、支援をしぼる方針`,
+    `対象になる工事の時期（予定・調整中）：${date(n.constructionFrom)}以降に着手し、${date(n.completionFrom)}以降に完了する工事`,
+    `自宅のガス給湯器・エコジョーズは対象外。既存の賃貸集合住宅で従来型からエコジョーズ・エコフィールに替える場合は、追いだき機能なし${manYen(ch.withoutReheat)}／台、あり${manYen(ch.withReheat)}／台の予定（工事の内容によって${manYen(ch.bonus)}の加算）`,
+    "受付の開始日・手続き・対象製品・撤去の加算・「従来型」の範囲は未発表（予想して書かない）",
   ]);
 }
 
@@ -212,7 +225,7 @@ function productList(categoryId: Product["category"]): string {
 
 /** ファイルの自動生成の部分の全体（目印は含まない） */
 export function generatedFacts(): string {
-  return [company(), subsidyCore(), kyutou(), miraiEco(), chintaiSection(), ygrep(), wards(), ...categories.map((c) => productList(c.id))].filter((x): x is string => !!x).join("\n\n");
+  return [company(), subsidyCore(), kyutou(), plan2027(), miraiEco(), chintaiSection(), ygrep(), wards(), ...categories.map((c) => productList(c.id))].filter((x): x is string => !!x).join("\n\n");
 }
 
 /* ------------------------------------------------------------------ */

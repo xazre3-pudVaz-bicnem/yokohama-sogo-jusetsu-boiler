@@ -193,7 +193,8 @@ export const yokohamaYgrep2026 = {
   shortName: "YGrEP（ワイグレップ）",
   fiscal: "令和8年度",
   operator: "横浜市",
-  verifiedAt: "2026-10-14",
+  verifiedAt: "2026-12-26",
+  /** 予算に達したと市が知らせたときだけ "closed" にする（期限の日付を過ぎると、画面の表示は自動で「受付期間は過ぎました」に替わる。lib/subsidy.ts の ygrepEnded） */
   status: "open" as "open" | "closed",
   kind: "キャッシュレスポイントなどの還元（補助金ではありません）",
   /** 還元額（1件あたり・円分） */
@@ -223,6 +224,40 @@ export const yokohamaYgrep2026 = {
   },
 } as const;
 
+/**
+ * 国の2027年度（令和9年度）の給湯器の補助。2026-12-25 に閣議決定された予算案の資料の内容。
+ * - 国会で予算が成立することが前提の「予定」。画面では、必ず「予定」「予算案」と添える。
+ * - 受付の開始日・事務局・対象製品リスト・登録事業者の手続き・撤去加算の有無・「従来型給湯器」の範囲は、資料に書かれていない（推測で埋めない）。
+ * - 正式な制度（事務局の公式サイト）が出たら、kyutouShoene2026 と同じ形の新しいデータを作り、/subsidy/2027 を書き直す。
+ */
+export const kyutou2027Plan = {
+  id: "kyutou-2027-plan",
+  label: "2027年度の給湯器の補助（国の予算案）",
+  campaign: "住宅省エネ2027キャンペーン",
+  decidedOn: "2026-12-25",
+  verifiedAt: "2026-12-26",
+  budgetOkuYen: 398,
+  /** より高性能な給湯器を導入する場合（B要件・1台あたり・円） */
+  upgrade: { ecocute: 70000, hybrid: 90000, enefarm: 140000 },
+  /** 従来型の給湯器から取り替える場合（1台あたり・円）。base＝A要件、high＝B要件。エネファームに A要件の区分は無い */
+  replace: {
+    ecocute: { base: 100000, high: 130000 },
+    hybrid: { base: 130000, high: 150000 },
+    enefarm: { base: null, high: 200000 },
+  },
+  /** 対象になる工事の時期（資料に「調整中」の印が付いている） */
+  constructionFrom: "2026-12-25",
+  completionFrom: "2027-04-01",
+  /** 既存の賃貸集合住宅で、従来型からエコジョーズ・エコフィールに取り替える場合（1台あたり・円） */
+  chintai: { budgetOkuYen: 30, withoutReheat: 30000, withReheat: 50000, bonus: 30000 },
+  urls: {
+    press: "https://www.mlit.go.jp/report/press/house04_hh_001386.html",
+    waterHeater: "https://www.mlit.go.jp/report/press/content/002052611.pdf",
+    chintai: "https://www.mlit.go.jp/report/press/content/002052612.pdf",
+    reform: "https://www.mlit.go.jp/report/press/content/002052431.pdf",
+  },
+} as const;
+
 /** 出典の一覧（ページの末尾に出す） */
 export const subsidySources = {
   kyutouShoene: [
@@ -235,6 +270,12 @@ export const subsidySources = {
   ecocute: [{ label: "給湯省エネ2026事業【公式】対象機器の詳細（エコキュート）", url: kyutouShoene2026.urls.ecocute }] as SourceRef[],
   enefarm: [{ label: "給湯省エネ2026事業【公式】対象機器の詳細（エネファーム）", url: kyutouShoene2026.urls.enefarm }] as SourceRef[],
   productSearch: [{ label: "住宅省エネ2026キャンペーン【公式】補助対象製品の検索", url: kyutouShoene2026.urls.productSearch }] as SourceRef[],
+  plan2027: [
+    { label: "国土交通省 報道発表（2026年12月25日）3省連携による住宅の省エネ化の支援", url: kyutou2027Plan.urls.press },
+    { label: "資源エネルギー庁の資料：高効率給湯器の導入を促進する事業（令和9年度予算案）", url: kyutou2027Plan.urls.waterHeater },
+    { label: "資源エネルギー庁の資料：既存の賃貸集合住宅のエコジョーズ等への取り替え（令和9年度予算案）", url: kyutou2027Plan.urls.chintai },
+    { label: "3省の資料：リフォームの支援の一覧と、対象になる工事の時期（令和9年度予算案）", url: kyutou2027Plan.urls.reform },
+  ] as SourceRef[],
   operatorSearch: [{ label: "住宅省エネ2026キャンペーン【公式】登録事業者の検索", url: kyutouShoene2026.urls.operatorSearch }] as SourceRef[],
   miraiEco: [
     { label: "みらいエコ住宅2026事業【公式】対象要件の詳細（リフォーム）", url: miraiEco2026.urls.reform },

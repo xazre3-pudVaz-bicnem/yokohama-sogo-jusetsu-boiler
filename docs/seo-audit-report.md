@@ -1,7 +1,7 @@
 # SEO 監査の結果
 
-- 実行：2026-12-25T08:40:20.249Z（本番 URL https://www.yokoju-boiler.com でビルド）
-- ページ数：198（sitemap 191）
+- 実行：2026-12-26T01:52:45.666Z（本番 URL https://www.yokoju-boiler.com でビルド）
+- ページ数：199（sitemap 192）
 - 誤り：0件／注意：0件
 
 ## 誤り
@@ -23,7 +23,7 @@
 | /area/fujisawa | 藤沢市 給湯器交換 | 藤沢市の給湯器交換｜海の近くの住まいと、景観の決まりのある地区 | 3808 | 21 |  |
 | /area/hodogaya | 保土ケ谷区 給湯器交換 | 保土ケ谷区の給湯器交換｜坂の多い住宅地での搬入と設置 | 3499 | 22 |  |
 | /area/isogo | 磯子区 給湯器交換 | 磯子区の給湯器交換｜洋光台・汐見台など丘陵の住宅地 | 3415 | 22 |  |
-| /area/izumi | 泉区 給湯器交換 | 泉区の給湯器交換｜一戸建てが多い区の機種の選び方｜横浜総合住設 | 3690 | 23 |  |
+| /area/izumi | 泉区 給湯器交換 | 泉区の給湯器交換｜一戸建てが多い区の機種の選び方｜横浜総合住設 | 3716 | 23 |  |
 | /area/kamakura | 鎌倉市 給湯器交換 | 鎌倉市の給湯器交換｜風致地区と谷戸の戸建て住宅｜横浜総合住設 | 3985 | 20 |  |
 | /area/kanagawa | 神奈川区 給湯器交換 | 神奈川区の給湯器交換｜賃貸の住まいと坂の多い住宅地で確かめること | 4110 | 22 |  |
 | /area/kanazawa | 金沢区 給湯器交換 | 金沢区の給湯器交換｜海と丘陵の住まいで確かめること | 3444 | 19 |  |
@@ -34,13 +34,13 @@
 | /area/naka | 中区 給湯器交換 | 中区の給湯器交換｜関内・山手・本牧の住まいで確かめること | 3757 | 20 |  |
 | /area/nishi | 西区 給湯器交換 | 西区の給湯器交換｜横浜駅・みなとみらいのマンションと丘の住宅地 | 3641 | 21 |  |
 | /area/sagamihara | 相模原市 給湯器交換 | 相模原市の給湯器交換｜団地・マンションと戸建ての給湯器 | 3876 | 19 |  |
-| /area/sakae | 栄区 給湯器交換 | 栄区の給湯器交換｜丘陵の住宅地と古い住宅での確認点 | 3604 | 23 |  |
+| /area/sakae | 栄区 給湯器交換 | 栄区の給湯器交換｜丘陵の住宅地と古い住宅での確認点 | 3620 | 23 |  |
 | /area/seya | 瀬谷区 給湯器交換 | 瀬谷区の給湯器交換｜戸建てと低層の集合住宅が多い区 | 3511 | 21 |  |
-| /area/totsuka | 戸塚区 給湯器交換 | 戸塚区の給湯器交換｜深谷町のオフィスから伺います｜横浜総合住設 | 4026 | 24 |  |
+| /area/totsuka | 戸塚区 給湯器交換 | 戸塚区の給湯器交換｜深谷町のオフィスから伺います｜横浜総合住設 | 4042 | 24 |  |
 | /area/tsurumi | 鶴見区 給湯器交換 | 鶴見区の給湯器交換｜臨海部と丘陵の住宅地で確かめること | 3851 | 19 |  |
 | /area/tsuzuki | 都筑区 給湯器交換 | 都筑区の給湯器交換｜港北ニュータウンの集合住宅とテラスハウス | 3888 | 21 |  |
 | /area/yamato | 大和市 給湯器交換 | 大和市の給湯器交換｜人口密度の高い、駅に近い住宅地 | 3762 | 21 |  |
-| /area/yokohama | 横浜市 給湯器 対応エリア | 横浜市の給湯器交換｜対応エリアと区ごとの住まいの事情 | 4456 | 35 |  |
+| /area/yokohama | 横浜市 給湯器 対応エリア | 横浜市の給湯器交換｜対応エリアと区ごとの住まいの事情 | 4537 | 35 |  |
 | /blog | 給湯器 コラム | 給湯器コラム｜交換時期・故障のサイン・選び方・補助金 | 1260 | 16 |  |
 | /blog/category/eco-jozu | — | 「エコジョーズ」のコラム一覧｜給湯器コラム｜横浜総合住設 | 476 | 11 | noindex |
 | /blog/category/ene-farm | — | 「エネファームから」のコラム一覧｜給湯器コラム｜横浜総合住設 | 492 | 11 | noindex |
@@ -48,7 +48,7 @@
 | /blog/category/symptoms | — | 「故障のサイン」のコラム一覧｜給湯器コラム｜横浜総合住設 | 610 | 12 | noindex |
 | /blog/category/vs-ecocute | — | 「エコキュートとの違い」のコラム一覧｜給湯器コラム | 639 | 12 | noindex |
 | /blog/eco-jozu-merits-demerits | エコジョーズ メリット デメリット | エコジョーズのメリットとデメリット、ドレン排水と補助金まで | 4261 | 16 |  |
-| /blog/eco-jozu-or-ecocute | エコジョーズ エコキュート どっち | エコジョーズとエコキュート、どっちにする？家の条件で比べる | 5243 | 19 |  |
+| /blog/eco-jozu-or-ecocute | エコジョーズ エコキュート どっち | エコジョーズとエコキュート、どっちにする？家の条件で比べる | 5255 | 19 |  |
 | /blog/ecocute-370l-or-460l | エコキュート 370L 460L どっち | エコキュート370Lと460Lどっち？人数と置き場所で決める | 3590 | 13 |  |
 | /blog/ene-farm-floor-heating-after | エネファーム 床暖房 交換後 | エネファーム交換後も床暖房は使える？暖房対応の替える先 | 4104 | 16 |  |
 | /blog/error-632-reheat-circulation | 給湯器 エラー 632 | 給湯器のエラー632。浴槽の水位・フィルター・凍結を確かめる | 3481 | 16 |  |
@@ -60,9 +60,9 @@
 | /contact/photo | 給湯器 見積もり 写真 | 写真でかんたん見積もり｜給湯器の交換（横浜市・戸塚区） | 2681 | 4 |  |
 | /contact/thanks | — | お見積もりのご依頼を受け付けました｜横浜総合住設 | 277 | 3 | noindex |
 | /eco-jozu | 横浜市 エコジョーズ | 横浜市のエコジョーズ交換｜仕組み・ドレン排水・機種 | 9428 | 51 |  |
-| /ecocute | 横浜市 エコキュート | 横浜市のエコキュート交換｜設置条件・容量・補助金と機種 | 7353 | 40 |  |
-| /ene-farm | エネファーム 交換 | エネファームからの交換｜替える先の選び方と撤去の工事（横浜市） | 4252 | 17 |  |
-| /faq | 給湯器交換 よくある質問 | 給湯器交換のよくある質問｜見積もり・機種・補助金・故障 | 2415 | 17 |  |
+| /ecocute | 横浜市 エコキュート | 横浜市のエコキュート交換｜設置条件・容量・補助金と機種 | 7729 | 41 |  |
+| /ene-farm | エネファーム 交換 | エネファームからの交換｜替える先の選び方と撤去の工事（横浜市） | 4279 | 17 |  |
+| /faq | 給湯器交換 よくある質問 | 給湯器交換のよくある質問｜見積もり・機種・補助金・故障 | 2665 | 18 |  |
 | /flow | 給湯器交換 流れ | 給湯器交換の流れ｜ご相談から工事・お引き渡しまで｜横浜総合住設 | 2590 | 13 |  |
 | /gas-water-heater | 横浜市 ガス給湯器 | 横浜市のガス給湯器の交換｜種類・号数・機能の選び方と機種 | 12722 | 73 |  |
 | /guide | 給湯器 選び方 | 給湯器の選び方｜費用・交換時期・号数・機能・設置タイプ | 1195 | 16 |  |
@@ -73,27 +73,27 @@
 | /guide/installation-types | 給湯器 設置タイプ | 給湯器の設置タイプの見分け方｜壁掛・据置・PS設置｜横浜総合住設 | 3252 | 8 |  |
 | /guide/model-label | 給湯器 型番 調べ方 | 給湯器の型番の調べ方｜銘板の場所と読み方｜横浜総合住設 | 3493 | 12 |  |
 | /guide/timing | 給湯器 交換時期 | 給湯器の交換時期の目安と、見逃したくない前ぶれ｜横浜総合住設 | 3509 | 12 |  |
-| /hybrid | 横浜市 ハイブリッド給湯器 | 横浜市のハイブリッド給湯器｜ECO ONE・価格・補助金・エコキュートとの比較 | 10051 | 33 |  |
+| /hybrid | 横浜市 ハイブリッド給湯器 | 横浜市のハイブリッド給湯器｜ECO ONE・価格・補助金・エコキュートとの比較 | 10348 | 34 |  |
 | /privacy | — | プライバシーポリシー｜横浜総合住設 | 2544 | 2 |  |
 | /products | 給湯器 商品一覧 | 給湯器の商品一覧｜メーカー・号数・設置方式から探す | 21147 | 108 |  |
 | /products/corona | コロナ 給湯器 交換 | コロナの給湯器の交換｜エコキュートの機種と型番｜横浜総合住設 | 1957 | 18 |  |
-| /products/corona/chp-37az2 | CHP-37AZ2 | コロナ CHP-37AZ2｜特徴・仕様・交換見積もり｜ヨコジュウ | 6338 | 15 |  |
-| /products/corona/chp-46az2 | CHP-46AZ2 | コロナ CHP-46AZ2｜特徴・仕様・交換見積もり｜ヨコジュウ | 6192 | 15 |  |
-| /products/corona/chp-e372az2 | CHP-E372AZ2 | コロナ CHP-E372AZ2｜特徴・仕様・交換見積もり｜ヨコジュウ | 6505 | 15 |  |
-| /products/corona/chp-e37az2 | CHP-E37AZ2 | コロナ CHP-E37AZ2｜特徴・仕様・交換見積もり｜ヨコジュウ | 6425 | 15 |  |
-| /products/corona/chp-hxe37az2 | CHP-HXE37AZ2 | コロナ CHP-HXE37AZ2｜特徴・仕様・交換見積もり｜ヨコジュウ | 6556 | 15 |  |
+| /products/corona/chp-37az2 | CHP-37AZ2 | コロナ CHP-37AZ2｜特徴・仕様・交換見積もり｜ヨコジュウ | 6626 | 16 |  |
+| /products/corona/chp-46az2 | CHP-46AZ2 | コロナ CHP-46AZ2｜特徴・仕様・交換見積もり｜ヨコジュウ | 6480 | 16 |  |
+| /products/corona/chp-e372az2 | CHP-E372AZ2 | コロナ CHP-E372AZ2｜特徴・仕様・交換見積もり｜ヨコジュウ | 6793 | 16 |  |
+| /products/corona/chp-e37az2 | CHP-E37AZ2 | コロナ CHP-E37AZ2｜特徴・仕様・交換見積もり｜ヨコジュウ | 6713 | 16 |  |
+| /products/corona/chp-hxe37az2 | CHP-HXE37AZ2 | コロナ CHP-HXE37AZ2｜特徴・仕様・交換見積もり｜ヨコジュウ | 6844 | 16 |  |
 | /products/daikin | ダイキン 給湯器 交換 | ダイキンの給湯器の交換｜エコキュートの機種と型番｜横浜総合住設 | 1608 | 19 |  |
-| /products/daikin/ea377aftv | EA377AFTV | ダイキン EA377AFTV｜特徴・仕様・交換見積もり｜ヨコジュウ | 7196 | 16 |  |
-| /products/daikin/ea377afv | EA377AFV | ダイキン EA377AFV｜特徴・仕様・交換見積もり｜ヨコジュウ | 8433 | 16 |  |
-| /products/daikin/ea467afv | EA467AFV | ダイキン EA467AFV｜特徴・仕様・交換見積もり｜ヨコジュウ | 8336 | 16 |  |
-| /products/daikin/en377afv | EN377AFV | ダイキン EN377AFV｜特徴・仕様・交換見積もり｜ヨコジュウ | 8350 | 16 |  |
-| /products/daikin/ex377afv | EX377AFV | ダイキン EX377AFV｜特徴・仕様・交換見積もり｜ヨコジュウ | 6294 | 16 |  |
+| /products/daikin/ea377aftv | EA377AFTV | ダイキン EA377AFTV｜特徴・仕様・交換見積もり｜ヨコジュウ | 7484 | 17 |  |
+| /products/daikin/ea377afv | EA377AFV | ダイキン EA377AFV｜特徴・仕様・交換見積もり｜ヨコジュウ | 8721 | 17 |  |
+| /products/daikin/ea467afv | EA467AFV | ダイキン EA467AFV｜特徴・仕様・交換見積もり｜ヨコジュウ | 8624 | 17 |  |
+| /products/daikin/en377afv | EN377AFV | ダイキン EN377AFV｜特徴・仕様・交換見積もり｜ヨコジュウ | 8638 | 17 |  |
+| /products/daikin/ex377afv | EX377AFV | ダイキン EX377AFV｜特徴・仕様・交換見積もり｜ヨコジュウ | 6582 | 17 |  |
 | /products/mitsubishi | 三菱電機 給湯器 交換 | 三菱電機の給湯器の交換｜エコキュートの機種と型番｜横浜総合住設 | 1606 | 19 |  |
-| /products/mitsubishi/srt-p377ub | SRT-P377UB | 三菱電機 SRT-P377UB｜特徴・仕様・交換見積もり｜ヨコジュウ | 6913 | 16 |  |
-| /products/mitsubishi/srt-s377 | SRT-S377 | 三菱電機 SRT-S377｜特徴・仕様・交換見積もり｜ヨコジュウ | 6262 | 16 |  |
-| /products/mitsubishi/srt-s377uz | SRT-S377UZ | 三菱電機 SRT-S377UZ｜特徴・仕様・交換見積もり｜ヨコジュウ | 6512 | 16 |  |
-| /products/mitsubishi/srt-s467 | SRT-S467 | 三菱電機 SRT-S467｜特徴・仕様・交換見積もり｜ヨコジュウ | 6192 | 16 |  |
-| /products/mitsubishi/srt-s467u | SRT-S467U | 三菱電機 SRT-S467U｜特徴・仕様・交換見積もり｜ヨコジュウ | 6353 | 16 |  |
+| /products/mitsubishi/srt-p377ub | SRT-P377UB | 三菱電機 SRT-P377UB｜特徴・仕様・交換見積もり｜ヨコジュウ | 7201 | 17 |  |
+| /products/mitsubishi/srt-s377 | SRT-S377 | 三菱電機 SRT-S377｜特徴・仕様・交換見積もり｜ヨコジュウ | 6550 | 17 |  |
+| /products/mitsubishi/srt-s377uz | SRT-S377UZ | 三菱電機 SRT-S377UZ｜特徴・仕様・交換見積もり｜ヨコジュウ | 6800 | 17 |  |
+| /products/mitsubishi/srt-s467 | SRT-S467 | 三菱電機 SRT-S467｜特徴・仕様・交換見積もり｜ヨコジュウ | 6480 | 17 |  |
+| /products/mitsubishi/srt-s467u | SRT-S467U | 三菱電機 SRT-S467U｜特徴・仕様・交換見積もり｜ヨコジュウ | 6641 | 17 |  |
 | /products/noritz | ノーリツ 給湯器 交換 | ノーリツの給湯器の交換｜エコジョーズ・ガス給湯器・ハイブリッドの機種と型番 | 6081 | 41 |  |
 | /products/noritz/gq-1679ws | GQ-1679WS | ノーリツ GQ-1679WS｜特徴・仕様・交換見積もり｜ヨコジュウ | 4276 | 17 |  |
 | /products/noritz/gq-2079ws | GQ-2079WS | ノーリツ GQ-2079WS｜特徴・仕様・交換見積もり｜ヨコジュウ | 4004 | 17 |  |
@@ -112,12 +112,12 @@
 | /products/noritz/gt-c2472sar-1-bl | GT-C2472SAR-1 BL | ノーリツ GT-C2472SAR-1 BL｜特徴・仕様・交換見積もり｜ヨコジュウ | 4599 | 18 |  |
 | /products/noritz/gt-c2472saw-1-bl | GT-C2472SAW-1 BL | ノーリツ GT-C2472SAW-1 BL｜特徴・仕様・交換見積もり｜ヨコジュウ | 4640 | 18 |  |
 | /products/noritz/gt-cv2072saw-t-1-bl | GT-CV2072SAW-T-1 BL | ノーリツ GT-CV2072SAW-T-1 BL｜特徴・仕様・交換見積もり | 4990 | 18 |  |
-| /products/noritz/sh-q0701-bl-hp-2233-bl-gt-c2472aw-1-bl | SH-Q0701 BL + HP-2233 BL + GT-C2472AW-1 BL | ノーリツ SH-Q0701 BL + HP-2233 BL + GT-C2472AW-1 BL｜ハイブリッド給湯器 | 5686 | 15 |  |
-| /products/noritz/sh-q0701-bl-hp-2233-bl-gth-c2471awd-bl | SH-Q0701 BL + HP-2233 BL + GTH-C2471AWD BL | ノーリツ SH-Q0701 BL + HP-2233 BL + GTH-C2471AWD BL｜ハイブリッド給湯器 | 5720 | 15 |  |
-| /products/noritz/sh-q0701-pl-bl-hp-2233-pl-bl-gt-c2472aw-1-bl | SH-Q0701-PL BL + HP-2233-PL BL + GT-C2472AW-1 BL | ノーリツ SH-Q0701-PL BL + HP-2233-PL BL + GT-C2472AW-1 BL｜ハイブリッド給湯器 | 5859 | 15 |  |
-| /products/noritz/sh-q0701-pl-bl-hp-2233-pl-bl-gth-c2471awd-bl | SH-Q0701-PL BL + HP-2233-PL BL + GTH-C2471AWD BL | ノーリツ SH-Q0701-PL BL + HP-2233-PL BL + GTH-C2471AWD BL｜ハイブリッド給湯器 | 5893 | 15 |  |
-| /products/noritz/sh-q1401-bl-hp-2233-bl-gt-c2472aw-1-bl | SH-Q1401 BL + HP-2233 BL + GT-C2472AW-1 BL | ノーリツ SH-Q1401 BL + HP-2233 BL + GT-C2472AW-1 BL｜ハイブリッド給湯器 | 5582 | 15 |  |
-| /products/noritz/sh-q1401-bl-hp-2233-bl-gth-c2471awd-bl | SH-Q1401 BL + HP-2233 BL + GTH-C2471AWD BL | ノーリツ SH-Q1401 BL + HP-2233 BL + GTH-C2471AWD BL｜ハイブリッド給湯器 | 5616 | 15 |  |
+| /products/noritz/sh-q0701-bl-hp-2233-bl-gt-c2472aw-1-bl | SH-Q0701 BL + HP-2233 BL + GT-C2472AW-1 BL | ノーリツ SH-Q0701 BL + HP-2233 BL + GT-C2472AW-1 BL｜ハイブリッド給湯器 | 5992 | 16 |  |
+| /products/noritz/sh-q0701-bl-hp-2233-bl-gth-c2471awd-bl | SH-Q0701 BL + HP-2233 BL + GTH-C2471AWD BL | ノーリツ SH-Q0701 BL + HP-2233 BL + GTH-C2471AWD BL｜ハイブリッド給湯器 | 6026 | 16 |  |
+| /products/noritz/sh-q0701-pl-bl-hp-2233-pl-bl-gt-c2472aw-1-bl | SH-Q0701-PL BL + HP-2233-PL BL + GT-C2472AW-1 BL | ノーリツ SH-Q0701-PL BL + HP-2233-PL BL + GT-C2472AW-1 BL｜ハイブリッド給湯器 | 6165 | 16 |  |
+| /products/noritz/sh-q0701-pl-bl-hp-2233-pl-bl-gth-c2471awd-bl | SH-Q0701-PL BL + HP-2233-PL BL + GTH-C2471AWD BL | ノーリツ SH-Q0701-PL BL + HP-2233-PL BL + GTH-C2471AWD BL｜ハイブリッド給湯器 | 6199 | 16 |  |
+| /products/noritz/sh-q1401-bl-hp-2233-bl-gt-c2472aw-1-bl | SH-Q1401 BL + HP-2233 BL + GT-C2472AW-1 BL | ノーリツ SH-Q1401 BL + HP-2233 BL + GT-C2472AW-1 BL｜ハイブリッド給湯器 | 5888 | 16 |  |
+| /products/noritz/sh-q1401-bl-hp-2233-bl-gth-c2471awd-bl | SH-Q1401 BL + HP-2233 BL + GTH-C2471AWD BL | ノーリツ SH-Q1401 BL + HP-2233 BL + GTH-C2471AWD BL｜ハイブリッド給湯器 | 5922 | 16 |  |
 | /products/paloma | パロマ 給湯器 交換 | パロマの給湯器の交換｜エコジョーズ・ガス給湯器・ハイブリッドの機種と型番 | 4845 | 33 |  |
 | /products/paloma/fh-1613saw-1 | FH-1613SAW-1 | パロマ FH-1613SAW-1｜特徴・仕様・交換見積もり｜ヨコジュウ | 4181 | 17 |  |
 | /products/paloma/fh-2023satl-1 | FH-2023SATL-1 | パロマ FH-2023SATL-1｜特徴・仕様・交換見積もり｜ヨコジュウ | 4197 | 17 |  |
@@ -130,29 +130,29 @@
 | /products/paloma/fh-eh2422fawl | FH-EH2422FAWL | パロマ FH-EH2422FAWL｜特徴・仕様・交換見積もり｜ヨコジュウ | 4502 | 18 |  |
 | /products/paloma/fh-eh2422sarl | FH-EH2422SARL | パロマ FH-EH2422SARL｜特徴・仕様・交換見積もり｜ヨコジュウ | 4413 | 18 |  |
 | /products/paloma/fh-eh2422sawl | FH-EH2422SAWL | パロマ FH-EH2422SAWL｜特徴・仕様・交換見積もり｜ヨコジュウ | 4534 | 18 |  |
-| /products/paloma/hb-232tuhpl-p-fh-eh2422farl | HB-232TUHPL-P + FH-EH2422FARL | パロマ HB-232TUHPL-P + FH-EH2422FARL｜特徴・仕様・交換見積もり | 5412 | 15 |  |
-| /products/paloma/hb-232tuhpl-p-fh-eh2422fawl | HB-232TUHPL-P + FH-EH2422FAWL | パロマ HB-232TUHPL-P + FH-EH2422FAWL｜特徴・仕様・交換見積もり | 5438 | 15 |  |
-| /products/paloma/hb-232tuhpl-p-fh-eh2422sawl | HB-232TUHPL-P + FH-EH2422SAWL | パロマ HB-232TUHPL-P + FH-EH2422SAWL｜特徴・仕様・交換見積もり | 5416 | 15 |  |
-| /products/paloma/hb-232tuhpl-p-fh-ueh2422fawl | HB-232TUHPL-P + FH-UEH2422FAWL | パロマ HB-232TUHPL-P + FH-UEH2422FAWL｜特徴・仕様・交換見積もり | 5478 | 15 |  |
-| /products/paloma/hb-232tuhpl-p-fh-ueh2422sawl | HB-232TUHPL-P + FH-UEH2422SAWL | パロマ HB-232TUHPL-P + FH-UEH2422SAWL｜特徴・仕様・交換見積もり | 5456 | 15 |  |
+| /products/paloma/hb-232tuhpl-p-fh-eh2422farl | HB-232TUHPL-P + FH-EH2422FARL | パロマ HB-232TUHPL-P + FH-EH2422FARL｜特徴・仕様・交換見積もり | 5718 | 16 |  |
+| /products/paloma/hb-232tuhpl-p-fh-eh2422fawl | HB-232TUHPL-P + FH-EH2422FAWL | パロマ HB-232TUHPL-P + FH-EH2422FAWL｜特徴・仕様・交換見積もり | 5744 | 16 |  |
+| /products/paloma/hb-232tuhpl-p-fh-eh2422sawl | HB-232TUHPL-P + FH-EH2422SAWL | パロマ HB-232TUHPL-P + FH-EH2422SAWL｜特徴・仕様・交換見積もり | 5722 | 16 |  |
+| /products/paloma/hb-232tuhpl-p-fh-ueh2422fawl | HB-232TUHPL-P + FH-UEH2422FAWL | パロマ HB-232TUHPL-P + FH-UEH2422FAWL｜特徴・仕様・交換見積もり | 5784 | 16 |  |
+| /products/paloma/hb-232tuhpl-p-fh-ueh2422sawl | HB-232TUHPL-P + FH-UEH2422SAWL | パロマ HB-232TUHPL-P + FH-UEH2422SAWL｜特徴・仕様・交換見積もり | 5762 | 16 |  |
 | /products/paloma/ph-1617aw | PH-1617AW | パロマ PH-1617AW｜特徴・仕様・交換見積もり｜ヨコジュウ | 3993 | 17 |  |
 | /products/paloma/ph-2017aw | PH-2017AW | パロマ PH-2017AW｜特徴・仕様・交換見積もり｜ヨコジュウ | 4179 | 17 |  |
 | /products/paloma/ph-2427aw | PH-2427AW | パロマ PH-2427AW｜特徴・仕様・交換見積もり｜ヨコジュウ | 4016 | 17 |  |
 | /products/paloma/ph-em1616awl | PH-EM1616AWL | パロマ PH-EM1616AWL｜特徴・仕様・交換見積もり｜ヨコジュウ | 3859 | 18 |  |
 | /products/panasonic | パナソニック 給湯器 交換 | パナソニックの給湯器の交換｜エコキュートの機種と型番 | 1720 | 20 |  |
-| /products/panasonic/he-j37nqs | HE-J37NQS | パナソニック HE-J37NQS｜特徴・仕様・交換見積もり｜ヨコジュウ | 5952 | 15 |  |
-| /products/panasonic/he-j46nqs | HE-J46NQS | パナソニック HE-J46NQS｜特徴・仕様・交換見積もり｜ヨコジュウ | 5992 | 15 |  |
-| /products/panasonic/he-jpu37nqs | HE-JPU37NQS | パナソニック HE-JPU37NQS｜特徴・仕様・交換見積もり｜ヨコジュウ | 6268 | 15 |  |
-| /products/panasonic/he-ju37nqs | HE-JU37NQS | パナソニック HE-JU37NQS｜特徴・仕様・交換見積もり｜ヨコジュウ | 6194 | 15 |  |
-| /products/panasonic/he-w37lqs | HE-W37LQS | パナソニック HE-W37LQS｜特徴・仕様・交換見積もり｜ヨコジュウ | 6330 | 16 |  |
+| /products/panasonic/he-j37nqs | HE-J37NQS | パナソニック HE-J37NQS｜特徴・仕様・交換見積もり｜ヨコジュウ | 6240 | 16 |  |
+| /products/panasonic/he-j46nqs | HE-J46NQS | パナソニック HE-J46NQS｜特徴・仕様・交換見積もり｜ヨコジュウ | 6280 | 16 |  |
+| /products/panasonic/he-jpu37nqs | HE-JPU37NQS | パナソニック HE-JPU37NQS｜特徴・仕様・交換見積もり｜ヨコジュウ | 6556 | 16 |  |
+| /products/panasonic/he-ju37nqs | HE-JU37NQS | パナソニック HE-JU37NQS｜特徴・仕様・交換見積もり｜ヨコジュウ | 6482 | 16 |  |
+| /products/panasonic/he-w37lqs | HE-W37LQS | パナソニック HE-W37LQS｜特徴・仕様・交換見積もり｜ヨコジュウ | 6618 | 17 |  |
 | /products/rinnai | リンナイ 給湯器 交換 | リンナイの給湯器の交換｜エコジョーズ・ガス給湯器・ハイブリッドの機種と型番 | 6426 | 42 |  |
-| /products/rinnai/rhbf-rck246aw-rhp-r222-s-rtu-r1602 | RHBF-RCK246AW + RHP-R222(S) + RTU-R1602 | リンナイ RHBF-RCK246AW + RHP-R222(S) + RTU-R1602｜ハイブリッド給湯器 | 5303 | 15 |  |
-| /products/rinnai/rhbf-rk246aw-rhp-r225-p-rtup-r701 | RHBF-RK246AW + RHP-R225-P + RTUP-R701 | リンナイ RHBF-RK246AW + RHP-R225-P + RTUP-R701｜ハイブリッド給湯器 | 5707 | 15 |  |
-| /products/rinnai/rhbf-rk246aw-rhp-r225-rtu-r701 | RHBF-RK246AW + RHP-R225 + RTU-R701 | リンナイ RHBF-RK246AW + RHP-R225 + RTU-R701｜ハイブリッド給湯器 | 5313 | 15 |  |
-| /products/rinnai/rhbh-r248aw2-1-rhp-r225-p-rtup-r701 | RHBH-R248AW2-1 + RHP-R225-P + RTUP-R701 | リンナイ RHBH-R248AW2-1 + RHP-R225-P + RTUP-R701｜ハイブリッド給湯器 | 5858 | 15 |  |
-| /products/rinnai/rhbh-r248aw2-1-rhp-r225-rtu-r701 | RHBH-R248AW2-1 + RHP-R225 + RTU-R701 | リンナイ RHBH-R248AW2-1 + RHP-R225 + RTU-R701｜ハイブリッド給湯器 | 5460 | 15 |  |
-| /products/rinnai/rhbh-rc248aw2-1-rhp-r222-s-rtu-r1602 | RHBH-RC248AW2-1 + RHP-R222(S) + RTU-R1602 | リンナイ RHBH-RC248AW2-1 + RHP-R222(S) + RTU-R1602｜ハイブリッド給湯器 | 5686 | 15 |  |
-| /products/rinnai/rhbh-rc248aw2-1-rhp-r223-s-rtu-r1603 | RHBH-RC248AW2-1 + RHP-R223(S) + RTU-R1603 | リンナイ RHBH-RC248AW2-1 + RHP-R223(S) + RTU-R1603｜ハイブリッド給湯器 | 5421 | 15 |  |
+| /products/rinnai/rhbf-rck246aw-rhp-r222-s-rtu-r1602 | RHBF-RCK246AW + RHP-R222(S) + RTU-R1602 | リンナイ RHBF-RCK246AW + RHP-R222(S) + RTU-R1602｜ハイブリッド給湯器 | 5609 | 16 |  |
+| /products/rinnai/rhbf-rk246aw-rhp-r225-p-rtup-r701 | RHBF-RK246AW + RHP-R225-P + RTUP-R701 | リンナイ RHBF-RK246AW + RHP-R225-P + RTUP-R701｜ハイブリッド給湯器 | 6013 | 16 |  |
+| /products/rinnai/rhbf-rk246aw-rhp-r225-rtu-r701 | RHBF-RK246AW + RHP-R225 + RTU-R701 | リンナイ RHBF-RK246AW + RHP-R225 + RTU-R701｜ハイブリッド給湯器 | 5619 | 16 |  |
+| /products/rinnai/rhbh-r248aw2-1-rhp-r225-p-rtup-r701 | RHBH-R248AW2-1 + RHP-R225-P + RTUP-R701 | リンナイ RHBH-R248AW2-1 + RHP-R225-P + RTUP-R701｜ハイブリッド給湯器 | 6164 | 16 |  |
+| /products/rinnai/rhbh-r248aw2-1-rhp-r225-rtu-r701 | RHBH-R248AW2-1 + RHP-R225 + RTU-R701 | リンナイ RHBH-R248AW2-1 + RHP-R225 + RTU-R701｜ハイブリッド給湯器 | 5766 | 16 |  |
+| /products/rinnai/rhbh-rc248aw2-1-rhp-r222-s-rtu-r1602 | RHBH-RC248AW2-1 + RHP-R222(S) + RTU-R1602 | リンナイ RHBH-RC248AW2-1 + RHP-R222(S) + RTU-R1602｜ハイブリッド給湯器 | 5992 | 16 |  |
+| /products/rinnai/rhbh-rc248aw2-1-rhp-r223-s-rtu-r1603 | RHBH-RC248AW2-1 + RHP-R223(S) + RTU-R1603 | リンナイ RHBH-RC248AW2-1 + RHP-R223(S) + RTU-R1603｜ハイブリッド給湯器 | 5727 | 16 |  |
 | /products/rinnai/ruf-e161eaw | RUF-E161EAW | リンナイ RUF-E161EAW｜特徴・仕様・交換見積もり｜ヨコジュウ | 4376 | 18 |  |
 | /products/rinnai/ruf-e161esaw | RUF-E161ESAW | リンナイ RUF-E161ESAW｜特徴・仕様・交換見積もり｜ヨコジュウ | 4001 | 18 |  |
 | /products/rinnai/ruf-e200esat | RUF-E200ESAT | リンナイ RUF-E200ESAT｜特徴・仕様・交換見積もり｜ヨコジュウ | 4154 | 18 |  |
@@ -178,18 +178,19 @@
 | /products/successor/noritz | ノーリツ 給湯器 後継機種 | ノーリツの古い型番から後継機種を探す｜給湯器（メーカーの案内） | 3125 | 11 |  |
 | /products/successor/panasonic | パナソニック エコキュート 後継機種 | パナソニックの古い型番から後継機種を探す｜エコキュート（メーカーの案内） | 6191 | 12 |  |
 | /products/successor/rinnai | リンナイ 給湯器 後継機種 | リンナイの古い型番から後継機種を探す｜給湯器（メーカーの案内） | 7724 | 13 |  |
-| /subsidy | 給湯器 補助金 | 給湯器の補助金 2026｜対象の種類・額・横浜市の制度 | 3114 | 16 |  |
-| /subsidy/application | 給湯省エネ2026 申請方法 | 給湯省エネ2026の申請方法｜契約から還元までの流れ｜横浜総合住設 | 2654 | 7 |  |
-| /subsidy/eco-one | ECO ONE 補助金 | ECO ONE（エコワン）の補助金｜給湯省エネ2026の額と登録の型番 | 2558 | 8 |  |
-| /subsidy/ecocute | エコキュート 補助金 2026 | エコキュートの補助金 2026｜国の額と横浜市の制度｜横浜総合住設 | 3701 | 29 |  |
-| /subsidy/eligible-models | 給湯省エネ2026 対象機種 | 給湯省エネ2026の対象機種｜型番の確かめ方｜横浜総合住設 | 5055 | 47 |  |
-| /subsidy/ene-farm | エネファーム 交換 補助金 | エネファームからの交換と補助金｜替える先で変わる額 | 1963 | 9 |  |
-| /subsidy/hybrid | ハイブリッド給湯器 補助金 | ハイブリッド給湯器の補助金｜給湯省エネ2026の額と条件 | 4302 | 27 |  |
-| /subsidy/kyutou-shoene-2026 | 給湯省エネ2026 | 給湯省エネ2026事業とは｜補助額・対象の機器・条件｜横浜総合住設 | 3430 | 12 |  |
-| /subsidy/mirai-eco-jutaku | みらいエコ住宅2026 給湯器 | みらいエコ住宅2026と給湯省エネ2026の違い｜給湯器の場合 | 2896 | 9 |  |
-| /subsidy/schedule | 給湯省エネ2026 いつまで | 給湯省エネ2026はいつまで｜期限と予算の進み方｜横浜総合住設 | 2048 | 7 |  |
-| /subsidy/totsuka | 戸塚区 給湯器 補助金 | 戸塚区の給湯器交換と補助金｜国と横浜市の制度の使い方 | 2122 | 8 |  |
-| /subsidy/yokohama | 横浜市 給湯器 補助金 | 横浜市の給湯器の補助金｜国の制度と市のポイント還元 | 3154 | 14 |  |
+| /subsidy | 給湯器 補助金 | 給湯器の補助金 2026｜対象の種類・額・横浜市の制度 | 3799 | 17 |  |
+| /subsidy/2027 | 給湯器 補助金 2027 | 給湯器の補助金 2027年度｜予算案の額と対象の時期（予定） | 3709 | 8 |  |
+| /subsidy/application | 給湯省エネ2026 申請方法 | 給湯省エネ2026の申請方法｜契約から還元までの流れ｜横浜総合住設 | 2933 | 8 |  |
+| /subsidy/eco-one | ECO ONE 補助金 | ECO ONE（エコワン）の補助金｜給湯省エネ2026の額と登録の型番 | 2833 | 9 |  |
+| /subsidy/ecocute | エコキュート 補助金 2026 | エコキュートの補助金 2026｜国の額と横浜市の制度｜横浜総合住設 | 4140 | 30 |  |
+| /subsidy/eligible-models | 給湯省エネ2026 対象機種 | 給湯省エネ2026の対象機種｜型番の確かめ方｜横浜総合住設 | 5334 | 48 |  |
+| /subsidy/ene-farm | エネファーム 交換 補助金 | エネファームからの交換と補助金｜替える先で変わる額 | 2260 | 10 |  |
+| /subsidy/hybrid | ハイブリッド給湯器 補助金 | ハイブリッド給湯器の補助金｜給湯省エネ2026の額と条件 | 4577 | 28 |  |
+| /subsidy/kyutou-shoene-2026 | 給湯省エネ2026 | 給湯省エネ2026事業とは｜補助額・対象の機器・条件｜横浜総合住設 | 3709 | 13 |  |
+| /subsidy/mirai-eco-jutaku | みらいエコ住宅2026 給湯器 | みらいエコ住宅2026と給湯省エネ2026の違い｜給湯器の場合 | 3175 | 10 |  |
+| /subsidy/schedule | 給湯省エネ2026 いつまで | 給湯省エネ2026はいつまで｜期限と予算の進み方｜横浜総合住設 | 2336 | 8 |  |
+| /subsidy/totsuka | 戸塚区 給湯器 補助金 | 戸塚区の給湯器交換と補助金｜国と横浜市の制度の使い方 | 2473 | 9 |  |
+| /subsidy/yokohama | 横浜市 給湯器 補助金 | 横浜市の給湯器の補助金｜国の制度と市のポイント還元 | 3664 | 15 |  |
 | /trouble | 給湯器 故障 | 給湯器の故障・トラブル｜お湯が出ない・エラー・水漏れ・凍結 | 1151 | 14 |  |
 | /trouble/error-codes | 給湯器 エラーコード | 給湯器のエラーコードの調べ方と主な番号｜横浜総合住設 | 5047 | 18 |  |
 | /trouble/error-codes/corona | コロナ エラーコード | コロナのエコキュートのエラーコード一覧｜番号の意味とメーカーの案内 | 12306 | 13 |  |

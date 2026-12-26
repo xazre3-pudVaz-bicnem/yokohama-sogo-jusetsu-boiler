@@ -1,4 +1,4 @@
-import { chintaiShoene2026, kyutouShoene2026 as k, miraiEco2026, yokohamaYgrep2026 as y } from "@/data/subsidy/programs";
+import { chintaiShoene2026, kyutou2027Plan as n, kyutouShoene2026 as k, miraiEco2026, yokohamaYgrep2026 as y } from "@/data/subsidy/programs";
 import { formatDateJa } from "@/lib/seo";
 import { siteConfig } from "@/lib/site";
 import { manYen } from "@/lib/subsidy";
@@ -48,7 +48,24 @@ const TOKENS: Record<string, string> = {
   ygrepDeadline: formatDateJa(y.applicationDeadline),
   ygrepVerifiedAt: formatDateJa(y.verifiedAt),
   // 国と横浜市の制度の確認日（同じ日なら、日付を1回だけ書く）
-  bothVerifiedAt: k.verifiedAt === y.verifiedAt ? `国の制度・横浜市の制度とも${formatDateJa(k.verifiedAt)}` : `国の制度は${formatDateJa(k.verifiedAt)}、横浜市の制度は${formatDateJa(y.verifiedAt)}`,
+  bothVerifiedAt: (k.verifiedAt as string) === y.verifiedAt ? `国の制度・横浜市の制度とも${formatDateJa(k.verifiedAt)}` : `国の制度は${formatDateJa(k.verifiedAt)}、横浜市の制度は${formatDateJa(y.verifiedAt)}`,
+  // 国の2027年度の予算案（予定の額。本文では必ず「予定」「予算案」と添える）
+  n27Decided: formatDateJa(n.decidedOn),
+  n27VerifiedAt: formatDateJa(n.verifiedAt),
+  n27Budget: `${n.budgetOkuYen}億円`,
+  n27EcoUp: manYen(n.upgrade.ecocute),
+  n27HybUp: manYen(n.upgrade.hybrid),
+  n27EneUp: manYen(n.upgrade.enefarm),
+  n27EcoA: manYen(n.replace.ecocute.base),
+  n27EcoB: manYen(n.replace.ecocute.high),
+  n27HybA: manYen(n.replace.hybrid.base),
+  n27HybB: manYen(n.replace.hybrid.high),
+  n27EneB: manYen(n.replace.enefarm.high),
+  n27Start: formatDateJa(n.constructionFrom),
+  n27Complete: formatDateJa(n.completionFrom),
+  n27Chintai: manYen(n.chintai.withoutReheat),
+  n27ChintaiReheat: manYen(n.chintai.withReheat),
+  n27ChintaiBonus: manYen(n.chintai.bonus),
   // 会社
   company: siteConfig.name,
   nickname: siteConfig.nickname,

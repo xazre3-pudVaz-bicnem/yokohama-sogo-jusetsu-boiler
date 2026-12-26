@@ -20,6 +20,7 @@ import { diceBigram, shingleOverlap } from "@/lib/blog-generator/similarity";
 import { getTopic, registeredAutoTopics, topics, type Topic } from "@/lib/blog-generator/topics";
 import { BODY_MAX, BODY_MIN, validateArticle, type ArticleDraft, type ValidationContext } from "@/lib/blog-generator/validate";
 import { allContentPages } from "@/lib/content";
+import { productSectionId } from "@/lib/blog-generator/facts-source";
 import { getBrand, productPath, products } from "@/lib/products";
 import { knownPaths } from "@/lib/routes";
 import { formatDateJa } from "@/lib/seo";
@@ -199,6 +200,13 @@ export type RefreshReason = {
   failing?: boolean;
 };
 
+/** 記事が、その機種（事実シートの節 product:<id>）を扱っているか（関連の機種・機種のページへのリンク・本文の型番） */
+function postUsesProduct(post: Post, sectionId: string): boolean {
+  const p = products.find((x) => productSectionId(x) === sectionId);
+  if (!p) return true;
+  return post.relatedProducts.includes(p.id) || hasLink(post.body, productPath(p)) || [post.title, post.description, post.body].some((t) => t.includes(p.modelNumber));
+}
+
 const hasLink = (body: string, href: string) => internalLinkPaths(body).includes(href);
 
 /**
@@ -248,6 +256,9 @@ export function refreshReasons(post: Post, sheet: FactSheet, posts?: Post[]): Re
     if (sec.id === "subsidy-phase" || sec.live) continue;
     if (!sec.checkedAt || sec.checkedAt <= post.updatedAt) continue;
     if (!post.sources.some((src) => sec.sources.includes(src.url))) continue;
+    // 同じシリーズの機種は、出典のページが同じ。記事に出てこない機種の節が確認し直されても、直す所が無い
+    // （2026-12-22〜26 は、書いていない機種の節を理由に見直しを選び、毎日「対応できていません」で落ちていた）
+    if (sec.id.startsWith("product:") && !postUsesProduct(post, sec.id)) continue;
     const date = formatDateJa(sec.checkedAt);
     out.push({
       instruction: `事実シートの「${sec.title}」の節が、${date}に確認し直されています。この節にもとづく数値・日付・条件を、いまの事実シートの記述に合わせてください。本文に書く確認日も「${date}」にしてください。`,
@@ -790,7 +801,7 @@ export async function generatePost(opts: GenerateOptions = {}): Promise<Generate
 
   const baseSheet = loadFactSheet(undefined, today);
   const avoid = opts.avoid ?? new Set<string>();
-  if (avoid.size) session.note(`今日すでに基準を満たさなかった題材・記事は選びません：${[...avoid].join("、")}`);
+  if (avoid.size) session.note(`基準を満たさなかった題材・記事は選びません（今日落ちたもの・前の日までに落ちて休ませているもの）：${[...avoid].join("、")}`);
   const target = topicOverride ? null : pickRefreshTarget(existing, baseSheet, today, refreshSlug, refreshSlug ? undefined : avoid);
   const ranked = refreshSlug ? [] : topicOverride ? [getTopic(topicOverride)].filter((t): t is Topic => !!t) : rankTopics(existing, today).filter((t) => !avoid.has(t.slug));
   const mode: GenerateMode = topicOverride ? "new" : refreshSlug ? "refresh" : decideMode(today, !!target, ranked.length > 0, opts.mode || process.env.BLOG_MODE);

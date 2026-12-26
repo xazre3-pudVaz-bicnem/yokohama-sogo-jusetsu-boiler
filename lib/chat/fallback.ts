@@ -23,6 +23,7 @@ import { fillTokens } from "@/lib/tokens";
 
 /** 語の手がかり → 案内するページ（近い問いもページも見つからないときの案内） */
 const TOPICS: { words: RegExp; label: string; href: string }[] = [
+  { words: /2027|来年度/, label: "2027年度の給湯器の補助金（予定）", href: "/subsidy/2027" },
   { words: /補助|給付|省エネ2026|助成/, label: "給湯器の補助金", href: "/subsidy" },
   { words: /号数|何号|家族|人数/, label: "号数の選び方", href: "/guide/capacity" },
   { words: /費用|価格|値段|料金|いくら|相場|見積/, label: "交換費用の考え方", href: "/guide/cost" },

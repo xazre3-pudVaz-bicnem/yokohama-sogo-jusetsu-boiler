@@ -12,7 +12,7 @@ import { errorCodeBrands, errorCodesBrandPath } from "@/lib/error-codes";
 import { getBrand, productPath, productsByCategory, toCard } from "@/lib/products";
 import { formatDateJa } from "@/lib/seo";
 import { lineUrl } from "@/lib/site";
-import { manYen, operatorStatement } from "@/lib/subsidy";
+import { manYen, operatorStatement, ygrepEndedNote } from "@/lib/subsidy";
 import { ModelNumber } from "@/components/product/ModelNumber";
 import { Phrase } from "@/components/ui/Phrase";
 
@@ -115,7 +115,7 @@ export function KyutouAmounts() {
         </>
       }
     >
-      <table className="table-spec">
+      <table className="table-spec table-fit">
         <thead>
           <tr>
             <th scope="col">設置する給湯器</th>
@@ -462,12 +462,14 @@ export function ProductGrid({ category, limit }: { category: CategoryId; limit?:
 
 /* ── 横浜市の制度のまとめ ───────────────────────────────── */
 export function YgrepSummary() {
+  const endedNote = ygrepEndedNote();
   return (
     <div className="card card-line px-5 py-5 sm:px-7 sm:py-6">
       <p className="font-heading text-base font-black text-navy-900">
         <Phrase>{`${y.name}（${y.fiscal}）`}</Phrase>
       </p>
       <p className="mt-1 text-[0.8125rem] text-ink-mute"><Phrase>{y.kind}</Phrase></p>
+      {endedNote && <p className="mt-3 text-[0.9063rem] font-bold leading-[1.9] text-navy-900">{endedNote}下は、2026年度の内容の記録です。</p>}
       <dl className="dl-spec mt-2">
         <div>
           <dt>エコキュート</dt>

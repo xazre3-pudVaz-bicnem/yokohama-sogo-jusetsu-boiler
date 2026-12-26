@@ -137,6 +137,25 @@ async function main() {
   const rejected = await store5.rejectedToday(TODAY);
   check("その日に不合格だった題材だけを、予備の回が避ける", rejected.has(TOPIC) && !rejected.has("other-topic"), [...rejected].join(" / "));
 
+  // 前の日までに落ちた題材を休ませる（1日だけなら7日・30日のうちに2日落ちたら30日）
+  const ops5b = memoryBlobOps();
+  const store5b = new BlobPostStore(ops5b, tmpPosts);
+  const rec = (date: string, slug: string, status = "draft") => store5b.record(date, "091700", "main", status, slug, { status });
+  await rec("2026-10-10", "failed-once-recently");
+  await rec("2026-10-01", "failed-once-long-ago");
+  await rec("2026-09-20", "failed-twice");
+  await rec("2026-09-25", "failed-twice");
+  await rec("2026-09-01", "failed-twice-before-window");
+  await rec("2026-09-02", "failed-twice-before-window");
+  await rec("2026-10-12", "was-published", "published");
+  await rec(TODAY, "failed-today");
+  const resting = await store5b.avoidedTopics(TODAY);
+  check(
+    "前の日までに落ちた題材を休ませる（1日なら7日・2日なら30日。過ぎたらまた選べる）",
+    [...resting].sort().join(",") === "failed-once-recently,failed-today,failed-twice",
+    [...resting].sort().join(" / "),
+  );
+
   console.log("6. 公開の前の点検");
   const draft = { slug: TOPIC } as ArticleDraft;
   const okGate = prePublishCheck(draft, markdown, [], TODAY);

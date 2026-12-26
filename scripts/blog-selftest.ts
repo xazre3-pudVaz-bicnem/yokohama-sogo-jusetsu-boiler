@@ -218,7 +218,7 @@ console.log("4. 悪い原稿");
   ];
   for (const [label, word] of expect) check(`${label}を見つける`, has(word), r.errors.join(" / "));
   check("事実シートのどこにも無い数値を見つける", numeric !== "", r.errors.join(" / "));
-  check("15万円・15年・98%・5000件 を数値として拾う", ["15万円", "15年", "98%", "5000件"].every((t) => numeric.includes(t)), numeric);
+  check("37万円・15年・98%・5000件 を数値として拾う", ["37万円", "15年", "98%", "5000件"].every((t) => numeric.includes(t)), numeric);
   // 「17.1L」は号数の節にある数字。故障（追いだき）の題材にはその節を渡さないので、通さない（1段目は通り、2段目で止まる）
   check("別の節の数値（17.1L）を、渡していない話題に持ち込むと見つける", outOfScope.includes("17.1L") && !numeric.includes("17.1L"), `${outOfScope} / ${numeric}`);
   const wholeErrors = validateArticle(bad, { sheet, existing: [] }).errors;

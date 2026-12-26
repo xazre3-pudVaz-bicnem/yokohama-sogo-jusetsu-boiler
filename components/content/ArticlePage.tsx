@@ -2,6 +2,7 @@ import Link from "next/link";
 import { PageColumns } from "@/components/blog/PageColumns";
 import { Blocks } from "@/components/content/Blocks";
 import { CtaBand } from "@/components/sections/CtaBand";
+import { NextYearNotice } from "@/components/sections/NextYearNotice";
 import { JsonLd } from "@/components/seo/JsonLd";
 import type { Crumb } from "@/components/ui/Breadcrumbs";
 import { FaqList } from "@/components/ui/FaqList";
@@ -41,7 +42,9 @@ export function ArticlePage({ page }: { page: ContentPage }) {
     { name: cluster.name, href: cluster.path },
     { name: fillTokens(page.h1), href: path },
   ];
-  const ended = page.cluster === "subsidy" && kyutouPhase() === "ended";
+  const isPlan2027 = page.slug === "2027";
+  const ended = page.cluster === "subsidy" && !isPlan2027 && kyutouPhase() === "ended";
+  const planCategory = page.slug === "ecocute" ? "ecocute" : page.slug === "hybrid" || page.slug === "eco-one" ? "hybrid" : undefined;
   const faqs = (page.faqs ?? []).map((f) => ({ q: fillTokens(f.q), a: plainText(fillTokens(f.a)) }));
 
   return (
@@ -57,9 +60,10 @@ export function ArticlePage({ page }: { page: ContentPage }) {
           {ended && (
             <p className="callout callout-caution mb-8" role="note">
               <strong className="font-heading text-navy-900">{kyutouShoene2026.name}は、受付を終了しました。</strong>
-              このページの金額と条件は、2026年の事業の内容の記録です。次の年度の制度は、国の発表でご確認ください。
+              このページの金額と条件は、2026年の事業の内容の記録です。
             </p>
           )}
+          {page.cluster === "subsidy" && !isPlan2027 && <NextYearNotice category={planCategory} className="mb-8" />}
           <nav aria-label="このページの内容" className="rounded-xl bg-paper-2 px-5 py-5 sm:px-7">
             <p className="font-heading text-[0.8125rem] font-bold tracking-wider text-brand-700">このページの内容</p>
             <ol className="mt-2 grid gap-x-8 sm:grid-cols-2">

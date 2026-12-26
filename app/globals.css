@@ -1082,13 +1082,13 @@
   /* スマホ：表は横にスクロールする。左端の見出しの列だけ固定して、いま見ている行が分かるようにする。
      列の幅に余裕を持たせ、次の列が少し見える状態にして、続きがあることを伝える */
   @media (max-width: 39.99rem) {
-    /* 横にスクロールさせるのは、3列以上の表だけ。2列の表（価格の内訳・仕様など）は画面の幅に収める
-       （広げると、右に何もない横スクロールになる） */
+    /* 横にスクロールさせるのは、4列以上の表だけ。3列までの表と、短い値だけの表（.table-fit）は画面の幅に収める
+       （補助額・費用の列が画面の外に出て、読まれないのを防ぐ。2026-12-26） */
     .table-spec {
       min-width: 0;
       font-size: 0.875rem;
     }
-    .table-spec:has(tr > :nth-child(3)) {
+    .table-spec:not(.table-fit):has(tr > :nth-child(4)) {
       min-width: 41rem;
     }
     .table-spec th,
@@ -1104,6 +1104,20 @@
       min-width: 6.5rem;
       white-space: normal;
       box-shadow: 1px 0 0 var(--color-silver-200);
+    }
+    .table-spec.table-fit,
+    .table-spec:has(tr > :nth-child(3)):not(:has(tr > :nth-child(4))) {
+      font-size: 0.8125rem;
+    }
+    .table-spec.table-fit :is(th, td),
+    .table-spec:has(tr > :nth-child(3)):not(:has(tr > :nth-child(4))) :is(th, td) {
+      padding: 0.7rem 0.55rem;
+      white-space: normal;
+    }
+    .table-spec.table-fit :is(tbody th, thead th:first-child),
+    .table-spec:has(tr > :nth-child(3)):not(:has(tr > :nth-child(4))) :is(tbody th, thead th:first-child) {
+      width: 6.1rem;
+      min-width: 6.1rem;
     }
   }
   /* 項目名と内容を左右に並べる一覧（会社概要・工事の概要など） */

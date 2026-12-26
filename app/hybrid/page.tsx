@@ -6,6 +6,7 @@ import { HybridCompare, KyutouAmounts, RegisteredTable } from "@/components/cont
 import { Figure } from "@/components/diagram/Figures";
 import { ProductImage } from "@/components/product/ProductImage";
 import { JsonLd } from "@/components/seo/JsonLd";
+import { NextYearNotice } from "@/components/sections/NextYearNotice";
 import { FieldNote } from "@/components/ui/FieldNote";
 import { Icon } from "@/components/ui/Icon";
 import { PageHero } from "@/components/ui/PageHero";
@@ -391,7 +392,7 @@ export default function HybridPage() {
                     </td>
                   </tr>
                   <tr>
-                    <th scope="row">横浜市のポイント還元（YGrEP）</th>
+                    <th scope="row">横浜市のポイント還元（YGrEP・2026年度）</th>
                     <td>太陽光発電と組み合わせて新たに設置する場合（エコキュートからの買い替えは対象外）</td>
                     <td>{y.hybridCovered ? "対象" : "対象外"}</td>
                   </tr>
@@ -456,7 +457,7 @@ export default function HybridPage() {
               ))}
             </ul>
             <P className="mt-6">
-              国の給湯省エネ2026事業は、昼間の再生可能エネルギーの電気を自家消費する機能を、ハイブリッド給湯器の要件のひとつにしています。横浜市のポイント還元（YGrEP）は、太陽光発電と組み合わせて新たに設置するエコキュートと、エネファームが対象で、ハイブリッド給湯器は{y.hybridCovered ? "対象です" : "対象外です"}。
+              国の給湯省エネ2026事業は、昼間の再生可能エネルギーの電気を自家消費する機能を、ハイブリッド給湯器の要件のひとつにしています。横浜市のポイント還元（YGrEP・2026年度の受付期間は終了）は、太陽光発電と組み合わせて新たに設置するエコキュートと、エネファームが対象で、ハイブリッド給湯器は{y.hybridCovered ? "対象です" : "対象外です"}。
             </P>
           </SectionSplit>
         </div>
@@ -467,6 +468,7 @@ export default function HybridPage() {
           <SectionSplit heading={<SectionHeading id="subsidy" eyebrow="補助金" title="ハイブリッド給湯器の補助金の条件" lead={`年間給湯効率が${k.hybridEfficiency.base}％以上で、国の対象製品リストに登録された機種が対象です。${k.hybridEfficiency.bonus}％以上なら性能加算が加わります。`} />}>
             <div className="space-y-7" {...reveal()}>
               <KyutouAmounts />
+              <NextYearNotice category="hybrid" />
               <RegisteredTable category="hybrid" />
               <p className="flex flex-wrap gap-x-7 gap-y-2">
                 <Link href="/subsidy/hybrid" className="link-arrow">

@@ -76,7 +76,7 @@ async function topicsSlot(force: boolean, started: Date): Promise<Response> {
   const store = new BlobPostStore();
   const today = todayJst(started);
   const posts = await store.allPosts(today);
-  const avoid = await store.rejectedToday(today).catch(() => new Set<string>());
+  const avoid = await store.avoidedTopics(today).catch(() => new Set<string>());
   const run = await replenishTopics({ ops: store.blobOps(), posts, sheet: loadFactSheet(undefined, today), today, avoid, force, deadline: started.getTime() + 700_000 });
   const { usage, ...summary } = run;
   console[run.status === "failed" ? "error" : "log"](JSON.stringify({ evt: "blog.topics", ...summary, rejected: summary.rejected.length, calls: usage.length }));

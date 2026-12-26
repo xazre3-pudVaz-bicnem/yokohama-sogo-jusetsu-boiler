@@ -24,7 +24,7 @@ import { brands } from "@/data/brands";
 import { categories, gouGuide, gouOptions } from "@/data/categories";
 import { pickupFaqs } from "@/data/faq";
 import type { BrandId, CategoryId, Product } from "@/data/products/types";
-import { kyutouShoene2026 as k } from "@/data/subsidy/programs";
+import { kyutou2027Plan as n27, kyutouShoene2026 as k } from "@/data/subsidy/programs";
 import { works } from "@/data/works";
 import { getAllPosts } from "@/lib/blog";
 import { contentPages } from "@/lib/content";
@@ -33,7 +33,7 @@ import { activeBrands, getBrand, productPath, products, productsByCategory, subs
 import { reveal } from "@/lib/reveal";
 import { buildMetadata, formatDateDot, formatYen } from "@/lib/seo";
 import { lineUrl, primaryPhone, receptionHours, siteConfig, telHref } from "@/lib/site";
-import { manYen, operatorStatement } from "@/lib/subsidy";
+import { kyutouPhase, manYen, operatorStatement } from "@/lib/subsidy";
 import { OfficeAddress } from "@/components/ui/OfficeAddress";
 
 export const metadata: Metadata = buildMetadata({
@@ -173,6 +173,8 @@ export default async function HomePage() {
   const mascotThink = img("ai/mascot-think");
   const mascotOk = img("ai/mascot-ok");
   const bannerSubsidy = img("ai/banner-subsidy");
+  // 2026年の事業の受付が終わったら、2027年度の予定（国の予算案）の案内に替える
+  const subsidyEnded = kyutouPhase() === "ended";
   const bannerPhoto = img("ai/banner-photo");
   const mark = img("brand/logo-square");
 
@@ -192,22 +194,34 @@ export default async function HomePage() {
           <NewsCarousel label="お知らせ">
             {/* バナーの高さ：スマホは中身に合わせて伸ばす（文字を大きくしている人の画面でも、文字が切れないように）。sm から上は 16:8 */}
             {/* 補助金 */}
-            <Link href="/subsidy" className="group relative flex h-full min-h-[13.5rem] overflow-hidden sm:h-auto sm:aspect-[16/8] rounded-[1.5rem] border-4 border-eco-200 bg-eco-50">
+            <Link href={subsidyEnded ? "/subsidy/2027" : "/subsidy"} className="group relative flex h-full min-h-[13.5rem] overflow-hidden sm:h-auto sm:aspect-[16/8] rounded-[1.5rem] border-4 border-eco-200 bg-eco-50">
               <Image src={bannerSubsidy.src} alt="" fill sizes="(min-width: 768px) 672px, 86vw" quality={75} className="object-cover" />
               <span className="relative flex max-w-[64%] flex-col justify-center px-5 py-4 sm:px-7">
                 <span className="w-fit rounded-full bg-eco-700 px-3 py-0.5 text-xs font-bold text-white">国の補助金</span>
                 <span className="mt-2 font-heading text-[clamp(1.25rem,0.9rem+1.6vw,2rem)] font-black leading-tight text-ink">
-                  <Phrase>{k.name}</Phrase>
+                  <Phrase>{subsidyEnded ? "2027年度の補助（予定）" : k.name}</Phrase>
                 </span>
                 <span className="mt-2 text-[0.8125rem] font-bold leading-relaxed text-ink sm:text-[0.9375rem]">
                   {/* 金額の途中で折り返さないよう、区切りごとにまとめる */}
-                  <span className="ib">エコキュート {manYen(k.base.ecocute)}</span>
-                  <span className="ib">（性能加算で{ecocuteMax}）</span>
-                  <br />
-                  <span className="ib">ハイブリッド {manYen(k.base.hybrid)}</span>
-                  <span className="ib">（性能加算で{hybridMax}）</span>
+                  {subsidyEnded ? (
+                    <>
+                      <span className="ib">エコキュート </span>
+                      <span className="ib">{manYen(n27.replace.ecocute.base)}〜{manYen(n27.replace.ecocute.high)}</span>
+                      <br />
+                      <span className="ib">ハイブリッド </span>
+                      <span className="ib">{manYen(n27.replace.hybrid.base)}〜{manYen(n27.replace.hybrid.high)}</span>
+                    </>
+                  ) : (
+                    <>
+                      <span className="ib">エコキュート {manYen(k.base.ecocute)}</span>
+                      <span className="ib">（性能加算で{ecocuteMax}）</span>
+                      <br />
+                      <span className="ib">ハイブリッド {manYen(k.base.hybrid)}</span>
+                      <span className="ib">（性能加算で{hybridMax}）</span>
+                    </>
+                  )}
                 </span>
-                <span className="mt-1.5 text-[0.6875rem] leading-relaxed text-ink-body">1台あたり。撤去加算は別。対象の機種と条件があり、予算の上限で受付が終わります。</span>
+                <span className="mt-1.5 text-[0.6875rem] leading-relaxed text-ink-body">{subsidyEnded ? "1台あたり。従来型の給湯器から取り替える場合の、国の予算案の額です。変わることがあります。" : "1台あたり。撤去加算は別。対象の機種と条件があり、予算の上限で受付が終わります。"}</span>
               </span>
             </Link>
             {/* 写真で見積もり */}

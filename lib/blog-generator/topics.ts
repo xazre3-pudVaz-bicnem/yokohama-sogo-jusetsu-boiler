@@ -539,6 +539,43 @@ export const topics: Topic[] = [
   },
 
   /* ── 9. 給湯省エネ2026（親ページ /subsidy/kyutou-shoene-2026） ── */
+  // 2027年度の予定（予算案）を扱う題材。額の一覧と「待つか替えるか」は /subsidy/2027 が受け持つので、場面をしぼる。正式な制度が出たら、facts と文を見直す
+  {
+    slug: "january-to-march-replacement-subsidy",
+    cluster: "kyutou-shoene",
+    keyword: "給湯器 交換 1月 2月 補助金",
+    intent: "年明けから3月までに給湯器を替えると、国の補助がどうなるか知りたい",
+    priority: "P0",
+    months: [1, 2, 3],
+    titleHint: "1月〜3月に給湯器を替えると、国の補助はどうなる？",
+    angle: ["2026年の事業の交付申請の期限", "2027年度の予算案で、対象になる予定の工事の時期（着手と完了）", "工事が1月〜3月に終わる場合は、資料のとおりならどちらの時期にも入らないこと", "壊れているときは待たない。ガス給湯器・エコジョーズは自宅では対象外なので、時期を待つ理由にならないこと", "動いている場合に、4月からの工事に向けて先に進められる現地調査と見積もり"],
+    pages: ["/subsidy/2027", "/guide/timing", "/subsidy/schedule"],
+    facts: ["plan-2027", "kyutou", "flow"],
+  },
+  {
+    slug: "ecocute-renewal-subsidy-2027",
+    cluster: "kyutou-shoene",
+    keyword: "エコキュート 買い替え 補助金 2027",
+    intent: "エコキュートからエコキュートに替えるとき、2027年度の国の補助がどう変わる予定か知りたい",
+    priority: "P1",
+    months: [1, 2, 3],
+    titleHint: "エコキュートからの買い替えは、2027年度の補助の予定でどう変わる？",
+    angle: ["2027年度の予算案では、同等の性能の機種への更新の支援をしぼる方針", "より高性能な機種を導入する場合の予定の額", "2026年の事業との違い", "補助を前提にせずに、タンクの容量・置き場所・使い方で選ぶ", "まだ発表されていないこと"],
+    pages: ["/subsidy/2027", "/subsidy/ecocute", "/ecocute"],
+    facts: ["plan-2027", "kyutou", "ecocute"],
+  },
+  {
+    slug: "rental-eco-jozu-subsidy-2027",
+    cluster: "kyutou-shoene",
+    keyword: "賃貸 エコジョーズ 補助金 2027",
+    intent: "賃貸の集合住宅のオーナーが、2027年度のエコジョーズの補助の予定と、いま準備できることを知りたい",
+    priority: "P1",
+    months: [1, 2, 3],
+    titleHint: "賃貸のエコジョーズ交換、2027年度の補助の予定とオーナーの準備",
+    angle: ["既存の賃貸集合住宅で、従来型からエコジョーズ・エコフィールに替える場合の予定の額", "2026年の事業は、予算の上限に達して受付を終えたこと（終わった日は事実シートのとおり）", "ドレン排水の工事と加算", "住戸ごとの機種・設置の形・入居者への連絡を先に整理する", "受付の開始日と手続きは未発表"],
+    pages: ["/subsidy/2027", "/subsidy/mirai-eco-jutaku", "/guide/apartment"],
+    facts: ["plan-2027", "chintai", "apartment", "eco-jozu"],
+  },
   {
     slug: "kyutou-shoene-two-units-detached",
     cluster: "kyutou-shoene",

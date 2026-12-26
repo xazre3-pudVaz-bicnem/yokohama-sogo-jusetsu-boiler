@@ -8,6 +8,7 @@ import { OffBadge } from "@/components/product/OffBadge";
 import { ProductCard } from "@/components/product/ProductCard";
 import { ProductGallery } from "@/components/product/ProductGallery";
 import { CtaBand } from "@/components/sections/CtaBand";
+import { NextYearNotice } from "@/components/sections/NextYearNotice";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { isContactFormShown } from "@/lib/contact";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
@@ -25,7 +26,7 @@ import { capacityLabel, discountView, getBrand, getProduct, manufacturerPriceLab
 import { productSchema } from "@/lib/schema";
 import { buildMetadata, formatDateJa, formatYen } from "@/lib/seo";
 import { lineUrl, primaryPhone, telHref } from "@/lib/site";
-import { kyutouPhase, manYen, operatorStatement } from "@/lib/subsidy";
+import { kyutouPhase, manYen, operatorStatement, ygrepEnded } from "@/lib/subsidy";
 import { predecessorsOf, RELATION_LABEL, successorBrandPath } from "@/lib/successors";
 
 /**
@@ -718,7 +719,7 @@ export default async function ProductPage({ params }: Params) {
                     <li>対象機種であっても、補助金を必ず受け取れるわけではありません。申請の条件と、予算の残りによります。</li>
                     <li>着工の前の写真が申請に必要です。先に古い給湯器を外すと、原則として対象になりません。</li>
                     <li>予算の上限に達した時点で、期限（{formatDateJa(k.applicationDeadline)}）の前でも受付が終わります。</li>
-                    {p.category === "ecocute" && <li>横浜市のポイント還元（{manYen(y.points.ecocute)}分）は、太陽光発電が設置済みか同時に設置する場合が条件で、エコキュートからの買い替えは対象外です。</li>}
+                    {p.category === "ecocute" && <li>横浜市のポイント還元（{manYen(y.points.ecocute)}分・太陽光発電が条件）は、{ygrepEnded() ? "2026年度の申請の受付期間が過ぎました。" : "エコキュートからの買い替えは対象外です。"}</li>}
                   </ul>
                   <p>
                     <Link href={p.category === "hybrid" ? (p.brand === "rinnai" ? "/subsidy/eco-one" : "/subsidy/hybrid") : "/subsidy/ecocute"} className="link-arrow">
@@ -728,6 +729,7 @@ export default async function ProductPage({ params }: Params) {
                   </p>
                 </div>
               )}
+              {(p.category === "ecocute" || p.category === "hybrid") && <NextYearNotice category={p.category} className="mt-5" />}
               {p.category === "eco-jozu" && (
                 <p className="mt-4 text-[0.9375rem] leading-[1.95]">
                   {chintaiShoene2026.status === "closed"

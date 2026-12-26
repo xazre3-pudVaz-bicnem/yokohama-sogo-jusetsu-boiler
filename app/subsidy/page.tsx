@@ -5,6 +5,7 @@ import { KyutouAmounts, KyutouPeriod, OperatorStatus, YgrepSummary } from "@/com
 import { Figure } from "@/components/diagram/Figures";
 import { BudgetMeter } from "@/components/sections/BudgetMeter";
 import { CtaBand } from "@/components/sections/CtaBand";
+import { NextYearNotice } from "@/components/sections/NextYearNotice";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { FaqList } from "@/components/ui/FaqList";
 import { Icon } from "@/components/ui/Icon";
@@ -24,16 +25,17 @@ const PATH = "/subsidy";
 export const metadata: Metadata = buildMetadata({
   title: "給湯器の補助金 2026｜対象の種類・額・横浜市の制度",
   description:
-    "給湯器の交換に使える補助金を、公式情報にもとづいて整理。国の給湯省エネ2026事業の額と条件、対象になる機種、横浜市のポイント還元、申請の流れと期限を、確認日つきで載せています。",
+    "給湯器の交換に使える補助金を、公式情報にもとづいて整理。国の給湯省エネ2026事業の額と条件、2027年度の予定（予算案）、対象になる機種、横浜市の制度、申請の流れを、確認日つきで載せています。",
   path: PATH,
   keywords: ["給湯器 補助金", "給湯器 補助金 2026", "給湯器交換 補助金"],
 });
 
 /** ページをテーマごとに分けて並べる（slug の順番で指定） */
 const GROUPS: { title: string; lead: string; slugs: string[] }[] = [
+  { title: "これから交換する方へ", lead: "国の予算案で示された、2027年度の予定。いま替えるか、待つかの考え方。", slugs: ["2027"] },
   { title: "制度を知る", lead: "国の給湯省エネ2026事業の、額・条件・期限・手続き。", slugs: ["kyutou-shoene-2026", "schedule", "application", "eligible-models"] },
   { title: "給湯器の種類から調べる", lead: "設置する給湯器によって、使える制度と額が変わります。", slugs: ["hybrid", "eco-one", "ecocute", "ene-farm"] },
-  { title: "横浜市・戸塚区で使える制度", lead: "国の制度に加えて、横浜市のポイント還元があります。", slugs: ["yokohama", "totsuka"] },
+  { title: "横浜市・戸塚区で使える制度", lead: "国の制度と、横浜市のポイント還元（2026年度の受付期間は終了）の条件。", slugs: ["yokohama", "totsuka"] },
   { title: "ほかの制度との違い", lead: "エコジョーズが対象になる制度は、別にあります。", slugs: ["mirai-eco-jutaku"] },
 ];
 
@@ -60,8 +62,8 @@ export default function SubsidyIndexPage() {
     <>
       <PageHero
         eyebrow="補助金"
-        title="給湯器の交換に使える補助金（2026年）"
-        lead={`国の${k.name}の対象は、エコキュート・ハイブリッド給湯器・エネファームです。その額と条件、横浜市のポイント還元、申請の流れを、公式ページで確かめた内容だけでまとめています（${formatDateJa(k.verifiedAt)}確認）。`}
+        title="給湯器の交換に使える補助金（2026年・2027年度の予定）"
+        lead={`国の${k.name}の対象は、エコキュート・ハイブリッド給湯器・エネファームです。その額と条件、国の2027年度の予定、横浜市の制度、申請の流れを、公式の資料で確かめた内容だけでまとめています。`}
         crumbs={[{ name: "補助金", href: PATH }]}
         illust="illust/pose-calc"
       />
@@ -82,6 +84,7 @@ export default function SubsidyIndexPage() {
           >
             <div className="space-y-6">
               <BudgetMeter />
+              <NextYearNotice />
               <div {...reveal()}>
                 <KyutouAmounts />
               </div>
@@ -138,7 +141,7 @@ export default function SubsidyIndexPage() {
       <section aria-labelledby="subsidy-yokohama" className="cv band band-cream deco-tr section">
         <div className="container-x">
           <SectionSplit
-            heading={<SectionHeading id="subsidy-yokohama" eyebrow="横浜市" title="横浜市のポイント還元" lead="エコキュートとエネファームが対象です。国の補助と合わせて使えますが、設置の前に、ご本人の申請が必要です。" />}
+            heading={<SectionHeading id="subsidy-yokohama" eyebrow="横浜市" title="横浜市のポイント還元" lead="エコキュートとエネファームが対象の制度です。2026年度の申請の受付期間は、12月25日で過ぎました。2027年度の実施は、まだ発表されていません。" />}
           >
             <div {...reveal()}>
               <YgrepSummary />
@@ -186,7 +189,7 @@ export default function SubsidyIndexPage() {
           <aside className="mt-10 rounded-xl bg-white px-5 py-6 sm:px-7">
             <p className="text-sm font-bold text-navy-900">このページの出典</p>
             <ul className="mt-3 space-y-1.5 text-[0.8125rem] leading-[1.8]">
-              {[...subsidySources.kyutouShoene, ...subsidySources.yokohama].map((s) => (
+              {[...subsidySources.kyutouShoene, ...subsidySources.plan2027, ...subsidySources.yokohama].map((s) => (
                 <li key={s.url} className="flex gap-2">
                   <Icon name="external" className="mt-1 size-3.5 shrink-0 text-ink-mute" />
                   <a href={s.url} target="_blank" rel="noopener noreferrer" className="text-link !font-normal [overflow-wrap:anywhere]">

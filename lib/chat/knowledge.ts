@@ -7,7 +7,7 @@ import { approvedPrice } from "@/lib/pricing";
 import { capacityLabel, getBrand, manufacturerPriceLabel, priceView, productPath, products, subsidyView } from "@/lib/products";
 import { formatDateJa } from "@/lib/seo";
 import { lineUrl, officeAddressWithPostal, primaryPhone, receptionHours, siteConfig } from "@/lib/site";
-import { budgetStatus, kyutouPhase, manYen, operatorStatement, phaseLabel } from "@/lib/subsidy";
+import { budgetStatus, kyutouPhase, manYen, operatorStatement, phaseLabel, plan2027Sentence, ygrepEndedNote } from "@/lib/subsidy";
 import { errorCodeBrands, errorCodesBrandPath } from "@/lib/error-codes";
 import { RELATION_LABEL, successorBrandPath, successorBrands, successorViews } from "@/lib/successors";
 import { fillTokens } from "@/lib/tokens";
@@ -48,7 +48,9 @@ export function buildKnowledge(): string {
     `撤去加算：電気蓄熱暖房機 ${manYen(k.removalBonus.storageHeater.amount)}／台（${k.removalBonus.storageHeater.limit}）、電気温水器 ${manYen(k.removalBonus.electricWaterHeater.amount)}／台（${k.removalBonus.electricWaterHeater.limit}）。`,
     `交付申請の期限：${formatDateJa(k.applicationDeadline)}（工事の完了後に申請）。情報は${formatDateJa(k.verifiedAt)}に公式ページで確認。くわしくは /subsidy 。`,
     operatorStatement().text,
-  ];
+    `2027年度の国の補助（2026年12月25日に閣議決定された予算案。国会での成立が前提の「予定」と必ず添える）：${plan2027Sentence()}受付の開始日と対象の製品のリストは未発表。自宅のガス給湯器・エコジョーズは2027年度の予算案でも対象外。くわしくは /subsidy/2027 。`,
+    ygrepEndedNote() ? `横浜市のポイント還元：${ygrepEndedNote()}` : "",
+  ].filter(Boolean);
 
   const lines = products.map((p) => {
     const c = getCategory(p.category);

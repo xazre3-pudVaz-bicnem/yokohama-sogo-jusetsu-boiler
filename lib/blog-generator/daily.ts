@@ -35,6 +35,10 @@ export const MAX_TOPIC_ATTEMPTS = 3;
 /** 1回の実行の時間の目安（新しい題材を始めるかの判定に使う。関数の上限は 800 秒） */
 export const RUN_BUDGET_MS = 600_000;
 
+/** 基準を満たさなかった題材を休ませる日数（1日だけ落ちた／REJECT_LONG_DAYS 日のうちに2日以上落ちた） */
+export const REJECT_REST_DAYS = 7;
+export const REJECT_LONG_DAYS = 30;
+
 export type LockResult = BlobLock;
 
 /** その日の記事（公開・更新）。予備の回の公開の確認と、二重投稿の防止に使う */
@@ -89,6 +93,35 @@ export class BlobPostStore {
       if (r?.status === "draft" && r.topicId) out.add(r.topicId);
     }
     return out;
+  }
+
+  /**
+   * 前の日までに基準を満たさなかった題材・記事（実行の記録の名前から数える）。しばらく選ばず、ほかの題材に回す：
+   * 1日だけ落ちたものは REJECT_REST_DAYS 日、REJECT_LONG_DAYS 日のうちに2日以上落ちたものは、その日数のあいだ選ばない。
+   * （2026-12-22〜26 は、同じ見直しの記事と同じ題材を毎日選び、毎日同じ所で落ちて、新しい記事が1本も出なかった）
+   */
+  async restingTopics(today: string): Promise<Set<string>> {
+    const day = (d: string) => Date.parse(`${d}T00:00:00Z`) / 86_400_000;
+    const failedOn = new Map<string, Set<string>>();
+    for (const e of await this.ops.list(RUNS_PREFIX)) {
+      const r = parseRunPath(e.pathname);
+      if (r?.status !== "draft" || !r.topicId) continue;
+      const ago = day(today) - day(r.date);
+      if (ago <= 0 || ago > REJECT_LONG_DAYS) continue;
+      failedOn.set(r.topicId, (failedOn.get(r.topicId) ?? new Set()).add(r.date));
+    }
+    const out = new Set<string>();
+    for (const [slug, days] of failedOn) {
+      const last = Math.min(...[...days].map((d) => day(today) - day(d)));
+      if (days.size >= 2 || last <= REJECT_REST_DAYS) out.add(slug);
+    }
+    return out;
+  }
+
+  /** いま選ばない題材・記事（その日に落ちたもの＋前の日までに落ちて休ませているもの） */
+  async avoidedTopics(today: string): Promise<Set<string>> {
+    const [a, b] = await Promise.all([this.rejectedToday(today), this.restingTopics(today)]);
+    return new Set([...a, ...b]);
   }
 
   async acquireLock(today: string, force = false): Promise<LockResult> {
@@ -264,8 +297,8 @@ export async function runDailyPost(opts: DailyOptions = {}): Promise<DailyResult
     // 自動で足した題材（Blob）を、題材の一覧に登録する（読めなくても、人が決めた題材で続ける）
     await loadAutoTopics(store.blobOps()).catch((e) => console.warn("[blog] 自動の題材（blog/state/topics-auto.json）を読めませんでした", e));
     const existing = await store.allPosts(today);
-    // その日に基準を満たさなかった題材は、もう選ばない（予備の回も、同じ回の中の次の題材も）
-    const avoid = await store.rejectedToday(today).catch(() => new Set<string>());
+    // その日に基準を満たさなかった題材は、もう選ばない（予備の回も、同じ回の中の次の題材も）。前の日までに落ちた題材も、しばらく休ませる
+    const avoid = await store.avoidedTopics(today).catch(() => new Set<string>());
     let topicsRun: TopicsRun | undefined;
     if (!forced && !opts.dryRun && unusedTopicCount(existing, today, avoid) === 0) {
       // 使える題材が0：この回の中で一度だけ補充する（記録は route.ts が blog/runs/<日付>/<時刻>-topics-<結果>.json に置く）

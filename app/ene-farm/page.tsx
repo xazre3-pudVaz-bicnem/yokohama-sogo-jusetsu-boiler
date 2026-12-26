@@ -86,7 +86,7 @@ export default function EneFarmPage() {
                   <th scope="col">温水暖房</th>
                   <th scope="col">ガスの契約</th>
                   <th scope="col">国の補助（給湯省エネ2026）</th>
-                  <th scope="col">横浜市のポイント還元</th>
+                  <th scope="col">横浜市のポイント還元（2026年度・受付期間は終了）</th>
                 </tr>
               </thead>
               <tbody>

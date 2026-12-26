@@ -8,7 +8,7 @@ import { errorCodeBrands, errorCodesBrandPath } from "@/lib/error-codes";
 import { priceView, products } from "@/lib/products";
 import { absoluteUrl, formatDateJa } from "@/lib/seo";
 import { officeAddressWithPostal, primaryPhone, receptionHours, siteConfig } from "@/lib/site";
-import { kyutouPhase, manYen, phaseLabel } from "@/lib/subsidy";
+import { kyutouPhase, manYen, phaseLabel, plan2027Sentence } from "@/lib/subsidy";
 import { SUCCESSOR_PATH, successorBrandPath, successorBrands } from "@/lib/successors";
 import { fillTokens } from "@/lib/tokens";
 
@@ -51,6 +51,8 @@ export function GET(): Response {
     `- ${k.name}（${k.ministry}）：1台あたり、エコキュート ${manYen(k.base.ecocute)}（性能加算で＋${manYen(k.performanceBonus.ecocute)}）、ハイブリッド給湯機 ${manYen(k.base.hybrid)}（性能加算で＋${manYen(k.performanceBonus.hybrid)}）、エネファーム ${manYen(k.base.enefarm)}。ガス給湯器（従来型）とエコジョーズは対象外`,
     `- いまの受付の状況：${phaseLabel(kyutouPhase())}。対象は国の対象製品リストに登録された機種だけ。予算の上限に達すると、期限の前でも受付が終わる`,
     `- ${formatDateJa(k.verifiedAt)}に公式ページ（${k.urls.top}）で確認した内容。最新の状況は公式ページで確かめること`,
+    `- 2027年度の補助（2026年12月25日に閣議決定された予算案・予定）：${plan2027Sentence()}国会での成立が前提。受付の開始日は未発表`,
+    link("2027年度の給湯器の補助金（予定）", "/subsidy/2027", "予定の額、対象になる工事の時期、いま替えるか待つかの考え方"),
     "",
     "## 給湯器の種類",
     ...categories.map((c) => link(c.name, c.path, c.summary)),

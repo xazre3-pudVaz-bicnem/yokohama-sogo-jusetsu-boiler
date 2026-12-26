@@ -93,6 +93,7 @@ export const subNav: NavLink[] = [
 
 /** 補助金のページ（メニュー・フッター用。本文は data/subsidy/pages.ts） */
 export const subsidyNav: NavLink[] = [
+  { href: "/subsidy/2027", label: "2027年度の補助金（予定）" },
   { href: "/subsidy/kyutou-shoene-2026", label: "給湯省エネ2026事業の全体像" },
   { href: "/subsidy/hybrid", label: "ハイブリッド給湯器の補助金" },
   { href: "/subsidy/ecocute", label: "エコキュートの補助金" },
