@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { StaleGuard } from "@/components/sections/StaleGuard";
 import { Icon } from "@/components/ui/Icon";
 import { kyutouShoene2026 as k } from "@/data/subsidy/programs";
@@ -32,7 +33,15 @@ export async function BudgetMeter({ compact = false }: { compact?: boolean }) {
         <p className="font-heading font-bold text-navy-900">{k.name}は、受付を終了しました</p>
         <p>
           {k.closed ? `${formatDateJa(k.closed.date)}に確認（${k.closed.reason}）。` : `交付申請の期限（${formatDateJa(k.applicationDeadline)}）を過ぎています。`}
-          このページの金額と条件は、2026年の事業の内容の記録です。次の年度の制度は、国の発表でご確認ください。
+          2026年の額と条件は、記録として載せています。次の補助は、2027年度の予算案で予定が示されています。
+        </p>
+        <p>
+          <Link href="/subsidy/2027" className="link-arrow">
+            <span>
+              <Phrase>2027年度の予定の額と、対象の時期</Phrase>
+            </span>
+            <Icon name="arrowRight" className="size-4" />
+          </Link>
         </p>
       </div>
     );

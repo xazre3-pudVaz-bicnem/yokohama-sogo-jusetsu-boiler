@@ -20,6 +20,16 @@ export function cardLabels(labels: string[]): CSSProperties {
   ) as CSSProperties;
 }
 
+/**
+ * スマホでカードに組み替える表か。4列以上の表と、3列でも右の2列に長い文が入る表
+ * （細い2列に文を入れると、1行に数文字ずつで何行にも折れ、金額まで割れるため。2026-12-27）
+ */
+export function needsCards(head: string[], rows: string[][]): boolean {
+  if (head.length !== 3) return head.length >= 4;
+  const longest = (c: number) => Math.max(0, ...rows.map((row) => (row[c] ?? "").length));
+  return longest(1) + longest(2) >= 50;
+}
+
 /** 数と単位（「40万円」「5分の1」「2026年」）と、それ以外に分ける。奇数番目が数と単位。表の細い列で「40万／円」と折らないために使う */
 export function splitNumbers(text: string): string[] {
   return text.split(/(\d[\d,.]*(?:分の\d+|(?:万|億|千)?(?:円|ポイント|台|年度|年|か月|カ月|月|日|時間|分|秒|割|倍|人|枚|戸|回|階|級|号|歳|週間|か所|畳|坪|㎡|m²|kWh|kW|mm|cm|m|L|kg|%|％)))/);
@@ -34,4 +44,10 @@ const child = (n: Node | undefined, tag: string) => n?.children?.find((c) => c.t
 export function tableHead(node: unknown): string[] {
   const row = child(child(node as Node | undefined, "thead"), "tr");
   return (row?.children ?? []).filter((c) => c.tagName === "th").map((c) => textIn(c).trim());
+}
+
+/** 同じく、本文の行の文字を取り出す */
+export function tableRows(node: unknown): string[][] {
+  const body = child(node as Node | undefined, "tbody");
+  return (body?.children ?? []).filter((r) => r.tagName === "tr").map((r) => (r.children ?? []).filter((c) => c.tagName === "td" || c.tagName === "th").map((c) => textIn(c).trim()));
 }

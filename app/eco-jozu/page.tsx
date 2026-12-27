@@ -14,7 +14,7 @@ import { productsByCategory } from "@/lib/products";
 import { reveal } from "@/lib/reveal";
 import { serviceSchema } from "@/lib/schema";
 import { buildMetadata, formatDateJa } from "@/lib/seo";
-import { manYen } from "@/lib/subsidy";
+import { ecoJozuAidSentence, manYen, miraiEcoEnded } from "@/lib/subsidy";
 import { Phrase } from "@/components/ui/Phrase";
 
 const PATH = "/eco-jozu";
@@ -28,7 +28,8 @@ export const metadata: Metadata = buildMetadata({
   keywords: ["横浜市 エコジョーズ", "エコジョーズ 交換", "エコジョーズ ドレン排水", "戸塚区 エコジョーズ", "エコジョーズ 従来型 違い"],
 });
 
-const FAQS = [
+/** 補助金の答えは、制度の受付が終わると文が替わるので、描くたびに作る */
+const faqs = () => [
   {
     q: "いまの給湯器が従来型です。エコジョーズに替えられますか。",
     a: "ドレン水の流し先が取れれば、多くの場合は替えられます。戸建てでは雨どいや雨水ますへつなぐことが多く、マンションでは流し先が限られることがあります。現地調査で、流し先と配管の経路を確かめます。",
@@ -41,7 +42,7 @@ const FAQS = [
     q: "エコジョーズに、国の補助金は出ますか。",
     a:
       chintaiShoene2026.status === "closed"
-        ? `給湯省エネ2026事業の対象ではありません。窓などの断熱の改修と一緒に替える場合は、みらいエコ住宅2026事業の対象になります。賃貸の集合住宅のオーナーが従来型から替える場合の賃貸集合給湯省エネ2026事業は、${formatDateJa(chintaiShoene2026.closedAt)}に予算の上限に達し、受付を終了しました。`
+        ? `自宅の給湯器だけをエコジョーズに替える工事に使える、国の補助はありません。${ecoJozuAidSentence()}賃貸の集合住宅のオーナー向けの賃貸集合給湯省エネ2026事業は、${formatDateJa(chintaiShoene2026.closedAt)}に予算の上限に達し、受付を終了しました。`
         : "給湯省エネ2026事業の対象ではありません。窓などの断熱の改修と一緒に替える場合はみらいエコ住宅2026事業で、賃貸の集合住宅のオーナーが従来型から替える場合は賃貸集合給湯省エネ2026事業で、それぞれ対象になります。",
   },
 ];
@@ -122,7 +123,7 @@ export default function EcoJozuPage() {
               <P>国の給湯省エネ2026事業は、エコキュート・ハイブリッド給湯機・エネファームが対象で、エコジョーズは対象ではありません。{chintaiShoene2026.status === "closed" ? "エコジョーズを対象にした国の制度は、次の2つです。" : "エコジョーズが対象になるのは、次の2つの場合です。"}</P>
               <ul className="dash-list space-y-2 text-[0.9375rem] leading-[1.95]">
                 <li>
-                  窓などの断熱の改修と一緒に替える：{miraiEco2026.name}で、1戸あたり{manYen(miraiEco2026.waterHeater.ecoJozuOrEcoFeel)}
+                  窓などの断熱の改修と一緒に替える：{miraiEco2026.name}で、1戸あたり{manYen(miraiEco2026.waterHeater.ecoJozuOrEcoFeel)}{miraiEcoEnded() ? "。この事業は、受付が終わりました" : "（交付申請は、遅くとも2026年12月31日まで）"}
                 </li>
                 <li>
                   賃貸の集合住宅のオーナーが、従来型から替える：{chintaiShoene2026.name}で、1台{manYen(chintaiShoene2026.base.withoutReheat)}（追いだきありは{manYen(chintaiShoene2026.base.withReheat)}）
@@ -147,7 +148,7 @@ export default function EcoJozuPage() {
 
       <PageFooterBlocks
         id="eco-jozu"
-        faqs={FAQS}
+        faqs={faqs()}
         faqTitle="エコジョーズについての質問"
         checkedAt={CHECKED}
         sources={[

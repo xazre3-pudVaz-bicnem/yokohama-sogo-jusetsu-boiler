@@ -155,7 +155,7 @@ export default function GasWaterHeaterPage() {
           <SectionHeading id="products" eyebrow="機種" title={`ガス給湯器の機種（エコジョーズ ${eco}機種・従来型 ${gas}機種）`} lead="型番は、リンナイ・ノーリツ・パロマの公式サイトとカタログで確かめたものです。" className="mb-10" />
           <CategoryProducts categories={["eco-jozu", "gas"]} filterHref="/products?cat=eco-jozu,gas" />
           <div className="mt-12 space-y-4">
-            <P>ガス給湯器から、エコキュートやハイブリッド給湯器に替えることもできます。どちらも、国のリストに登録された機種は国の補助金の対象ですが、タンクを置く場所と、電源の工事が要ります。</P>
+            <P>ガス給湯器から、エコキュートやハイブリッド給湯器に替えることもできます。どちらも国の補助の対象に入っている種類ですが、タンクを置く場所と、電源の工事が要ります。</P>
             <p className="flex flex-wrap gap-x-7 gap-y-2">
               <Link href="/hybrid" className="link-arrow">
                 <span><Phrase>ハイブリッド給湯器</Phrase></span>

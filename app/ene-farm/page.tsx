@@ -12,7 +12,7 @@ import { products, toCard } from "@/lib/products";
 import { reveal } from "@/lib/reveal";
 import { serviceSchema } from "@/lib/schema";
 import { buildMetadata } from "@/lib/seo";
-import { manYen } from "@/lib/subsidy";
+import { kyutouPhase, manYen, plan2027Range } from "@/lib/subsidy";
 import { fillTokens } from "@/lib/tokens";
 import { Phrase } from "@/components/ui/Phrase";
 import { cardLabels } from "@/lib/table-cards";
@@ -39,11 +39,14 @@ const FAQS = [
   },
   {
     q: "エネファームの撤去に、補助金は出ますか。",
-    a: "国の給湯省エネ2026事業の撤去加算は、電気蓄熱暖房機と電気温水器が対象で、エネファームの撤去は含まれていません。補助は、新しく設置する給湯器の種類で決まります。",
+    a: "撤去そのものへの補助は、ありません。国の2026年の事業の撤去加算は、電気蓄熱暖房機と電気温水器が対象で、エネファームは含まれていませんでした。補助は、新しく設置する給湯器の種類で決まります。",
   },
 ];
 
 export default function EneFarmPage() {
+  // 国の補助の額。2026年の事業の受付が終わったら、2027年度の予定の額に切り替わる。
+  // エネファームが「従来型の給湯器」に入るかは発表されていないので、予定の額は幅で書く
+  const ended = kyutouPhase() === "ended";
   const heatingModels = products.filter((p) => p.heating);
   return (
     <>
@@ -86,7 +89,7 @@ export default function EneFarmPage() {
                   <th scope="col">発電</th>
                   <th scope="col">温水暖房</th>
                   <th scope="col">ガスの契約</th>
-                  <th scope="col">国の補助（給湯省エネ2026）</th>
+                  <th scope="col">{ended ? "国の補助（2027年度の予定）" : "国の補助（給湯省エネ2026）"}</th>
                   <th scope="col">横浜市のポイント還元（2026年度・受付期間は終了）</th>
                 </tr>
               </thead>
@@ -96,7 +99,7 @@ export default function EneFarmPage() {
                   <td>する</td>
                   <td>機種による</td>
                   <td>要る</td>
-                  <td>{manYen(k.base.enefarm)}</td>
+                  <td>{ended ? plan2027Range("enefarm") : manYen(k.base.enefarm)}</td>
                   <td>{manYen(y.points.enefarm)}分</td>
                 </tr>
                 <tr>
@@ -105,7 +108,7 @@ export default function EneFarmPage() {
                   <td>暖房つきのタイプなら対応</td>
                   <td>要る</td>
                   <td>
-                    {manYen(k.base.hybrid)}（性能加算で{manYen(k.base.hybrid + k.performanceBonus.hybrid)}）
+                    {ended ? plan2027Range("hybrid") : `${manYen(k.base.hybrid)}（性能加算で${manYen(k.base.hybrid + k.performanceBonus.hybrid)}）`}
                   </td>
                   <td>{y.hybridCovered ? "対象" : "対象外"}</td>
                 </tr>
@@ -115,7 +118,7 @@ export default function EneFarmPage() {
                   <td>暖房は別の方法に替える</td>
                   <td>給湯には要らない</td>
                   <td>
-                    {manYen(k.base.ecocute)}（性能加算で{manYen(k.base.ecocute + k.performanceBonus.ecocute)}）
+                    {ended ? plan2027Range("ecocute") : `${manYen(k.base.ecocute)}（性能加算で${manYen(k.base.ecocute + k.performanceBonus.ecocute)}）`}
                   </td>
                   <td>{manYen(y.points.ecocute)}分（太陽光発電が条件）</td>
                 </tr>
@@ -130,7 +133,7 @@ export default function EneFarmPage() {
               </tbody>
             </table>
           </div>
-          <p className="mt-3 text-[0.8125rem] leading-[1.9] text-ink-mute">{fillTokens("{{bothVerifiedAt}}")}に確認。どちらも、条件を満たす機種・手続きの場合です。くわしくは、補助金のページをご覧ください。</p>
+          <p className="mt-3 text-[0.8125rem] leading-[1.9] text-ink-mute">{ended && "国の補助は、2027年度の予算案の額です。エネファームからの取り替えが、額の大きい「従来型からの取り替え」に入るかは、まだ発表されていないため、幅で書いています。"}{fillTokens("{{bothVerifiedAt}}")}に確認。どちらも、条件を満たす機種・手続きの場合です。くわしくは、補助金のページをご覧ください。</p>
           <p className="mt-5">
             <Link href="/subsidy/ene-farm" className="link-arrow">
               <span><Phrase>エネファームから替えるときの補助金</Phrase></span>

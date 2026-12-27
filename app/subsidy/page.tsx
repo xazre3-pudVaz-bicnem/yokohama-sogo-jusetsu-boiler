@@ -17,18 +17,23 @@ import { contentPages } from "@/lib/content";
 import { reveal } from "@/lib/reveal";
 import { faqSchema, itemListSchema } from "@/lib/schema";
 import { buildMetadata, formatDateJa } from "@/lib/seo";
-import { kyutouPhase, manYen } from "@/lib/subsidy";
+import { ecoJozuAidSentence, kyutouPhase, manYen } from "@/lib/subsidy";
 import { Phrase } from "@/components/ui/Phrase";
 
 const PATH = "/subsidy";
 
-export const metadata: Metadata = buildMetadata({
-  title: "給湯器の補助金 2026｜対象の種類・額・横浜市の制度",
-  description:
-    "給湯器の交換に使える補助金を、公式情報にもとづいて整理。国の給湯省エネ2026事業の額と条件、2027年度の予定（予算案）、対象になる機種、横浜市の制度、申請の流れを、確認日つきで載せています。",
-  path: PATH,
-  keywords: ["給湯器 補助金", "給湯器 補助金 2026", "給湯器交換 補助金"],
-});
+/** 国の2026年の事業の受付が終わったら、題名・説明・冒頭の文が、2027年度の予定の案内に切り替わる（2026-12-27） */
+export function generateMetadata(): Metadata {
+  const ended = kyutouPhase() === "ended";
+  return buildMetadata({
+    title: ended ? "給湯器の補助金｜国の2027年度の予定と、横浜市の制度" : "給湯器の補助金 2026｜対象の種類・額・横浜市の制度",
+    description: ended
+      ? "国の2026年の給湯器の補助（給湯省エネ2026事業）は、受付が終わりました。2027年度の予算案での予定の額と対象の時期、給湯器の種類ごとの条件、横浜市の制度の状況、2026年の記録を、公式の資料で確かめてまとめています。"
+      : "給湯器の交換に使える補助金を、公式情報にもとづいて整理。国の給湯省エネ2026事業の額と条件、2027年度の予定（予算案）、対象になる機種、横浜市の制度、申請の流れを、確認日つきで載せています。",
+    path: PATH,
+    keywords: ["給湯器 補助金", ended ? "給湯器 補助金 2027" : "給湯器 補助金 2026", "給湯器交換 補助金"],
+  });
+}
 
 /** ページをテーマごとに分けて並べる（slug の順番で指定） */
 const GROUPS: { title: string; lead: string; slugs: string[] }[] = [
@@ -46,7 +51,7 @@ export default function SubsidyIndexPage() {
   const faqs = [
     {
       q: "ガス給湯器の交換に、補助金は出ますか。",
-      a: `国の${k.name}の対象は、エコキュート・ハイブリッド給湯機・エネファームの3種類で、従来型のガス給湯器とエコジョーズは対象ではありません。${c.status === "closed" ? `エコジョーズは、断熱の改修と一緒に行う場合に、別の制度（みらいエコ住宅2026事業）で対象になります（賃貸の集合住宅のオーナー向けの${c.name}は、${formatDateJa(c.closedAt)}に受付を終了しました）。` : "エコジョーズは、断熱の改修と一緒に行う場合と、賃貸の集合住宅のオーナーが交換する場合に、別の制度で対象になります。"}`,
+      a: `国の給湯器の補助の対象は、エコキュート・ハイブリッド給湯器・エネファームの3種類で、ガス給湯器やエコジョーズだけの交換は入っていません。${c.status === "closed" ? `${ecoJozuAidSentence()}賃貸の集合住宅のオーナー向けの${c.name}は、${formatDateJa(c.closedAt)}に受付を終了しました。` : "エコジョーズは、断熱の改修と一緒に行う場合と、賃貸の集合住宅のオーナーが交換する場合に、別の制度で対象になります。"}`,
     },
     {
       q: "補助金は、どのように受け取りますか。",
@@ -62,8 +67,8 @@ export default function SubsidyIndexPage() {
     <>
       <PageHero
         eyebrow="補助金"
-        title="給湯器の交換に使える補助金（2026年・2027年度の予定）"
-        lead={`国の${k.name}の対象は、エコキュート・ハイブリッド給湯器・エネファームです。その額と条件、国の2027年度の予定、横浜市の制度、申請の流れを、公式の資料で確かめた内容だけでまとめています。`}
+        title={ended ? "給湯器の交換と補助金（2027年度の予定・2026年の記録）" : "給湯器の交換に使える補助金（2026年・2027年度の予定）"}
+        lead={ended ? "国の2026年の事業は、受付が終わりました。2027年度は、国の予算案で、従来型の給湯器からの取り替えに重点を置いた補助が予定されています。予定の額と時期、横浜市の制度の状況、2026年の額と条件の記録を、公式の資料で確かめた内容だけで載せています。" : `国の${k.name}の対象は、エコキュート・ハイブリッド給湯器・エネファームです。その額と条件、国の2027年度の予定、横浜市の制度、申請の流れを、公式の資料で確かめた内容だけでまとめています。`}
         crumbs={[{ name: "補助金", href: PATH }]}
         illust="illust/pose-calc"
       />

@@ -13,7 +13,7 @@ import { errorCodeBrands, errorCodesBrandPath } from "@/lib/error-codes";
 import { getBrand, productPath, productsByCategory, toCard } from "@/lib/products";
 import { formatDateJa } from "@/lib/seo";
 import { lineUrl } from "@/lib/site";
-import { manYen, operatorStatement, ygrepEndedNote } from "@/lib/subsidy";
+import { kyutouPhase, manYen, operatorStatement, ygrepEndedNote } from "@/lib/subsidy";
 import { ModelNumber } from "@/components/product/ModelNumber";
 import { Phrase } from "@/components/ui/Phrase";
 import { cardLabels } from "@/lib/table-cards";
@@ -112,6 +112,7 @@ export function KyutouAmounts() {
       label={`${k.name}の補助額の表（給湯器ごと）`}
       note={
         <>
+          {kyutouPhase() === "ended" && <>2026年の事業の額の記録です（受付は終わりました）。</>}
           撤去加算：電気蓄熱暖房機 {manYen(k.removalBonus.storageHeater.amount)}／台（{k.removalBonus.storageHeater.limit}）、電気温水器 {manYen(k.removalBonus.electricWaterHeater.amount)}／台（{k.removalBonus.electricWaterHeater.limit}）。{formatDateJa(k.verifiedAt)}に
           <a href={k.urls.overview} target="_blank" rel="noopener noreferrer" className="text-link !font-normal">
             公式ページ

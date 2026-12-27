@@ -64,7 +64,7 @@ export function ArticlePage({ page }: { page: ContentPage }) {
           {ended && (
             <p className="callout callout-caution mb-8" role="note">
               <strong className="font-heading text-navy-900">{kyutouShoene2026.name}は、受付を終了しました。</strong>
-              このページの金額と条件は、2026年の事業の内容の記録です。
+              このページの2026年の金額と条件は、記録として残しています。
             </p>
           )}
           {page.cluster === "subsidy" && !isPlan2027 && <NextYearNotice category={planCategory} className="mb-8" />}

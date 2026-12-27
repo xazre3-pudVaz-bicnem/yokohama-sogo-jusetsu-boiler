@@ -15,7 +15,7 @@ export function NextYearNotice({ category, className = "" }: { category?: "ecocu
   return (
     <div className={`callout callout-plain ${className}`} role="note">
       <p className="font-heading font-bold text-navy-900">
-        <Phrase>年明けからの交換に向けた、2027年度の国の補助（予算案・予定）</Phrase>
+        <Phrase>{`${ended ? "これからの交換に向けた" : "年明けからの交換に向けた"}、2027年度の国の補助（予算案・予定）`}</Phrase>
       </p>
       <p>
         {ended ? `${k.name}は、受付を終了しました。` : `${k.name}の交付申請は、遅くとも${formatDateJa(k.applicationDeadline)}までです。`}

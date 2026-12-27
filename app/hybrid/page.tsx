@@ -19,7 +19,8 @@ import { getBrand, productPath, productsByCategory, toCard } from "@/lib/product
 import { reveal } from "@/lib/reveal";
 import { itemListSchema, serviceSchema } from "@/lib/schema";
 import { buildMetadata, formatYen } from "@/lib/seo";
-import { manYen } from "@/lib/subsidy";
+import { manYen, nationalAid } from "@/lib/subsidy";
+import { cardLabels } from "@/lib/table-cards";
 import { Phrase } from "@/components/ui/Phrase";
 
 const PATH = "/hybrid";
@@ -42,7 +43,6 @@ export const metadata: Metadata = buildMetadata({
 });
 
 const hybridMax = k.base.hybrid + k.performanceBonus.hybrid;
-const ecocuteMax = k.base.ecocute + k.performanceBonus.ecocute;
 
 /** メーカーごとの、システムのメーカー希望小売価格（税込）の幅。含むものはメーカーで違うので、含むものも添える */
 function msrpRange(brand: BrandId, list: Product[]) {
@@ -83,6 +83,8 @@ const SERIES: { brand: BrandId; name: string; points: string[] }[] = [
 ];
 
 export default function HybridPage() {
+  // 国の補助の額。2026年の事業の受付が終わったら、2027年度の予定の額に切り替わる
+  const aid = nationalAid();
   const list = productsByCategory("hybrid");
   const ecoJozu = productsByCategory("eco-jozu").filter((p) => p.manufacturerPrice);
   const ecoJozuMin = ecoJozu.length ? Math.min(...ecoJozu.map((p) => p.manufacturerPrice!.amount)) : null;
@@ -93,7 +95,7 @@ export default function HybridPage() {
   const faqs = [
     {
       q: "ハイブリッド給湯器の補助金は、いくらですか。",
-      a: `給湯省エネ2026事業で、1台あたり${manYen(k.base.hybrid)}です。年間給湯効率が${k.hybridEfficiency.bonus}％以上の機種は、性能加算の${manYen(k.performanceBonus.hybrid)}が加わり、${manYen(hybridMax)}になります。対象は、国の対象製品リストに登録された機種です。予算の上限に達すると、期限の前でも受付が終わります。`,
+      a: aid.ended ? `国の2026年の事業は、受付が終わりました。2027年度は、1台${aid.amount("hybrid")}の予定です。${aid.premise}対象の機種のリストは、まだ出ていません。` : `給湯省エネ2026事業で、1台あたり${manYen(k.base.hybrid)}です。年間給湯効率が${k.hybridEfficiency.bonus}％以上の機種は、性能加算の${manYen(k.performanceBonus.hybrid)}が加わり、${manYen(hybridMax)}になります。対象は、国の対象製品リストに登録された機種です。予算の上限に達すると、期限の前でも受付が終わります。`,
     },
     {
       q: "電気代とガス代は、どれくらい安くなりますか。",
@@ -227,7 +229,9 @@ export default function HybridPage() {
                 <li>タンクのお湯が足りなくなっても、ガスで沸かして補うので、お湯切れを気にしにくい</li>
                 <li>タンクが小さく（このサイトの掲載機種で{tanks.map((t) => `${t}L`).join("・")}）、エコキュート（同じく{ecocuteTanks.map((t) => `${t}L`).join("・")}）より置き場所が小さくて済む</li>
                 <li>
-                  国の給湯省エネ2026事業の対象で、1台{manYen(k.base.hybrid)}、性能加算の要件を満たす機種は{manYen(hybridMax)}
+                  {aid.ended
+                    ? `国の補助の対象に入っている種類。2027年度は、従来型の給湯器からの取り替えで1台${aid.amount("hybrid")}の予定（予算案）`
+                    : `国の給湯省エネ2026事業の対象で、1台${manYen(k.base.hybrid)}、性能加算の要件を満たす機種は${manYen(hybridMax)}`}
                 </li>
                 <li>太陽光発電の電気でお湯を沸かす機能を持つ機種がある</li>
               </ul>
@@ -249,7 +253,7 @@ export default function HybridPage() {
         <div className="container-x">
           <SectionSplit heading={<SectionHeading id="cost" eyebrow="費用" title="初期費用とランニングコストの考え方" lead="メーカーが公表している希望小売価格を、参考として並べます。当社の販売価格ではありません。" />}>
             <div className="table-wrap border border-silver-200" tabIndex={0} role="region" aria-label="ハイブリッド給湯器のメーカー希望小売価格の幅" {...reveal()}>
-              <table className="table-spec">
+              <table className="table-spec table-cards" style={cardLabels(["希望小売価格（税込）", "含まれるもの"])}>
                 <thead>
                   <tr>
                     <th scope="col">メーカー</th>
@@ -326,10 +330,10 @@ export default function HybridPage() {
                     <td>タンクにためて使い、足りない分をガスで沸かす</td>
                   </tr>
                   <tr>
-                    <th scope="row">国の給湯省エネ2026事業</th>
+                    <th scope="row">{aid.ended ? "国の補助（2027年度の予定）" : "国の給湯省エネ2026事業"}</th>
                     <td>対象外</td>
                     <td>
-                      対象（{manYen(k.base.hybrid)}〜{manYen(hybridMax)}）
+                      対象（{aid.amount("hybrid")}）
                     </td>
                   </tr>
                   <tr>
@@ -383,13 +387,9 @@ export default function HybridPage() {
                     <td>要る</td>
                   </tr>
                   <tr>
-                    <th scope="row">国の補助額（給湯省エネ2026）</th>
-                    <td>
-                      {manYen(k.base.ecocute)}〜{manYen(ecocuteMax)}
-                    </td>
-                    <td>
-                      {manYen(k.base.hybrid)}〜{manYen(hybridMax)}
-                    </td>
+                    <th scope="row">{aid.ended ? "国の補助額（2027年度の予定）" : "国の補助額（給湯省エネ2026）"}</th>
+                    <td>{aid.amount("ecocute")}</td>
+                    <td>{aid.amount("hybrid")}</td>
                   </tr>
                   <tr>
                     <th scope="row">横浜市のポイント還元（YGrEP・2026年度）</th>
@@ -420,10 +420,10 @@ export default function HybridPage() {
               <P>ハイブリッド給湯器は発電をしない給湯器で、電気は使う側です。エネファームからの交換では、発電する機器を続けるか、給湯だけの機器に替えるかで、選ぶ機種と工事が変わります。</P>
               <div className="callout callout-plain">
                 <p className="font-heading font-bold text-navy-900">
-                  <Phrase>国の補助額（給湯省エネ2026事業）</Phrase>
+                  <Phrase>{aid.ended ? "国の補助額（2027年度の予定）" : "国の補助額（給湯省エネ2026事業）"}</Phrase>
                 </p>
                 <p>
-                  エネファームは1台{manYen(k.base.enefarm)}、ハイブリッド給湯器は{manYen(k.base.hybrid)}〜{manYen(hybridMax)}です。
+                  エネファームは1台{aid.amount("enefarm")}、ハイブリッド給湯器は{aid.amount("hybrid")}です。{aid.premise}{aid.ended && "エネファームからの取り替えも同じ額になるかは、まだ発表されていません。"}
                 </p>
               </div>
               <p className="flex flex-wrap gap-x-7 gap-y-2">
@@ -465,7 +465,7 @@ export default function HybridPage() {
 
       <section aria-labelledby="subsidy" className="cv bg-white">
         <div className="container-x section">
-          <SectionSplit heading={<SectionHeading id="subsidy" eyebrow="補助金" title="ハイブリッド給湯器の補助金の条件" lead={`年間給湯効率が${k.hybridEfficiency.base}％以上で、国の対象製品リストに登録された機種が対象です。${k.hybridEfficiency.bonus}％以上なら性能加算が加わります。`} />}>
+          <SectionSplit heading={<SectionHeading id="subsidy" eyebrow="補助金" title="ハイブリッド給湯器の補助金の条件" lead={aid.ended ? "国の2026年の事業は、受付が終わりました。はじめに2026年の額、続けて2027年度の予定の額を載せています。" : `年間給湯効率が${k.hybridEfficiency.base}％以上で、国の対象製品リストに登録された機種が対象です。${k.hybridEfficiency.bonus}％以上なら性能加算が加わります。`} />}>
             <div className="space-y-7" {...reveal()}>
               <KyutouAmounts />
               <NextYearNotice category="hybrid" />

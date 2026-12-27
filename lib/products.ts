@@ -8,7 +8,7 @@ import { kyutouShoene2026 } from "@/data/subsidy/programs";
 import { formatYen, textWidth } from "@/lib/seo";
 import { siteConfig } from "@/lib/site";
 import { approvedPrice } from "@/lib/pricing";
-import { kyutouPhase, manYen } from "@/lib/subsidy";
+import { kyutouPhase, manYen, plan2027Amount, type AidKind } from "@/lib/subsidy";
 
 /**
  * 商品カタログの引き当て・表示用の文字列・価格の計算。
@@ -262,7 +262,7 @@ export function subsidyView(p: Product): SubsidyView {
       tone: "mute",
       eligible: false,
       amount: null,
-      text: `${k.name}は、受付を終了しました。次の年度の制度と、この機種が対象になるかどうかは、国の発表でご確認ください。`,
+      text: `${k.name}は、受付を終了しました。2027年度の予算案では、従来型の給湯器から${cat.name}に取り替える場合、1台${plan2027Amount(p.category as AidKind)}の予定です。この機種が対象に入るかどうかは、国が対象製品のリストを出したあとに確かめます。`,
     };
   }
   const eligible = p.subsidyEligibility === "eligible" || p.subsidyEligibility === "bonus";

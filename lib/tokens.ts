@@ -1,7 +1,7 @@
 import { chintaiShoene2026, kyutou2027Plan as n, kyutouShoene2026 as k, miraiEco2026, yokohamaYgrep2026 as y } from "@/data/subsidy/programs";
 import { formatDateJa } from "@/lib/seo";
 import { siteConfig } from "@/lib/site";
-import { manYen } from "@/lib/subsidy";
+import { ecoJozuAidSentence, manYen } from "@/lib/subsidy";
 
 /**
  * 本文の中の {{名前}} を、データの値に置き換える。
@@ -10,7 +10,7 @@ import { manYen } from "@/lib/subsidy";
  * こうしておくと、制度が変わったときに data/subsidy/programs.ts を直すだけで、全ページの数字がそろって変わる。
  * 無い名前を書くと、ビルド時にエラーになる（書き間違いに気づけるように）。
  */
-const TOKENS: Record<string, string> = {
+const TOKENS: Record<string, string | (() => string)> = {
   // 給湯省エネ2026事業：基本額・加算額
   ecocuteBase: manYen(k.base.ecocute),
   ecocuteBonus: manYen(k.performanceBonus.ecocute),
@@ -34,6 +34,8 @@ const TOKENS: Record<string, string> = {
   // みらいエコ住宅2026事業
   miraiHeater: manYen(miraiEco2026.waterHeater.ecocuteOrHybrid),
   miraiEcoJozu: manYen(miraiEco2026.waterHeater.ecoJozuOrEcoFeel),
+  // 持ち家のエコジョーズと国の補助の関係（日付で文が替わるので、置き換えるときに作る）
+  ecoJozuAid: () => ecoJozuAidSentence(),
   // 賃貸集合給湯省エネ2026事業
   chintaiBase: manYen(chintaiShoene2026.base.withoutReheat),
   chintaiBaseReheat: manYen(chintaiShoene2026.base.withReheat),
@@ -79,7 +81,7 @@ export function fillTokens(text: string): string {
   return text.replace(/\{\{(\w+)\}\}/g, (_, name: string) => {
     const v = TOKENS[name];
     if (v === undefined) throw new Error(`本文の {{${name}}} に対応する値がありません（lib/tokens.ts）`);
-    return v;
+    return typeof v === "function" ? v() : v;
   });
 }
 

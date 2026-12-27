@@ -2,7 +2,7 @@ import { chintaiShoene2026 as c, kyutouShoene2026 as k } from "@/data/subsidy/pr
 import { isContactFormShown } from "@/lib/contact";
 import { formatDateJa } from "@/lib/seo";
 import { lineUrl, primaryPhone, receptionHours, siteConfig } from "@/lib/site";
-import { manYen } from "@/lib/subsidy";
+import { manYen, nationalAid } from "@/lib/subsidy";
 
 /**
  * よくある質問（/faq とトップページ）。
@@ -21,6 +21,8 @@ export type FaqGroup = { id: string; title: string; faqs: Faq[]; related?: { lab
 
 const hybridMax = manYen(k.base.hybrid + k.performanceBonus.hybrid);
 const ecocuteMax = manYen(k.base.ecocute + k.performanceBonus.ecocute);
+/** 国の補助の額。2026年の事業の受付が終わったら、2027年度の予定の額に切り替わる */
+const aid = nationalAid();
 
 function contactAnswer(): string {
   const phone = primaryPhone();
@@ -105,12 +107,12 @@ export const faqGroups: FaqGroup[] = [
       {
         q: "ガス給湯器の交換に、補助金は出ますか。",
         shared: true,
-        a: `国の${k.name}の対象は、エコキュート・ハイブリッド給湯機・エネファームの3種類で、従来型のガス給湯器とエコジョーズは対象ではありません。${c.status === "closed" ? `エコジョーズは、窓などの断熱の改修と一緒に替える場合に、別の制度（みらいエコ住宅2026事業）で対象になります（賃貸の集合住宅のオーナー向けの${c.name}は、${formatDateJa(c.closedAt)}に受付を終了しました）。` : "エコジョーズは、窓などの断熱の改修と一緒に替える場合と、賃貸の集合住宅のオーナーが交換する場合に、別の制度で対象になります。"}`,
+        a: aid.ended ? "ガス給湯器だけの交換に使える国の補助は、持ち家にはありません。国の2027年度の予算案でも、対象はエコキュート・ハイブリッド給湯器・エネファームの3種類です。賃貸の集合住宅のオーナーが、従来型をエコジョーズに替える工事には、別の枠の補助が予定されています。" : `国の${k.name}の対象は、エコキュート・ハイブリッド給湯機・エネファームの3種類で、従来型のガス給湯器とエコジョーズは対象ではありません。${c.status === "closed" ? `エコジョーズは、窓などの断熱の改修と一緒に替える場合に、別の制度（みらいエコ住宅2026事業）で対象になります（賃貸の集合住宅のオーナー向けの${c.name}は、${formatDateJa(c.closedAt)}に受付を終了しました）。` : "エコジョーズは、窓などの断熱の改修と一緒に替える場合と、賃貸の集合住宅のオーナーが交換する場合に、別の制度で対象になります。"}`,
         pickup: true,
       },
       {
         q: "ハイブリッド給湯器とエコキュートの補助額はいくらですか。",
-        a: `${k.name}で、ハイブリッド給湯器は1台${manYen(k.base.hybrid)}（性能加算の要件を満たす機種は${hybridMax}）、エコキュートは1台${manYen(k.base.ecocute)}（同じく${ecocuteMax}）です。対象は、国の対象製品リストに登録された機種です。予算の上限に達すると、期限の前でも受付が終わります。`,
+        a: aid.ended ? `2026年の事業は、受付が終わりました。2027年度の予定の額は、ハイブリッド給湯器が1台${aid.amount("hybrid")}、エコキュートが1台${aid.amount("ecocute")}です。${aid.premise}` : `${k.name}で、ハイブリッド給湯器は1台${manYen(k.base.hybrid)}（性能加算の要件を満たす機種は${hybridMax}）、エコキュートは1台${manYen(k.base.ecocute)}（同じく${ecocuteMax}）です。対象は、国の対象製品リストに登録された機種です。予算の上限に達すると、期限の前でも受付が終わります。`,
       },
       {
         q: "2027年度の給湯器の補助金を、待ったほうがよいですか。",

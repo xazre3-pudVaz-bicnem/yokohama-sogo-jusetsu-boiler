@@ -125,7 +125,11 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
             {ended && (
               <p className="callout callout-caution mb-8" role="note">
                 <strong className="font-heading text-navy-900">{kyutouShoene2026.name}は、受付を終了しました。</strong>
-                この記事の金額と条件は、公開した時点の制度の内容の記録です。次の年度の制度は、国の発表でご確認ください。
+                この記事の金額と条件は、公開した時点の内容の記録です。これから交換する方は、
+                <Link href="/subsidy/2027" className="text-link">
+                  2027年度の補助の予定
+                </Link>
+                をご覧ください。
               </p>
             )}
             {p.liveCheckedAt && (

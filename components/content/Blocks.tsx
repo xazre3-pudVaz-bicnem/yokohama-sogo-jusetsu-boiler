@@ -6,7 +6,7 @@ import { Icon } from "@/components/ui/Icon";
 import { RichText } from "@/components/ui/RichText";
 import type { Block } from "@/data/content-types";
 import { plainText } from "@/lib/schema";
-import { cardLabels } from "@/lib/table-cards";
+import { cardLabels, needsCards } from "@/lib/table-cards";
 import { fillTokens } from "@/lib/tokens";
 import { Phrase } from "@/components/ui/Phrase";
 
@@ -84,9 +84,9 @@ function BlockView({ block: b }: { block: Block }) {
 
     case "table": {
       const head = b.head.map(fillTokens);
-      // 4列以上の表：値が短い数字・記号だけなら、小さくして全部の列を画面に収める。文が入る表は、スマホで1行ずつのカードにする
-      const wide = head.length >= 4;
-      const short = wide && b.rows.every((row) => row.slice(1).every((cell) => plainText(fillTokens(cell)).length <= 7));
+      // 4列以上の表：値が短い数字・記号だけなら、小さくして全部の列を画面に収める。文が入る表（3列でも文の長いもの）は、スマホで1行ずつのカードにする
+      const wide = needsCards(head, b.rows.map((row) => row.map((cell) => plainText(fillTokens(cell)))));
+      const short = head.length >= 4 && b.rows.every((row) => row.slice(1).every((cell) => plainText(fillTokens(cell)).length <= 7));
       return (
         <figure>
           {b.caption && <figcaption className="mb-2.5 text-sm font-bold text-navy-900"><Phrase>{fillTokens(b.caption)}</Phrase></figcaption>}

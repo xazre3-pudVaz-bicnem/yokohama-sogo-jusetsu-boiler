@@ -70,7 +70,7 @@ export function GET(): Response {
     ...byCluster("guide"),
     "",
     "## 補助金",
-    link("給湯器の補助金（2026年）", "/subsidy"),
+    link("給湯器の補助金（2026年の事業と、2027年度の予定）", "/subsidy"),
     ...byCluster("subsidy"),
     "",
     "## 故障・トラブル",

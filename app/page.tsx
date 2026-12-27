@@ -12,6 +12,7 @@ import { NewsCarousel } from "@/components/home/NewsCarousel";
 import { ProductCard } from "@/components/product/ProductCard";
 import { ProductImage } from "@/components/product/ProductImage";
 import { BudgetMeter } from "@/components/sections/BudgetMeter";
+import { NextYearNotice } from "@/components/sections/NextYearNotice";
 import { PriceList } from "@/components/sections/PriceList";
 import { CtaBand } from "@/components/sections/CtaBand";
 import { CategoryIcon, type CategoryIconKind } from "@/components/ui/CategoryIcon";
@@ -34,7 +35,7 @@ import { activeBrands, getBrand, productPath, products, productsByCategory, subs
 import { reveal } from "@/lib/reveal";
 import { buildMetadata, formatDateDot } from "@/lib/seo";
 import { lineUrl, primaryPhone, receptionHours, siteConfig, telHref } from "@/lib/site";
-import { kyutouPhase, manYen, operatorStatement } from "@/lib/subsidy";
+import { kyutouPhase, manYen, nationalAid, operatorStatement } from "@/lib/subsidy";
 import { OfficeAddress } from "@/components/ui/OfficeAddress";
 
 export const metadata: Metadata = buildMetadata({
@@ -182,6 +183,7 @@ export default async function HomePage() {
   const bannerSubsidy = img("ai/banner-subsidy");
   // 2026年の事業の受付が終わったら、2027年度の予定（国の予算案）の案内に替える
   const subsidyEnded = kyutouPhase() === "ended";
+  const aid = nationalAid();
   const bannerPhoto = img("ai/banner-photo");
   const mark = img("brand/logo-square");
 
@@ -370,7 +372,15 @@ export default async function HomePage() {
               !
             </span>
             <span className="flex-1">
-              国の補助金（{k.name}）は、予算の上限に達すると、期限の前でも受付が終わります。<span className="ib">受付の状況を見る</span>
+              {subsidyEnded ? (
+                <>
+                  国の2026年の補助金は、受付が終わりました。2027年度は、予算案で予定の額が示されています。<span className="ib">補助金のページを見る</span>
+                </>
+              ) : (
+                <>
+                  国の補助金（{k.name}）は、予算の上限に達すると、期限の前でも受付が終わります。<span className="ib">受付の状況を見る</span>
+                </>
+              )}
             </span>
             <Icon name="chevronRight" className="size-4 shrink-0" />
           </Link>
@@ -665,7 +675,7 @@ export default async function HomePage() {
       {/* 10. ハイブリッド給湯器特集 */}
       <section aria-labelledby="hybrid" className="cv bg-white">
         <div className="container-x section">
-          <Heading id="hybrid" eyebrow="ハイブリッド給湯器" lead={`ヒートポンプで沸かしたお湯をタンクにため、足りないときはガスで沸かします。国の補助金は1台${manYen(k.base.hybrid)}、性能加算の要件を満たす機種は${hybridMax}です。`}>
+          <Heading id="hybrid" eyebrow="ハイブリッド給湯器" lead={`ヒートポンプで沸かしたお湯をタンクにため、足りないときはガスで沸かします。${subsidyEnded ? `国の2027年度の予算案では、従来型の給湯器からの取り替えに1台${aid.amount("hybrid")}が出る予定です。` : `国の補助金は1台${manYen(k.base.hybrid)}、性能加算の要件を満たす機種は${hybridMax}です。`}`}>
             <Phrase>電気でためて、</Phrase>
             <span className="em-red">
               <Phrase>足りない分はガスで</Phrase>
@@ -716,23 +726,31 @@ export default async function HomePage() {
       {/* 11. 給湯省エネ2026の補助金 */}
       <section aria-labelledby="subsidy" className="cv band band-pink section">
         <div className="container-x">
-          <Heading id="subsidy" eyebrow="補助金" lead="国のリストに登録されたエコキュート・ハイブリッド給湯器・エネファームが対象です。ガス給湯器とエコジョーズは対象ではありません。予算の上限に達すると、期限の前でも受付が終わります。">
-            <Phrase>{`${k.name}の`}</Phrase>
+          <Heading id="subsidy" eyebrow="補助金" lead={subsidyEnded ? "国の2026年の事業は、受付が終わりました。エコキュート・ハイブリッド給湯器・エネファームへの取り替えには、2027年度も国の補助が予定されています。" : "国のリストに登録されたエコキュート・ハイブリッド給湯器・エネファームが対象です。ガス給湯器とエコジョーズは対象ではありません。予算の上限に達すると、期限の前でも受付が終わります。"}>
+            <Phrase>{subsidyEnded ? "2027年度に予定されている" : `${k.name}の`}</Phrase>
             <span className="ib em-red">補助金</span>
           </Heading>
           <div className="mx-auto mt-9 max-w-4xl space-y-6 rounded-[2rem] bg-white px-4 py-6 shadow-[var(--shadow-card)] sm:px-8 sm:py-8" {...reveal()}>
-            <BudgetMeter compact />
-            <KyutouAmounts />
+            {subsidyEnded ? (
+              <NextYearNotice />
+            ) : (
+              <>
+                <BudgetMeter compact />
+                <KyutouAmounts />
+              </>
+            )}
             <p className="text-[0.8438rem] leading-[1.9] text-ink-body">{operator.text}</p>
             <p className="flex flex-wrap gap-x-7 gap-y-2">
               <Link href="/subsidy" className="link-arrow">
                 <Icon name="arrowRight" className="size-4" />
                 <span><Phrase>補助金の一覧と、申請の流れ</Phrase></span>
               </Link>
-              <Link href="/products?subsidy=1" className="link-arrow">
-                <Icon name="arrowRight" className="size-4" />
-                <span><Phrase>補助金の対象を確認済みの機種</Phrase></span>
-              </Link>
+              {!subsidyEnded && (
+                <Link href="/products?subsidy=1" className="link-arrow">
+                  <Icon name="arrowRight" className="size-4" />
+                  <span><Phrase>補助金の対象を確認済みの機種</Phrase></span>
+                </Link>
+              )}
               <Link href="/subsidy/yokohama" className="link-arrow">
                 <Icon name="arrowRight" className="size-4" />
                 <span><Phrase>横浜市で使える制度</Phrase></span>

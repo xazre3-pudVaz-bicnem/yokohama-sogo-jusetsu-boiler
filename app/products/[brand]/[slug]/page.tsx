@@ -27,7 +27,7 @@ import { capacityLabel, discountView, getBrand, getProduct, manufacturerPriceLab
 import { productSchema } from "@/lib/schema";
 import { buildMetadata, formatDateJa, formatYen } from "@/lib/seo";
 import { lineUrl, primaryPhone, telHref } from "@/lib/site";
-import { kyutouPhase, manYen, operatorStatement, ygrepEnded } from "@/lib/subsidy";
+import { ecoJozuAidSentence, kyutouPhase, manYen, operatorStatement, ygrepEnded } from "@/lib/subsidy";
 import { predecessorsOf, RELATION_LABEL, successorBrandPath } from "@/lib/successors";
 
 /**
@@ -739,7 +739,7 @@ export default async function ProductPage({ params }: Params) {
               {p.category === "eco-jozu" && (
                 <p className="mt-4 text-[0.9375rem] leading-[1.95]">
                   {chintaiShoene2026.status === "closed"
-                    ? `エコジョーズは、窓などの断熱の改修と一緒に行う場合に、国の別の制度（みらいエコ住宅2026事業）の対象になることがあります。賃貸の集合住宅のオーナー向けの賃貸集合給湯省エネ2026事業は、${formatDateJa(chintaiShoene2026.closedAt)}に予算の上限に達し、受付を終了しました。`
+                    ? `${ecoJozuAidSentence()}賃貸の集合住宅のオーナー向けの賃貸集合給湯省エネ2026事業は、${formatDateJa(chintaiShoene2026.closedAt)}に予算の上限に達し、受付を終了しました。`
                     : "エコジョーズは、窓などの断熱の改修と一緒に行う場合（みらいエコ住宅2026事業）と、賃貸の集合住宅のオーナーが替える場合（賃貸集合給湯省エネ2026事業）に、国の別の制度の対象になることがあります。"}
                   <Link href="/subsidy/mirai-eco-jutaku" className="text-link ml-1">
                     制度の違い

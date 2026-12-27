@@ -1,5 +1,5 @@
 import budget from "@/data/subsidy/budget.generated.json";
-import { kyutou2027Plan, kyutouShoene2026, yokohamaYgrep2026 } from "@/data/subsidy/programs";
+import { kyutou2027Plan, kyutouShoene2026, miraiEco2026, yokohamaYgrep2026 } from "@/data/subsidy/programs";
 import { formatDateJa } from "@/lib/seo";
 import { siteConfig } from "@/lib/site";
 
@@ -65,6 +65,55 @@ export function plan2027Sentence(category?: "ecocute" | "hybrid" | "enefarm"): s
     return `従来型の給湯器から${name}に取り替える場合は1台${manYen(r.base)}（性能のより高い機種は${manYen(r.high)}）、より高性能な機種への更新は${manYen(n.upgrade[category])}の予定です。${premise}`;
   }
   return `従来型の給湯器から取り替える場合の予定の額は、エコキュートが1台${manYen(n.replace.ecocute.base)}〜${manYen(n.replace.ecocute.high)}、ハイブリッド給湯器が${manYen(n.replace.hybrid.base)}〜${manYen(n.replace.hybrid.high)}、エネファームが${manYen(n.replace.enefarm.high)}です。${premise}`;
+}
+
+export type AidKind = "ecocute" | "hybrid" | "enefarm";
+
+/** 国の2027年度の予定の額（従来型の給湯器から取り替える場合）。「10万円〜13万円」「20万円」 */
+export function plan2027Amount(kind: AidKind): string {
+  const r = kyutou2027Plan.replace[kind];
+  return r.base ? `${manYen(r.base)}〜${manYen(r.high)}` : manYen(r.high);
+}
+
+/**
+ * いまの給湯器が「従来型」に入るか決まっていないとき（エネファームからの交換）の、予定の額の幅。
+ * より高性能な機種への更新の額から、従来型から取り替える場合の高い方の額まで
+ */
+export function plan2027Range(kind: AidKind): string {
+  return `${manYen(kyutou2027Plan.upgrade[kind])}〜${manYen(kyutou2027Plan.replace[kind].high)}`;
+}
+
+/** 予定の額に、必ず添える前提 */
+export function plan2027Premise(): string {
+  return `国の予算案の額で、従来型の給湯器からの取り替えが対象です。${formatDateJa(kyutou2027Plan.completionFrom)}以降に完了する工事の予定で、国会での成立が前提になります。`;
+}
+
+/**
+ * 比較の表やよくある質問に書く、国の補助の額。2026年の事業の受付が終わったら、2027年度の予定の額に自動で切り替わる（2026-12-27）。
+ * premise は、予定の額を出しているあいだだけ入る（表の下・文の終わりに必ず添える）
+ */
+export function nationalAid(now: Date = new Date()): { ended: boolean; amount: (kind: AidKind) => string; premise: string | null } {
+  if (kyutouPhase(now) === "ended") return { ended: true, amount: plan2027Amount, premise: plan2027Premise() };
+  const k = kyutouShoene2026;
+  return {
+    ended: false,
+    amount: (kind) => (k.performanceBonus[kind] ? `${manYen(k.base[kind])}〜${manYen(k.base[kind] + k.performanceBonus[kind])}` : manYen(k.base[kind])),
+    premise: null,
+  };
+}
+
+/** みらいエコ住宅2026事業（断熱の改修と一緒に替える場合の国の制度）の受付が終わったか */
+export function miraiEcoEnded(now: Date = new Date()): boolean {
+  return programPhase(miraiEco2026, now) === "ended";
+}
+
+/** 持ち家のエコジョーズと、国の補助の関係の1文。断熱の改修と一緒に替える制度の受付が終わったら、終わったと書く（2026-12-27） */
+export function ecoJozuAidSentence(now: Date = new Date()): string {
+  const m = miraiEco2026;
+  if (miraiEcoEnded(now)) {
+    return `窓などの断熱の改修と一緒に替える場合の国の制度（${m.name}）は、受付が終わりました。2027年度は、断熱の改修を含むリフォームの補助が国の予算案に入っています。エコジョーズがどう扱われるかは、国の発表のあとに確かめます。`;
+  }
+  return `窓などの断熱の改修と一緒に替える場合は、国の別の制度（${m.name}）で、1戸あたり${manYen(m.waterHeater.ecoJozuOrEcoFeel)}の対象になります（交付申請は、遅くとも${formatDateJa(m.applicationDeadline)}まで）。`;
 }
 
 /** 画面に出す、状態の短い表記 */

@@ -19,6 +19,7 @@ import { reveal } from "@/lib/reveal";
 import { serviceSchema } from "@/lib/schema";
 import { buildMetadata } from "@/lib/seo";
 import { siteConfig } from "@/lib/site";
+import { kyutouPhase } from "@/lib/subsidy";
 
 const PATH = "/ecocute";
 const CHECKED = "2026-10-14";
@@ -135,7 +136,7 @@ export default function EcocutePage() {
 
       <section aria-labelledby="subsidy" className="cv band band-cream section">
         <div className="container-x">
-          <SectionSplit heading={<SectionHeading id="subsidy" eyebrow="補助金" title="国の補助と、横浜市のポイント還元" lead="国のリストに登録された機種は、給湯省エネ2026事業の対象です。2027年度は、従来型の給湯器からの取り替えの額が大きくなる予定です（予算案）。" />}>
+          <SectionSplit heading={<SectionHeading id="subsidy" eyebrow="補助金" title="国の補助と、横浜市のポイント還元" lead={kyutouPhase() === "ended" ? "国の2026年の事業は、受付が終わりました。2027年度の予算案では、従来型の給湯器からの取り替えの額が大きくなる予定です。横浜市の2027年度の実施は、まだ発表されていません。" : "国のリストに登録された機種は、給湯省エネ2026事業の対象です。2027年度は、従来型の給湯器からの取り替えの額が大きくなる予定です（予算案）。"} />}>
             <div className="space-y-6" {...reveal()}>
               <KyutouAmounts />
               <NextYearNotice category="ecocute" />

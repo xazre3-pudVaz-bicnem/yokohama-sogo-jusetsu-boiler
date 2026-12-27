@@ -47,7 +47,8 @@ export type WidgetName =
   | "error-code-makers" // メーカーごとのエラーコードの一覧への入口（data/error-codes.ts にあるメーカーだけ）
   | "price-list"; // 種類別の標準工事費込み価格の一覧（lib/price-list.ts。商品データから計算）
 
-export type Block =
+/** until … この日まで出す。from … この日から出す（YYYY-MM-DD・日本時間）。年度の変わり目の案内を、人が直さなくても入れ替えるため（2026-12-27） */
+export type Block = { until?: string; from?: string } & (
   | { type: "p"; text: string }
   | { type: "list"; items: string[] }
   | { type: "steps"; items: { title: string; text: string }[] }
@@ -58,7 +59,8 @@ export type Block =
   /** 実務の補足を、スタッフのイラストと吹き出しで添える。label は中身を表す言葉にする */
   | { type: "note"; label: string; text: string; pose?: ImageKey }
   | { type: "figure"; name: FigureName; caption?: string }
-  | { type: "widget"; name: WidgetName };
+  | { type: "widget"; name: WidgetName }
+);
 
 export type Section = {
   /** ページ内リンクの行き先（英小文字とハイフン） */
@@ -101,4 +103,6 @@ export type ContentPage = {
   illust?: ImageKey;
   /** 一覧に出す短い説明 */
   summary: string;
+  /** 補助金のページだけ：国の2026年の事業の受付が終わった日の翌日から、差し替える題名・冒頭の文など（lib/content.ts） */
+  whenClosed?: Partial<Pick<ContentPage, "title" | "h1" | "description" | "lead" | "summary">>;
 };
