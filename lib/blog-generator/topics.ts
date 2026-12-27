@@ -172,7 +172,7 @@ export const topics: Topic[] = [
     titleHint: "給湯器の排気口から白い煙。冬の湯気と、点検が要る煙の見分け方",
     angle: ["気温の低い時期の白い煙は水蒸気（湯気）", "エコジョーズは排気の温度が低く、湯気が出やすい", "黒い煙・いつまでも消えない白い煙は不具合の可能性", "においや音がいっしょにあるとき", "連絡するときに伝えること"],
     pages: ["/trouble/noise", "/eco-jozu", "/trouble/repair-or-replace"],
-    facts: ["gas-smoke", "eco-jozu", "lifespan"],
+    facts: ["gas-smoke", "surroundings", "eco-jozu", "lifespan"],
   },
   {
     slug: "water-heater-reheat-not-working",
@@ -203,15 +203,15 @@ export const topics: Topic[] = [
     facts: ["no-hot-water", "lifespan"],
   },
   {
-    slug: "water-heater-black-soot-rust",
+    slug: "water-heater-surroundings-check",
     cluster: "maintenance",
-    keyword: "給湯器 排気口 黒い すす",
-    intent: "排気口のまわりの黒ずみや外装のさびを見つけたときの判断を知りたい",
+    keyword: "給湯器 周り 物を置く",
+    intent: "給湯器のまわりに物を置いてよいか、日ごろ何を見ておけばよいかを知りたい",
     priority: "P1",
-    titleHint: "給湯器の排気口のまわりが黒い。使い続けてよいかの判断",
-    angle: ["排気口のまわりの黒ずみ・外装のさびは、経年劣化のサイン", "黒い煙が出ているときは使わない", "焦げたにおい・いつもと違うにおい", "ガスのにおいがするときの対応", "点検か交換かを考える目安"],
-    pages: ["/trouble/repair-or-replace", "/guide/timing", "/trouble/noise"],
-    facts: ["gas-smoke", "lifespan", "repair"],
+    titleHint: "給湯器のまわりに物を置いてもよいか。月に1回見ておく所",
+    angle: ["燃えやすい物をまわりに置かない・上や前に物を置かない理由", "雑草が接していると、雨水で中が腐食する", "日常点検で見る所の一覧", "おふろとシャワーのあいだは浴室の窓を閉める", "見つけたら使うのをやめて相談するサイン"],
+    pages: ["/trouble/soot", "/guide/installation-types", "/trouble/repair-or-replace"],
+    facts: ["surroundings", "lifespan"],
   },
 
   /* ── 3. メーカー比較（親ページ /products） ── */

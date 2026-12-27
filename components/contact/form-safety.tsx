@@ -191,3 +191,27 @@ export function clearDraft(key: string) {
     // 何もしない
   }
 }
+
+/** 画面に触れたとみなす操作 */
+const TOUCHES = ["pointerdown", "touchstart", "wheel", "keydown"] as const;
+
+/**
+ * 読み直したあと、フォームが画面より上に隠れていたら、フォームの先頭へ戻す。
+ * Chrome は、前の画面の位置まで動きをつけて戻す（0.8秒ほど）ので、落ち着いてから、もう一度だけ見る。
+ * その前に画面に触れていたら、何もしない。
+ */
+export function bringFormBack(form: HTMLElement | null, top: HTMLElement | null) {
+  const back = () => {
+    if (form?.isConnected && form.getBoundingClientRect().bottom < 200) top?.scrollIntoView({ behavior: "instant", block: "start" });
+  };
+  requestAnimationFrame(back);
+  const id = window.setTimeout(() => {
+    off();
+    back();
+  }, 1200);
+  const off = () => {
+    window.clearTimeout(id);
+    for (const t of TOUCHES) window.removeEventListener(t, off);
+  };
+  for (const t of TOUCHES) window.addEventListener(t, off, { passive: true });
+}

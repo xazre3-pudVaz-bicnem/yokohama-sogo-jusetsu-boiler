@@ -19,14 +19,14 @@ const PATH = "/trouble";
 export const metadata: Metadata = buildMetadata({
   title: "給湯器の故障・トラブル｜お湯が出ない・エラー・水漏れ・凍結",
   description:
-    "給湯器からお湯が出ない、出が弱い、温度が安定しない、異音、水漏れ、エラーコード、凍結のときに確かめることを、メーカーの公式の案内をもとにまとめました。修理と交換の考え方、横浜市での相談先も。",
+    "給湯器からお湯が出ない、出が弱い、温度が安定しない、異音、水漏れ、排気口のすす、エラーコード、凍結のときに確かめることを、メーカーの公式の案内をもとにまとめました。修理と交換の考え方、横浜市での相談先も。",
   path: PATH,
   keywords: ["給湯器 故障", "給湯器 トラブル", "給湯器 不具合 症状"],
 });
 
 const GROUPS: { title: string; lead: string; slugs: string[] }[] = [
   { title: "お湯の出かた", lead: "お湯が出ない・出が弱い・温度が安定しないとき。", slugs: ["no-hot-water", "weak-flow", "unstable-temperature"] },
-  { title: "音・水・表示", lead: "異音、本体まわりの水、リモコンの番号。", slugs: ["noise", "water-leak", "error-codes"] },
+  { title: "音・水・すす・表示", lead: "異音、本体まわりの水、排気口の黒いすす、リモコンの番号。", slugs: ["noise", "water-leak", "soot", "error-codes"] },
   { title: "冬と、修理か交換か", lead: "凍結の対処と、修理と交換の判断。", slugs: ["freeze", "repair-or-replace"] },
 ];
 
@@ -50,6 +50,13 @@ export default function TroubleIndexPage() {
           <div className="callout callout-caution" role="note">
             <p className="font-heading font-bold text-navy-900">ガスのにおいがするときは</p>
             <p>給湯器もほかのガス機器も使わず、火を付けたり、換気扇や電灯のスイッチに触れたりしないでください。窓を開け、ガス栓を閉めて、ご契約のガス会社の緊急の窓口へ連絡してください。</p>
+            <p>
+              黒い煙や、
+              <Link href="/trouble/soot" className="text-link">
+                排気口の黒いすす
+              </Link>
+              に気づいたときも、使うのをやめて、メーカーか販売店に相談します（日本ガス石油機器工業会）。
+            </p>
           </div>
         </div>
         <div className="container-x section space-y-14">

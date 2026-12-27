@@ -22,7 +22,7 @@ import { fillTokens } from "@/lib/tokens";
  */
 
 /** 語の手がかり → 案内するページ（近い問いもページも見つからないときの案内） */
-const TOPICS: { words: RegExp; label: string; href: string }[] = [
+const TOPICS: { words: RegExp; label: string; href: string; first?: true }[] = [
   { words: /2027|来年度/, label: "2027年度の給湯器の補助金（予定）", href: "/subsidy/2027" },
   { words: /補助|給付|省エネ2026|助成/, label: "給湯器の補助金", href: "/subsidy" },
   { words: /号数|何号|家族|人数/, label: "号数の選び方", href: "/guide/capacity" },
@@ -33,9 +33,10 @@ const TOPICS: { words: RegExp; label: string; href: string }[] = [
   { words: /エコキュート|ヒートポンプ|タンク/, label: "エコキュート", href: "/ecocute" },
   { words: /ハイブリッド|エコワン|ECO ?ONE/i, label: "ハイブリッド給湯器", href: "/hybrid" },
   { words: /エコジョーズ|ドレン/, label: "エコジョーズ", href: "/eco-jozu" },
+  { words: /すす[がでをのだ]|煤|黒い煙|黒煙|不完全燃焼|一酸化炭素|排気口.{0,8}黒|黒ず/, label: "排気口が黒い・すすのとき", href: "/trouble/soot" },
   { words: /凍結|凍っ/, label: "凍結したときの対処", href: "/trouble/freeze" },
   { words: /水漏れ|漏れて|しずく|水が出て/, label: "水漏れのとき", href: "/trouble/water-leak" },
-  { words: /エラー|番号が出|コードが出|d{2,3}.{0,3}(出|表示)/, label: "エラーコードの調べ方", href: "/trouble/error-codes" },
+  { words: /エラー|番号が出|コードが出|\d{2,3}.{0,3}(出|表示)/, label: "エラーコードの調べ方", href: "/trouble/error-codes", first: true },
   { words: /異音|音が|音がする|うるさい/, label: "音がするとき", href: "/trouble/noise" },
   { words: /お湯が出な|湯が出な|つかない|点火しない/, label: "お湯が出ないとき", href: "/trouble/no-hot-water" },
   { words: /出が(弱|悪|少)|勢いが|湯量|お湯の量|水圧|フィルター|ストレーナー/, label: "お湯の出が弱いとき", href: "/trouble/weak-flow" },
@@ -47,7 +48,10 @@ const TOPICS: { words: RegExp; label: string; href: string }[] = [
 ];
 
 /** 安全にかかわる問い：近さに関係なく、この問いの答えを出す */
-const SAFETY: { words: RegExp; faq: RegExp }[] = [{ words: /ガス.{0,6}(におい|臭|匂|漏)|(におい|臭|匂).{0,6}ガス/, faq: /ガスのにおい/ }];
+const SAFETY: { words: RegExp; faq: RegExp }[] = [
+  { words: /ガス.{0,6}(におい|臭|匂|漏)|(におい|臭|匂).{0,6}ガス/, faq: /ガスのにおい/ },
+  { words: /すす(が|で|を).{0,6}(付|つい|汚|出)|煤|黒い煙|黒煙|不完全燃焼|排気口.{0,8}黒/, faq: /排気口にすすが付いていても/ },
+];
 
 /** よくある尋ね方 → 答えにする問い（ほかに、より近い問いがあれば、そちらを出す） */
 const INTENTS: { words: RegExp; faq: RegExp }[] = [
@@ -167,7 +171,10 @@ export function rankFaq(question: string): Ranked {
   // 1. 安全にかかわる問い
   const safety = SAFETY.find((s) => s.words.test(question));
   const safe = safety ? faqs.find((f) => safety.faq.test(f.q)) : undefined;
-  if (safe) return { direct: ["よくある質問から、近いものをお答えします。", "", `Q. ${safe.q}`, safe.a].join("\n"), faq: null, pages: [] };
+  if (safe) {
+    const more = safe.href && safe.label ? ["", `[${safe.label}](${safe.href})`] : [];
+    return { direct: ["よくある質問から、近いものをお答えします。", "", `Q. ${safe.q}`, safe.a, ...more].join("\n"), faq: null, pages: [] };
+  }
 
   // 2. 取り扱いメーカー（商品データから）
   const brands = brandsAnswer(question);
@@ -247,6 +254,8 @@ export function answerFromFaq(question: string): string {
     if (links.length < 3 && !links.some((l) => l.href === href)) links.push({ label, href });
   };
   if (faq?.href && faq.label) push(faq.label, faq.href);
+  // 番号が出たという問いは、近い語のページより先に、番号の調べ方を案内する
+  for (const t of TOPICS.filter((x) => x.first && x.words.test(question))) push(t.label, t.href);
   for (const h of r.pages.slice(0, 2)) push(h.p.label, h.p.href);
   // 長い名前から照らし、合った名前は問いから外す（「港南区」の問いに「南区」のページを出さないため）
   let rest = question;

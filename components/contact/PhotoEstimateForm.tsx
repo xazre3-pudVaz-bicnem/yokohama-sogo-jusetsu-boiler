@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { readLabelPhoto, submitPhotoEstimate } from "@/app/contact/actions";
 import { BotSay, OptionLabel, QuestionCard, Remaining, type Mascot } from "@/components/contact/ChatBits";
-import { clearDraft, readDraft, restoreDraft, RestoredNotice, saveDraft, SendNotice, useSafeSubmit } from "@/components/contact/form-safety";
+import { bringFormBack, clearDraft, readDraft, restoreDraft, RestoredNotice, saveDraft, SendNotice, useSafeSubmit } from "@/components/contact/form-safety";
 import { newToken, shrinkPhoto } from "@/components/contact/photo-utils";
 import { ContactFormLink, ProductContextNote, readProductContext } from "@/components/contact/ProductContext";
 import { PhotoSlotFigure } from "@/components/contact/PhotoSlotFigure";
@@ -128,10 +128,7 @@ export function PhotoEstimateForm({ note, preview = false, lineUrl, readerEnable
       if (saved.currentModel?.length) setModelSource("manual");
       setRestored(true);
       // 確認の画面まで進んでから読み直されると、画面の位置が下に残って、最初の質問が見えない。そのときだけ、先頭に戻す
-      requestAnimationFrame(() => {
-        const form = formRef.current;
-        if (form && form.getBoundingClientRect().bottom < 200) topRef.current?.scrollIntoView({ behavior: "instant", block: "start" });
-      });
+      bringFormBack(formRef.current, topRef.current);
     }, 0);
     return () => window.clearTimeout(id);
   }, [state.attempt]);

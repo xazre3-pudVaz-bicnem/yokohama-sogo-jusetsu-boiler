@@ -27,8 +27,11 @@ import { stripModelTokens } from "@/lib/blog-generator/model-numbers";
  */
 export const FACTS_PATH = path.join(process.cwd(), "docs", "VERIFIED_FACTS.md");
 
-/** ファイルの大きさの上限の目安（毎日の生成で、必要な節だけを渡すための前提。selftest が確かめる） */
-export const FACTS_MAX_BYTES = 60_000;
+/**
+ * ファイルの大きさの上限の目安（selftest が確かめる）。書き手には、題材に必要な節だけを渡すので、
+ * ファイルが大きくなっても、1回の生成で渡す量は変わらない（2026-12-27 に、日ごろの点検の節を足すため 60,000 から上げた）
+ */
+export const FACTS_MAX_BYTES = 66_000;
 
 export type FactSection = {
   id: string;

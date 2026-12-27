@@ -138,6 +138,7 @@ const SYMPTOMS: { label: string; href: string }[] = [
   { label: "お湯の出が弱い", href: "/trouble/weak-flow" },
   { label: "水が漏れている", href: "/trouble/water-leak" },
   { label: "異音がする", href: "/trouble/noise" },
+  { label: "排気口が黒い", href: "/trouble/soot" },
   { label: "修理か交換か迷う", href: "/trouble/repair-or-replace" },
 ];
 
