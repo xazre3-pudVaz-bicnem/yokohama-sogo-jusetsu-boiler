@@ -1193,7 +1193,7 @@
       position: static;
       width: auto;
       min-width: 0;
-      padding: 0.5rem 1rem 0.5rem calc(1rem + 7.5em);
+      padding: 0.5rem 1rem 0.5rem calc(1rem + 7.9em);
       border: 0;
       border-top: 1px dotted var(--color-silver-300);
       background: none;
@@ -1202,8 +1202,12 @@
     }
     table.table-cards tbody tr > :not(:first-child)::before {
       float: left;
-      width: 7em;
-      margin-left: -7.5em;
+      width: 7.4em;
+      margin-left: -7.9em;
+      /* 折り返すのは、cardLabels が入れた見えない区切りの所だけ */
+      word-break: keep-all;
+      overflow-wrap: anywhere;
+      white-space: pre-line;
       color: var(--color-ink-mute);
       font-weight: 400;
     }

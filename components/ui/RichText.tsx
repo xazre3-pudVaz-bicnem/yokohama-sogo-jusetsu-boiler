@@ -12,11 +12,11 @@ import { fillTokens } from "@/lib/tokens";
  */
 const PATTERN = /(\[[^\]]+\]\([^)\s]+\)|\*\*[^*]+\*\*)/g;
 
-/** 電話番号は途中で折り返さない（狭い表の中で「045-730-5／070」と割れるのを防ぐ） */
-const TEL = /(0\d{1,4}-\d{1,4}-\d{3,4})/;
+/** 電話番号・金額・分数は途中で折り返さない（狭い表の中で「045-730-5／070」「3万／円」と割れるのを防ぐ） */
+const TOGETHER = /(0\d{1,4}-\d{1,4}-\d{3,4}|\d[\d,.]*(?:万|億)?円|\d+分の\d+)/;
 function plain(text: string): ReactNode {
-  if (!TEL.test(text)) return text;
-  return text.split(TEL).map((t, i) =>
+  if (!TOGETHER.test(text)) return text;
+  return text.split(TOGETHER).map((t, i) =>
     i % 2 ? (
       <span key={i} className="whitespace-nowrap">
         {t}
