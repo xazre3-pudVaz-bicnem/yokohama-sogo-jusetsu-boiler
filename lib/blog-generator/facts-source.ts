@@ -278,7 +278,9 @@ export function phaseSection(day: string): string {
       : phase === "reservation-closed"
         ? `${date(day)}の時点で、交付申請の予約は終了（交付申請は受付中）。新しく申し込む前提の書き方をしない`
         : `${date(day)}の時点で受付を終了。制度を「使える」と書かず、終わった制度の記録として扱う`;
-  return section("その日の制度の状態", "subsidy-phase", day, [k.urls.top], [`${k.name}：${phaseLabel(phase)}。${phaseText}`]);
+  // 断熱の改修と一緒に使う制度も、期限の翌日からは「使える」と書かせない（受付中のあいだは、mirai-eco の節だけで足りる。2026-12-27）
+  const miraiLine = day > mirai.applicationDeadline ? `${mirai.name}も受付終了。「使える」と書かない` : "";
+  return section("その日の制度の状態", "subsidy-phase", day, [k.urls.top], [`${k.name}：${phaseLabel(phase)}。${phaseText}`, miraiLine]);
 }
 
 /** 読み込むときに作る節（その日の制度の状態・機種ごとの仕様） */
