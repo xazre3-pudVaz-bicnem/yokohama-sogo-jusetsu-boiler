@@ -194,6 +194,7 @@ export default async function ErrorCodesBrandPage({ params }: Params) {
             {[
               { href: "/trouble/repair-or-replace", label: "給湯器が故障したときの、修理と交換の考え方" },
               { href: "/guide/timing", label: "給湯器の交換時期の目安" },
+              ...(info.ecocuteOnly ? [{ href: "/guide/ecocute-maintenance", label: "エコキュートのお手入れ（タンクの水抜きと、点検する所）" }] : []),
               ...(hasSuccessor ? [{ href: successorBrandPath(brandId), label: `${b.name}の古い型番から、後継の機種を探す` }] : []),
               ...(hasProducts ? [{ href: `/products/${brandId}`, label: `${b.name}の機種の一覧` }] : []),
               { href: "/guide/model-label", label: "型番の調べ方（銘板の場所と読み方）" },

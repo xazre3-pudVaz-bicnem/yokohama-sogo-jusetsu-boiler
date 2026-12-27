@@ -30,6 +30,7 @@ const GROUPS: { title: string; lead: string; slugs: string[] }[] = [
   { title: "交換を考えはじめたら", lead: "費用の内訳と、交換の時期の目安。", slugs: ["cost", "timing"] },
   { title: "機種を選ぶ", lead: "号数・機能・設置タイプで、候補をしぼります。", slugs: ["capacity", "auto-fullauto", "installation-types"] },
   { title: "お見積もりの前に", lead: "マンションで確かめることと、型番の調べ方。", slugs: ["apartment", "model-label"] },
+  { title: "使っている間のお手入れ", lead: "エコキュートのタンクの水抜きと、点検する所。", slugs: ["ecocute-maintenance"] },
   { title: "賃貸の住まい・突然の訪問", lead: "先に連絡する相手と、費用をだれが払うか。", slugs: ["rental", "public-housing", "free-inspection"] },
 ];
 

@@ -19,13 +19,13 @@ const PATH = "/trouble";
 export const metadata: Metadata = buildMetadata({
   title: "給湯器の故障・トラブル｜お湯が出ない・エラー・水漏れ・凍結",
   description:
-    "給湯器からお湯が出ない、温度が安定しない、異音、水漏れ、エラーコード、凍結のときに確かめることを、メーカーの公式の案内をもとにまとめました。修理と交換の考え方、横浜市での相談先も。",
+    "給湯器からお湯が出ない、出が弱い、温度が安定しない、異音、水漏れ、エラーコード、凍結のときに確かめることを、メーカーの公式の案内をもとにまとめました。修理と交換の考え方、横浜市での相談先も。",
   path: PATH,
   keywords: ["給湯器 故障", "給湯器 トラブル", "給湯器 不具合 症状"],
 });
 
 const GROUPS: { title: string; lead: string; slugs: string[] }[] = [
-  { title: "お湯の出かた", lead: "お湯が出ない・温度が安定しないとき。", slugs: ["no-hot-water", "unstable-temperature"] },
+  { title: "お湯の出かた", lead: "お湯が出ない・出が弱い・温度が安定しないとき。", slugs: ["no-hot-water", "weak-flow", "unstable-temperature"] },
   { title: "音・水・表示", lead: "異音、本体まわりの水、リモコンの番号。", slugs: ["noise", "water-leak", "error-codes"] },
   { title: "冬と、修理か交換か", lead: "凍結の対処と、修理と交換の判断。", slugs: ["freeze", "repair-or-replace"] },
 ];

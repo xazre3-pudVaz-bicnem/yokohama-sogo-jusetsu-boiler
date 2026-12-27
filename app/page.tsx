@@ -135,6 +135,7 @@ const SYMPTOMS: { label: string; href: string }[] = [
   { label: "エラーの番号が出た", href: "/trouble/error-codes" },
   { label: "凍結したかも", href: "/trouble/freeze" },
   { label: "温度が安定しない", href: "/trouble/unstable-temperature" },
+  { label: "お湯の出が弱い", href: "/trouble/weak-flow" },
   { label: "水が漏れている", href: "/trouble/water-leak" },
   { label: "異音がする", href: "/trouble/noise" },
   { label: "修理か交換か迷う", href: "/trouble/repair-or-replace" },

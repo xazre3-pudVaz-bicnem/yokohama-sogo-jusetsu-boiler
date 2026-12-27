@@ -204,7 +204,7 @@ export const topics: Topic[] = [
   },
   {
     slug: "water-heater-black-soot-rust",
-    cluster: "symptoms",
+    cluster: "maintenance",
     keyword: "給湯器 排気口 黒い すす",
     intent: "排気口のまわりの黒ずみや外装のさびを見つけたときの判断を知りたい",
     priority: "P1",
@@ -1129,18 +1129,6 @@ export const topics: Topic[] = [
   },
 
   /* ── 20. お手入れと点検（親ページ /guide/timing） ── */
-  {
-    slug: "water-heater-filter-cleaning",
-    cluster: "maintenance",
-    keyword: "給湯器 フィルター 掃除",
-    intent: "給湯器の給水フィルター（ストレーナー）の掃除のしかたと注意を知りたい",
-    priority: "P1",
-    titleHint: "給湯器のフィルターの掃除。お湯の出が悪くなったときに確かめる場所",
-    angle: ["給水の水抜き栓の先のフィルター（ストレーナー）", "詰まると、お湯の量が減る・お湯にならない", "掃除の前に給水元栓を閉め、機器が冷めてから（やけど防止）", "近くで水道工事があったあと", "手順は取扱説明書で確かめる"],
-    pages: ["/trouble/no-hot-water", "/trouble/unstable-temperature"],
-    facts: ["no-hot-water", "lifespan"],
-    length: { min: 1500, max: 3200 },
-  },
   {
     slug: "maker-inspection-paid",
     cluster: "maintenance",

@@ -206,6 +206,7 @@ export default function EcocutePage() {
         related={[
           { href: "/hybrid", label: "ハイブリッド給湯器", note: "エコキュートとの違いと、向いている家" },
           { href: "/subsidy/ecocute", label: "エコキュートの補助金", note: "目標基準値と性能加算" },
+          { href: "/guide/ecocute-maintenance", label: "エコキュートのお手入れ", note: "タンクの水抜きは年2〜3回。手順と点検する所" },
           { href: "/area/izumi", label: "泉区の給湯器交換", note: "一戸建てが多い区での考え方" },
           { href: "/compare", label: "機種を比較する", note: "容量・圧力・寸法を並べて比べる" },
         ]}

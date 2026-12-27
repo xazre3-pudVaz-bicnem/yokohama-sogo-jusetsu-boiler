@@ -194,7 +194,7 @@ export const blogClusters = [
     id: "maintenance",
     genre: 20,
     name: "お手入れと点検",
-    description: "フィルターの掃除、配管の保温材、メーカーの点検など、給湯器を長く安全に使うための手入れです。",
+    description: "外装のさびや黒ずみ、配管の保温材、メーカーの点検など、給湯器を長く安全に使うために見る所です。",
     pillar: { href: "/guide/timing", label: "給湯器の交換時期の目安" },
     cover: ill("illust/pose-ok"),
   },
