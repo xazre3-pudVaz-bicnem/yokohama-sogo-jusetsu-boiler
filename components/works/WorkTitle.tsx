@@ -11,9 +11,9 @@ const MODEL = /([A-Z][A-Z0-9]*-[A-Z0-9()-]*[A-Z0-9)])/;
 export function WorkTitle({ text }: { text: string }) {
   const parts = text.split(MODEL);
   if (parts.length === 1) return <Phrase>{text}</Phrase>;
-  // 型番のすぐ後ろの閉じ括弧・句読点は、型番と同じかたまりに入れる（行の頭に「）」だけが来ないように）
+  // 型番のすぐ後ろの閉じ括弧・句読点・中黒は、型番と同じかたまりに入れる（行の頭に「）」「・」が来ないように）
   for (let i = 1; i < parts.length; i += 2) {
-    const tail = /^[）」』】〕、。]+/.exec(parts[i + 1] ?? "")?.[0];
+    const tail = /^[）」』】〕、。・：]+/.exec(parts[i + 1] ?? "")?.[0];
     if (tail) {
       parts[i] += tail;
       parts[i + 1] = parts[i + 1].slice(tail.length);
@@ -23,7 +23,8 @@ export function WorkTitle({ text }: { text: string }) {
     <>
       {parts.map((part, i) =>
         i % 2 ? (
-          <span key={i} className="ib whitespace-nowrap">
+          // 長い型番（GTH-2454SAW3H-H）は、幅 320〜360px の題名の1行に入らないので、そのときだけハイフンの後ろで折る
+          <span key={i} className={`ib whitespace-nowrap ${part.length > 14 ? "max-[374px]:whitespace-normal" : ""}`}>
             {part}
           </span>
         ) : (

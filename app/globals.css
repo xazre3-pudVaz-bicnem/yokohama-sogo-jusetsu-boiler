@@ -1267,6 +1267,16 @@
     }
   }
   @media (max-width: 349px) {
+    .table-spec:has(tr > :nth-child(3)):not(:has(tr > :nth-child(4))) :is(th, td) {
+      padding-inline: 0.4rem;
+    }
+    .table-spec:has(tr > :nth-child(3)):not(:has(tr > :nth-child(4))) :is(tbody th, thead th:first-child) {
+      width: 5.5rem;
+      min-width: 5.5rem;
+    }
+    table.table-num {
+      font-size: 0.6875rem;
+    }
     table.table-num :is(th, td) {
       padding-inline: 0.18rem;
     }

@@ -21,6 +21,7 @@ import { itemListSchema, serviceSchema } from "@/lib/schema";
 import { buildMetadata, formatYen } from "@/lib/seo";
 import { manYen, nationalAid } from "@/lib/subsidy";
 import { cardLabels } from "@/lib/table-cards";
+import { Chunks } from "@/components/ui/Chunks";
 import { Phrase } from "@/components/ui/Phrase";
 
 const PATH = "/hybrid";
@@ -368,8 +369,8 @@ export default function HybridPage() {
                   </tr>
                   <tr>
                     <th scope="row">タンクの容量（このサイトの掲載機種）</th>
-                    <td className="num">{ecocuteTanks.map((t) => `${t}L`).join("・")}</td>
-                    <td className="num">{tanks.map((t) => `${t}L`).join("・")}</td>
+                    <td className="num"><Chunks parts={ecocuteTanks.map((t, i) => `${t}L${i < ecocuteTanks.length - 1 ? "・" : ""}`)} /></td>
+                    <td className="num"><Chunks parts={tanks.map((t, i) => `${t}L${i < tanks.length - 1 ? "・" : ""}`)} /></td>
                   </tr>
                   <tr>
                     <th scope="row">タンクのお湯を使い切ったとき</th>
