@@ -55,7 +55,7 @@ export function phrases(text: string): string[] {
       const insideWord = (/[0-9A-Za-z.,]$/.test(prev) && /^[0-9A-Za-z.,%]/.test(c)) || (/[0-9A-Za-z]\/$/.test(prev) && /^[0-9A-Za-z]/.test(c));
       const modelSuffix = /[0-9A-Za-z]$/.test(prev) && /^（[\x21-\x7e]{1,4}）/.test(text.slice(pos));
       const range = /[0-9][〜～]$/.test(prev) && /^[0-9]/.test(c);
-      const badStart = /^(?:[、。，．・）」』】〕？！ー〜～％／｜/]|など)/.test(c);
+      const badStart = /^(?:[、。，．・：；）」』】〕？！ー〜～％／｜/]|など)/.test(c);
       const badEnd = /[（「『【〔]$/.test(prev);
       const insideKeep = keep.some(([from, to]) => from < pos && pos < to);
       if (insideWord || modelSuffix || range || badStart || badEnd || insideKeep || insideCompoundVerb(prev, c)) {
