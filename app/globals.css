@@ -1124,7 +1124,10 @@
       min-width: 0;
       font-size: 0.875rem;
     }
-    .table-spec:not(.table-fit):has(tr > :nth-child(4)) {
+    .table-spec:not(:has(tr > :nth-child(3))) thead th {
+      white-space: normal;
+    }
+    .table-spec:not(.table-fit, .table-cards, .table-num):has(tr > :nth-child(4)) {
       min-width: 41rem;
     }
     .table-spec th,
@@ -1156,6 +1159,107 @@
     .table-spec:has(tr > :nth-child(3)):not(:has(tr > :nth-child(4))) :is(tbody th, thead th:first-child) {
       width: 6.1rem;
       min-width: 6.1rem;
+    }
+  }
+  /* スマホ：文字の多い、4列以上の表は、1行を1枚のカードに組み替える（2026-12-27）。
+     それまでは横に送って読む作りで、右端の「補助額」「登録の状況」の列が、画面の外に隠れていた。
+     2列目からの見出しは、table の style に --c2・--c3 … として渡す（lib/table-cards.ts の cardLabels） */
+  @media (max-width: 39.99rem) {
+    table.table-cards,
+    table.table-cards tbody,
+    table.table-cards tr {
+      display: block;
+      min-width: 0;
+    }
+    table.table-cards {
+      position: relative;
+      font-size: 0.875rem;
+    }
+    /* コラムの表は、外側に枠が無いので、ここで囲む */
+    .prose-jp table.table-cards {
+      overflow: hidden;
+      border: 1px solid var(--color-silver-200);
+      border-radius: 0.875rem;
+    }
+    table.table-cards thead {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+    table.table-cards tbody tr > * {
+      display: flow-root;
+      position: static;
+      width: auto;
+      min-width: 0;
+      padding: 0.5rem 1rem 0.5rem calc(1rem + 7.5em);
+      border: 0;
+      border-top: 1px dotted var(--color-silver-300);
+      background: none;
+      box-shadow: none;
+      white-space: normal;
+    }
+    table.table-cards tbody tr > :not(:first-child)::before {
+      float: left;
+      width: 7em;
+      margin-left: -7.5em;
+      color: var(--color-ink-mute);
+      font-weight: 400;
+    }
+    table.table-cards tbody tr > :first-child {
+      padding: 0.7rem 1rem;
+      border-top: 1px solid var(--color-silver-200);
+      background: var(--color-cream);
+      color: var(--color-navy-900);
+      font-size: 0.9375rem;
+      font-weight: 700;
+    }
+    table.table-cards tbody tr:first-child > :first-child,
+    table.table-cards tbody tr > :nth-child(2) {
+      border-top: 0;
+    }
+    /* 列をまたぐ説明は、見出しを付けずに幅いっぱいに出す */
+    table.table-cards tbody tr > td[colspan] {
+      padding-left: 1rem;
+    }
+    table.table-cards tbody tr > :nth-child(2):not([colspan])::before {
+      content: var(--c2);
+    }
+    table.table-cards tbody tr > :nth-child(3)::before {
+      content: var(--c3);
+    }
+    table.table-cards tbody tr > :nth-child(4)::before {
+      content: var(--c4);
+    }
+    table.table-cards tbody tr > :nth-child(5)::before {
+      content: var(--c5);
+    }
+    table.table-cards tbody tr > :nth-child(6)::before {
+      content: var(--c6);
+    }
+    table.table-cards tbody tr > :nth-child(7)::before {
+      content: var(--c7);
+    }
+    /* 割合など、短い数字だけの表は、字と余白を小さくして、全部の列を画面に収める */
+    table.table-num {
+      min-width: 0;
+      font-size: 0.75rem;
+    }
+    table.table-num :is(th, td) {
+      padding: 0.6rem 0.3rem;
+      white-space: nowrap;
+    }
+    table.table-num thead th {
+      font-size: 0.6875rem;
+      line-height: 1.45;
+      white-space: normal;
+      vertical-align: bottom;
+    }
+    table.table-num :is(tbody th, thead th:first-child) {
+      width: auto;
+      min-width: 0;
+      padding-left: 0.6rem;
     }
   }
   /* 項目名と内容を左右に並べる一覧（会社概要・工事の概要など） */

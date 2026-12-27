@@ -5,6 +5,8 @@ import { FieldNote } from "@/components/ui/FieldNote";
 import { Icon } from "@/components/ui/Icon";
 import { RichText } from "@/components/ui/RichText";
 import type { Block } from "@/data/content-types";
+import { plainText } from "@/lib/schema";
+import { cardLabels } from "@/lib/table-cards";
 import { fillTokens } from "@/lib/tokens";
 import { Phrase } from "@/components/ui/Phrase";
 
@@ -80,13 +82,17 @@ function BlockView({ block: b }: { block: Block }) {
         </ol>
       );
 
-    case "table":
+    case "table": {
+      const head = b.head.map(fillTokens);
+      // 4列以上の表：値が短い数字・記号だけなら、小さくして全部の列を画面に収める。文が入る表は、スマホで1行ずつのカードにする
+      const wide = head.length >= 4;
+      const short = wide && b.rows.every((row) => row.slice(1).every((cell) => plainText(fillTokens(cell)).length <= 7));
       return (
         <figure>
           {b.caption && <figcaption className="mb-2.5 text-sm font-bold text-navy-900"><Phrase>{fillTokens(b.caption)}</Phrase></figcaption>}
           {/* 幅が足りないときは、枠ごと横にスクロールする。キーボードでも送れるように tabIndex を付ける */}
           <div className="table-wrap border border-silver-200" tabIndex={0} role="region" aria-label={b.caption ? fillTokens(b.caption) : "表"}>
-            <table className="table-spec">
+            <table className={!wide ? "table-spec" : short ? "table-spec table-num" : "table-spec table-cards"} style={wide && !short ? cardLabels(head.slice(1)) : undefined}>
               <thead>
                 <tr>
                   {b.head.map((h) => (
@@ -122,6 +128,7 @@ function BlockView({ block: b }: { block: Block }) {
           )}
         </figure>
       );
+    }
 
     case "callout": {
       const tone = b.tone === "caution" ? "callout-caution" : b.tone === "plain" ? "callout-plain" : "";

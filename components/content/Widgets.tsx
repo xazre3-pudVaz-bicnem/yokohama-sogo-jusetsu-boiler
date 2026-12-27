@@ -16,6 +16,7 @@ import { lineUrl } from "@/lib/site";
 import { manYen, operatorStatement, ygrepEndedNote } from "@/lib/subsidy";
 import { ModelNumber } from "@/components/product/ModelNumber";
 import { Phrase } from "@/components/ui/Phrase";
+import { cardLabels } from "@/lib/table-cards";
 
 /**
  * 本文の中に入れる、データから作る部品（data/content-types.ts の WidgetName）。
@@ -191,7 +192,7 @@ export function OperatorStatus() {
 export function ProgramCompare() {
   return (
     <TableShell label="給湯器が対象の国の制度の比較" note={`${formatDateJa(k.verifiedAt)}に、それぞれの公式ページで確認。いずれも、登録された事業者が申請し、対象は各事業のリストに登録された型番に限られます。${c.status === "closed" ? `${c.name}の受付の終了は、${formatDateJa(c.statusVerifiedAt)}に公式ページで確認。` : ""}`}>
-      <table className="table-spec">
+      <table className="table-spec table-cards" style={cardLabels(["給湯省エネ", "みらいエコ住宅", "賃貸集合給湯"])}>
         <thead>
           <tr>
             <th scope="col">比べる点</th>
@@ -287,7 +288,7 @@ export function RegisteredTable({ category }: { category: CategoryId }) {
         </>
       }
     >
-      <table className="table-spec">
+      <table className="table-spec table-cards" style={cardLabels(["登録の型番", "登録の状況", "補助額"])}>
         <thead>
           <tr>
             <th scope="col">機種</th>
@@ -307,7 +308,7 @@ export function RegisteredTable({ category }: { category: CategoryId }) {
                   </span>
                 </Link>
               </th>
-              <td className="num">{p.subsidyListedModel ?? "—"}</td>
+              <td className={`num ${p.subsidyListedModel === p.modelNumber ? "max-sm:!hidden" : ""}`}>{p.subsidyListedModel ?? "—"}</td>
               <td>
                 {ELIGIBILITY_LABEL[p.subsidyEligibility]}
                 {p.subsidyNote && <span className="mt-1 block text-[0.8125rem] leading-[1.7] text-ink-mute">{p.subsidyNote}</span>}
@@ -356,7 +357,7 @@ export function HybridCompare() {
         </>
       }
     >
-      <table className="table-spec">
+      <table className="table-spec table-cards" style={cardLabels(["タンク", "ガスの号数", "タイプ", "年間給湯効率", "国の補助額"])}>
         <thead>
           <tr>
             <th scope="col">機種</th>
@@ -407,7 +408,7 @@ export function WardCompare() {
         </>
       }
     >
-      <table className="table-spec">
+      <table className="table-spec table-num">
         <thead>
           <tr>
             <th scope="col">地域</th>

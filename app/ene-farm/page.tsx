@@ -15,6 +15,7 @@ import { buildMetadata } from "@/lib/seo";
 import { manYen } from "@/lib/subsidy";
 import { fillTokens } from "@/lib/tokens";
 import { Phrase } from "@/components/ui/Phrase";
+import { cardLabels } from "@/lib/table-cards";
 
 const PATH = "/ene-farm";
 const CHECKED = "2026-10-14";
@@ -78,7 +79,7 @@ export default function EneFarmPage() {
         <div className="container-x">
           <SectionHeading id="options" eyebrow="替える先" title="エネファームから替えるときの、4つの選択肢" lead="発電を続けるかどうかと、温水暖房に対応するかどうかで比べます。" className="mb-9" />
           <div className="table-wrap border border-silver-200" tabIndex={0} role="region" aria-label="エネファームから替えるときの選択肢の比較" {...reveal()}>
-            <table className="table-spec">
+            <table className="table-spec table-cards" style={cardLabels(["発電", "温水暖房", "ガスの契約", "国の補助", "横浜市の還元"])}>
               <thead>
                 <tr>
                   <th scope="col">替える先</th>

@@ -175,15 +175,15 @@ function FunctionTypesFigure({ caption }: { caption?: string }) {
   return (
     <Frame label="給湯専用・オート・フルオートの違い" caption={caption ?? "一般的な区分を表にしたものです。給湯専用でも、決めた量でお湯はりを止める機能（オートストップなど）が付いた機種があります。呼び方や細かな動きは、メーカーと機種によって違います。"}>
       <div className="relative overflow-x-auto" tabIndex={0} role="region" aria-label="機能の比較表">
-        <table className="w-full min-w-[30rem] border-collapse text-[0.9063rem]">
+        <table className="w-full border-collapse text-[0.8125rem] sm:min-w-[30rem] sm:text-[0.9063rem]">
           <thead>
             <tr>
-              <th scope="col" className="w-[46%] px-3 py-3 text-left font-heading font-bold text-navy-900">
+              <th scope="col" className="w-[38%] px-1 py-3 text-left font-heading font-bold text-navy-900 sm:w-[46%] sm:px-3">
                 自動で行うこと
               </th>
               {["給湯専用", "オート", "フルオート"].map((h) => (
-                <th key={h} scope="col" className="px-3 py-3 text-center">
-                  <span className="inline-block whitespace-nowrap rounded-full bg-navy-900 px-3.5 py-1 font-heading text-[0.8125rem] font-bold text-white">{h}</span>
+                <th key={h} scope="col" className="px-0.5 py-3 text-center sm:px-3">
+                  <span className="inline-block whitespace-nowrap rounded-full bg-navy-900 px-2 py-1 font-heading text-[0.6875rem] font-bold text-white sm:px-3.5 sm:text-[0.8125rem]">{h}</span>
                 </th>
               ))}
             </tr>
@@ -191,13 +191,13 @@ function FunctionTypesFigure({ caption }: { caption?: string }) {
           <tbody>
             {FUNCTION_ROWS.map((r) => (
               <tr key={r.label} className="border-t-2 border-dotted border-silver-300">
-                <th scope="row" className="px-3 py-3.5 text-left font-bold leading-[1.6] text-navy-900">
+                <th scope="row" className="px-1 py-3.5 text-left font-bold leading-[1.6] text-navy-900 sm:px-3">
                   {r.label}
                 </th>
                 {r.values.map((v, i) => (
-                  <td key={i} className="px-3 py-3.5 text-center">
+                  <td key={i} className="px-0.5 py-3.5 text-center sm:px-3">
                     {v === "some" ? (
-                      <span className="whitespace-nowrap text-[0.8125rem] font-bold leading-tight text-ink-mute">機種による</span>
+                      <span className="whitespace-nowrap text-[0.75rem] font-bold leading-tight text-ink-mute sm:text-[0.8125rem]">機種による</span>
                     ) : v ? (
                       <>
                         <span className="mx-auto grid size-7 place-items-center rounded-full bg-brand-600" aria-hidden="true">

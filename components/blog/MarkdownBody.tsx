@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { Phrase } from "@/components/ui/Phrase";
+import { cardLabels, tableHead } from "@/lib/table-cards";
 import { headingId } from "@/lib/blog";
 
 /**
@@ -58,11 +59,16 @@ export function MarkdownBody({ body }: { body: string }) {
               <Phrase>{plain(children)}</Phrase>
             </h3>
           ),
-          table: ({ children }) => {
+          table: ({ children, node }) => {
             count.tables += 1;
+            // 4列以上の表は、スマホでは1行を1枚のカードに組み替える（右の列が画面の外に隠れないように）
+            const head = tableHead(node);
+            const cards = head.length >= 4;
             return (
               <div className="prose-table" role="region" aria-label={`表${count.tables}`} tabIndex={0}>
-                <table>{children}</table>
+                <table className={cards ? "table-cards" : undefined} style={cards ? cardLabels(head.slice(1)) : undefined}>
+                  {children}
+                </table>
               </div>
             );
           },
