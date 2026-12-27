@@ -100,7 +100,7 @@ export function MobileCtaBar({ phone, telHref, line }: { phone: string; telHref:
             </span>
           </Link>
         ) : (
-          <Link href="/contact/photo" className={`btn btn-yellow btn-sm min-h-12 min-w-0 !gap-1 !px-2 ${line ? "flex-[1.3]" : "flex-1"}`} aria-label="写真を送ってかんたん無料見積もり">
+          <Link href="/contact/photo" className={`btn btn-yellow btn-sm min-h-12 min-w-0 !gap-1 !px-2 ${line ? "flex-[1.3]" : "flex-1"}`} aria-label="写真で見積もり（かんたん・無料）">
             {/* 文字を大きくしている人の画面では、区切りで2行に折り返す（画面の外にはみ出さないように） */}
             <span>
               <span className="ib">写真で</span>

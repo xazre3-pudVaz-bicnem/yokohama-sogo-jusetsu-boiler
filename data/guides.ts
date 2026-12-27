@@ -1428,7 +1428,7 @@ export const guidePages: ContentPage[] = [
     keyword: "横浜市 市営住宅 給湯器 故障",
     secondaryKeywords: ["県営住宅 風呂釜 交換 横浜", "県営住宅 給湯器 故障", "UR 給湯器 故障 横浜", "市営住宅 風呂釜 修理", "公営住宅 給湯器 負担"],
     publishedAt: "2026-12-26",
-    updatedAt: "2026-12-26",
+    updatedAt: "2026-12-27",
     summary: "横浜市営・神奈川県営・URの住宅の、区ごとの修繕の連絡先と、給湯器・風呂釜の費用の負担の分かれ方。",
     sections: [
       {
@@ -1559,6 +1559,10 @@ export const guidePages: ContentPage[] = [
             text: "工事の承諾が取れ、ご自分の負担で替えると決まったら、当社でもお見積もりをお受けします。[バランス釜や壁貫通型からの交換](/guide/apartment#balance-gama)は、壁の給排気口と浴槽の大きさで、合う機種が変わります。型番のシールと、浴室・排気口の写真をお送りください。お見積もりと現地調査は無料です。",
           },
           { type: "links", items: [{ href: "/contact/photo", label: "写真でかんたん見積もり", note: "型番のシールと、給湯器・風呂釜の全体の写真を送る" }] },
+          {
+            type: "p",
+            text: "同じ住宅にエアコンを付けるときの、申請の決まりと窓口は、当社のエアコン専門サイトの[市営住宅・県営住宅・URのエアコンの取り付け](https://www.yokoju-aircon.com/home-aircon/public-housing)にまとめています。",
+          },
         ],
       },
       {

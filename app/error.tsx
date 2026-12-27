@@ -11,6 +11,8 @@ import { useEffect } from "react";
 export default function ErrorPage({ error }: { error: Error & { digest?: string }; reset: () => void }) {
   useEffect(() => {
     console.error(error);
+    // 長いページの途中で切り替わると、画面の位置が下に残って、この案内が見えない。先頭に戻す
+    window.scrollTo({ top: 0, behavior: "instant" });
   }, [error]);
 
   return (

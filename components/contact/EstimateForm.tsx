@@ -1,8 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { startTransition, useActionState, useEffect, useRef, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { submitEstimate } from "@/app/contact/actions";
+import { clearDraft, restoreDraft, RestoredNotice, saveDraft, SendNotice, useSafeSubmit } from "@/components/contact/form-safety";
 import { newToken, shrinkPhoto } from "@/components/contact/photo-utils";
 import { ProductContextNote, readComparePurpose, readProductContext } from "@/components/contact/ProductContext";
 import { Icon } from "@/components/ui/Icon";
@@ -20,23 +21,29 @@ import { Chunks } from "@/components/ui/Chunks";
  *   選んだ写真はこの部品が持っておき、入力の誤りでフォームを作り直しても、消えないようにする。
  * - React 19 は、フォームの action が終わると入力欄を空に戻す。検査に落ちたときに入力が消えないよう、
  *   サーバーから返ってきた値を defaultValue に入れ、送信のたびに key を変えてフォームを作り直す。
+ * - 送信の途中で通信が切れても、入力した内容と写真を残す。入力の途中の文字は、このタブの中にだけ残す（2026-12-27。form-safety.tsx）。
  * - 機種のページから来たとき（?product=…&page=…）は、「気になっている機種」と、見ていたページ（メールに載る）を埋めておく。
  * - 2／3（いまの給湯器）と 3／3（ご希望）は任意なので、たたんでおく（お名前と電話番号だけで送れることが、ひと目で分かるように。
  *   2026-12-14 から。スマホで送信のボタンが約4画面下にあった）。たたんだ中の入力も、そのまま送られる。
  *   入力の誤りがあるとき・入力し直しの値があるとき・写真を選んだときは、開いておく。
  */
 type Picked = { id: string; name: string; blob: Blob; url: string };
+/** 入力の途中の内容を残す名前と、残さない欄（迷惑送信の対策の欄・時間の欄・見ていたページ） */
+const DRAFT = "yokoju-boiler-estimate-draft";
+const DRAFT_SKIP = ["subject", "elapsed", "productPage"];
 
 /** たたんでおく項目（2／3・3／3）。気になっている機種は、機種のページから来ると自動で入るので、開いておく理由にしない */
 const DETAIL_FIELDS: EstimateField[] = ["currentMaker", "currentModel", "currentInstall", "currentGou", "reason", "desiredType", "desiredProduct", "timing", "subsidy", "message"];
 
-export function EstimateForm({ note, preview = false, lineUrl }: { note: string; preview?: boolean; lineUrl: string }) {
-  const [state, action, pending] = useActionState(submitEstimate, initialEstimateState);
+export function EstimateForm({ note, preview = false, lineUrl, phone }: { note: string; preview?: boolean; lineUrl: string; phone: string }) {
+  const { state, action, pending, slow, lost, send } = useSafeSubmit(submitEstimate, initialEstimateState, { onDone: () => clearDraft(DRAFT), onLost: forgetLead });
   const formRef = useRef<HTMLFormElement>(null);
   const topRef = useRef<HTMLDivElement>(null);
   const [photos, setPhotos] = useState<Picked[]>([]);
   const [photoError, setPhotoError] = useState("");
   const [busy, setBusy] = useState(false);
+  /** 入力の途中だった内容を戻したか（お知らせを出す） */
+  const [restored, setRestored] = useState(false);
   /** 送信ごとの番号（二重送信の判定に使う）。最初の送信のときに1つ決めて、送り直しでも同じ番号を使う */
   const tokenRef = useRef("");
   /** 写真の一時的な URL（ページを離れるときに解放する） */
@@ -58,6 +65,15 @@ export function EstimateForm({ note, preview = false, lineUrl }: { note: string;
       if (reason && !reason.value) reason.value = COMPARE_REASON;
       const details = reason?.closest("details");
       if (details) details.open = true;
+    }
+    // 入力の途中だった内容があれば、空いている欄に戻す（最初に開いたときだけ）。たたんだ中に戻したものがあれば、開いておく
+    if (state.attempt === 0 && restoreDraft(DRAFT, formRef.current)) {
+      setRestored(true);
+      const details = formRef.current?.querySelector("details");
+      if (details && formRef.current) {
+        const fd = new FormData(formRef.current);
+        if (DETAIL_FIELDS.some((k) => k !== "desiredProduct" && String(fd.get(k) ?? "").trim())) details.open = true;
+      }
     }
   }, [state.attempt]);
 
@@ -133,7 +149,7 @@ export function EstimateForm({ note, preview = false, lineUrl }: { note: string;
     // 人には見えない欄に値がある送信（サーバーは何も送らずに完了の画面へ移すだけ）は数えない
     if (String(fd.get("subject") ?? "").trim()) forgetLead();
     else rememberLead("estimate", desiredTypeKey(String(fd.get("desiredType") ?? "")));
-    startTransition(() => action(fd));
+    send(fd);
   };
 
   const field = (name: EstimateField) => ({
@@ -213,7 +229,17 @@ export function EstimateForm({ note, preview = false, lineUrl }: { note: string;
       )}
 
       <ProductContextNote />
-      <form key={state.attempt} ref={formRef} action={action} onSubmit={onSubmit} noValidate className="space-y-12">
+      {restored && state.status === "idle" && (
+        <RestoredNotice
+          className="mb-6"
+          onClear={() => {
+            formRef.current?.reset();
+            clearDraft(DRAFT);
+            setRestored(false);
+          }}
+        />
+      )}
+      <form key={state.attempt} ref={formRef} action={action} onSubmit={onSubmit} onInput={(e) => saveDraft(DRAFT, e.currentTarget, DRAFT_SKIP)} noValidate className="space-y-12">
         {/* 迷惑送信の対策（人には見えない欄）。値が入っていたら送信しない。app/contact/actions.ts の TRAP_FIELD と同じ名前にする */}
         <div aria-hidden="true" className="absolute left-[-9999px] top-auto h-px w-px overflow-hidden">
           <label>
@@ -359,6 +385,7 @@ export function EstimateForm({ note, preview = false, lineUrl }: { note: string;
             </Link>
             をご覧ください。{note}
           </p>
+          <SendNotice className="mt-5" slow={slow} lost={lost} photos={photos.length > 0} phone={phone} lineUrl={lineUrl} />
           <button type="submit" disabled={pending || busy} className="btn btn-primary mt-5 w-full disabled:cursor-wait disabled:opacity-70 sm:w-auto sm:min-w-[18rem]">
             {pending ? "送信しています…" : "この内容で送信する"}
           </button>

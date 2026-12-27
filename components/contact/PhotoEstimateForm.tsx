@@ -1,9 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { startTransition, useActionState, useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { readLabelPhoto, submitPhotoEstimate } from "@/app/contact/actions";
 import { BotSay, OptionLabel, QuestionCard, Remaining, type Mascot } from "@/components/contact/ChatBits";
+import { clearDraft, readDraft, restoreDraft, RestoredNotice, saveDraft, SendNotice, useSafeSubmit } from "@/components/contact/form-safety";
 import { newToken, shrinkPhoto } from "@/components/contact/photo-utils";
 import { ContactFormLink, ProductContextNote, readProductContext } from "@/components/contact/ProductContext";
 import { PhotoSlotFigure } from "@/components/contact/PhotoSlotFigure";
@@ -34,6 +35,13 @@ import {
 type Picked = { id: string; blob: Blob; url: string };
 type Slots = Record<PhotoSlotId, Picked[]>;
 type ChoiceField = "condition" | "gasType" | "housing" | "desiredType";
+/**
+ * 入力の途中の内容を残す名前と、残さない欄（迷惑送信の対策の欄・時間の欄・見ていたページ）。2026-12-27。form-safety.tsx。
+ * 送信の途中で通信が切れても、入力した内容と写真は残る。画面が読み直されたときは、答えと文字だけを戻す（写真は、もう一度選んでもらう）
+ */
+const DRAFT = "yokoju-boiler-photo-draft";
+const DRAFT_SKIP = ["subject", "elapsed", "productPage"];
+const CHOICE_FIELDS: readonly ChoiceField[] = ["condition", "gasType", "housing", "desiredType"];
 
 const STEPS = ["質問", "写真", "型番", "ご連絡先", "確認"] as const;
 const FIELD_STEP: Record<PhotoEstimateField | "photos", number> = {
@@ -72,7 +80,7 @@ const SLOT_TEXT: Record<PhotoSlotId, { tag: string; lead: string }> = {
 };
 
 export function PhotoEstimateForm({ note, preview = false, lineUrl, readerEnabled, mascot, phone }: { note: string; preview?: boolean; lineUrl: string; readerEnabled: boolean; mascot: Mascot; phone: string }) {
-  const [state, action, pending] = useActionState(submitPhotoEstimate, initialPhotoEstimateState);
+  const { state, action, pending, slow, lost, send } = useSafeSubmit(submitPhotoEstimate, initialPhotoEstimateState, { onDone: () => clearDraft(DRAFT), onLost: forgetLead });
   const formRef = useRef<HTMLFormElement>(null);
   const topRef = useRef<HTMLDivElement>(null);
   const stepRefs = useRef<(HTMLElement | null)[]>([]);
@@ -94,6 +102,8 @@ export function PhotoEstimateForm({ note, preview = false, lineUrl, readerEnable
   const [read, setRead] = useState<LabelReadResult | null>(null);
   const [modelSource, setModelSource] = useState<"" | "reader" | "reader-edited" | "manual">("");
   const [summary, setSummary] = useState<[string, string][]>([]);
+  /** 入力の途中だった内容を戻したか（お知らせを出す） */
+  const [restored, setRestored] = useState(false);
   const tokenRef = useRef("");
   const urlsRef = useRef(new Set<string>());
 
@@ -104,6 +114,26 @@ export function PhotoEstimateForm({ note, preview = false, lineUrl, readerEnable
     if (product && input && !input.value) input.value = product;
     const pageInput = formRef.current?.elements.namedItem("productPage") as HTMLInputElement | null;
     if (page && pageInput && !pageInput.value) pageInput.value = page;
+  }, [state.attempt]);
+
+  // 入力の途中だった内容があれば戻す（最初に開いたときだけ。最初の4つの答えは state で持つので、分けて戻す）
+  useEffect(() => {
+    if (state.attempt > 0) return;
+    const saved = readDraft(DRAFT);
+    if (!saved) return;
+    const id = window.setTimeout(() => {
+      const kept = (name: ChoiceField) => saved[name]?.[0] ?? "";
+      setChoices((c) => (CHOICE_FIELDS.some((k) => c[k]) ? c : { condition: kept("condition"), gasType: kept("gasType"), housing: kept("housing"), desiredType: kept("desiredType") }));
+      restoreDraft(DRAFT, formRef.current, CHOICE_FIELDS);
+      if (saved.currentModel?.length) setModelSource("manual");
+      setRestored(true);
+      // 確認の画面まで進んでから読み直されると、画面の位置が下に残って、最初の質問が見えない。そのときだけ、先頭に戻す
+      requestAnimationFrame(() => {
+        const form = formRef.current;
+        if (form && form.getBoundingClientRect().bottom < 200) topRef.current?.scrollIntoView({ behavior: "instant", block: "start" });
+      });
+    }, 0);
+    return () => window.clearTimeout(id);
   }, [state.attempt]);
 
   // 送信の結果が返ってきたら、最初の誤りがある段階に戻る
@@ -273,7 +303,17 @@ export function PhotoEstimateForm({ note, preview = false, lineUrl, readerEnable
     // 人には見えない欄に値がある送信（サーバーは何も送らずに完了の画面へ移すだけ）は数えない
     if (String(fd.get("subject") ?? "").trim()) forgetLead();
     else rememberLead("photo", desiredTypeKey(choices.desiredType));
-    startTransition(() => action(fd));
+    send(fd);
+  };
+
+  /** 戻した内容を消して、最初の質問から始める */
+  const startOver = () => {
+    formRef.current?.reset();
+    clearDraft(DRAFT);
+    setChoices({ condition: "", gasType: "", housing: "", desiredType: "" });
+    setModelSource("");
+    setStep(0);
+    setRestored(false);
   };
 
   const field = (name: PhotoEstimateField) => ({
@@ -340,11 +380,13 @@ export function PhotoEstimateForm({ note, preview = false, lineUrl, readerEnable
       <div className="mt-5">
         <ProductContextNote />
       </div>
+      {restored && state.status === "idle" && <RestoredNotice photos className="mb-5" onClear={startOver} />}
       <form
         key={state.attempt}
         ref={formRef}
         action={action}
         onSubmit={onSubmit}
+        onInput={(e) => saveDraft(DRAFT, e.currentTarget, DRAFT_SKIP)}
         onChange={() => {
           if (step === 4) setSummary(buildSummary());
         }}
@@ -662,6 +704,7 @@ export function PhotoEstimateForm({ note, preview = false, lineUrl, readerEnable
               </Link>
               をご覧ください。{note}
             </p>
+            <SendNotice slow={slow} lost={lost} photos phone={phone} lineUrl={lineUrl} />
             <button type="submit" disabled={pending} className="btn btn-cta btn-xl w-full disabled:cursor-wait disabled:opacity-70">
               {pending ? "送信しています…" : "この内容で送信する"}
             </button>

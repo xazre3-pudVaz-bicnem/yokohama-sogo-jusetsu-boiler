@@ -82,7 +82,7 @@ export default function ContactPage() {
               </Link>
             )}
             {shown ? (
-              <EstimateForm note={siteConfig.contact.formNote} preview={!enabled} lineUrl={line} />
+              <EstimateForm note={siteConfig.contact.formNote} preview={!enabled} lineUrl={line} phone={phone} />
             ) : (
               // フォームから送れないあいだは、動かないフォームを出さず、チャットで答えた内容を LINE で送る形にする
               <div className="rounded-[2rem] bg-[#cfe2f2] px-3 py-4 sm:px-6 sm:py-6">
