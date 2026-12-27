@@ -135,7 +135,10 @@ function ygrep(): string {
   return section(`横浜市の${y.name}`, "ygrep", y.verifiedAt, [y.urls.city, y.urls.site], [
     `${y.operator}の事業（${y.shortName}。${y.fiscal}）。${y.kind}`,
     `還元額：エコキュート ${manYen(y.points.ecocute)}分、エネファーム ${manYen(y.points.enefarm)}分。予算${y.budgetText}で、先着順。申請は${date(y.applicationFrom)}から${date(y.applicationDeadline)}まで`,
-    `条件：${[...y.conditions.ecocute, ...y.conditions.enefarm, ...y.conditions.common].join("。")}`,
+    // 受付の期間が過ぎたら、条件の代わりに「終わった」ことを渡す（今年度の条件を、これから申請できるように書かせないため）
+    y.verifiedAt > y.applicationDeadline
+      ? "受付は終わった。2027年度の額・条件は未発表（今年度の額や条件を、来年度のものとして書かない）"
+      : `条件：${[...y.conditions.ecocute, ...y.conditions.enefarm, ...y.conditions.common].join("。")}`,
     `ハイブリッド給湯器は対象に${y.hybridCovered ? "含まれる" : "含まれない"}。国の給湯省エネ2026事業と${y.combinableWithKyutouShoene ? "併用できる" : "併用できない"}`,
     "区が独自に行う給湯器の補助は、案内を確認できていない（「区の補助がある」と書かない）",
   ]);
